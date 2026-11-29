@@ -1,0 +1,239 @@
+---
+/**
+ * Satlink Master — link-quality calculator, ported from Matan's reference
+ * file (commcrete-link-calculator.html): same data, same logic, same look.
+ * Data lives in src/data/satlink.ts, DOM logic in src/scripts/satlink-calculator.ts.
+ */
+import hts100Wire from './wireframes/hts-100.svg?raw';
+import vts300Wire from './wireframes/vts-300.svg?raw';
+import vts301Wire from './wireframes/vts-301.svg?raw';
+import sd100Wire from './wireframes/sd-100.svg?raw';
+import sd200Wire from './wireframes/sd-200.svg?raw';
+import sd301Wire from './wireframes/sd-301.svg?raw';
+
+const WIRES: Record<string, string> = {
+  'HTS-100': hts100Wire, 'VTS-300': vts300Wire, 'VTS-301': vts301Wire,
+  'SD-100': sd100Wire, 'SD-200': sd200Wire, 'SD-301': sd301Wire,
+};
+const PHOTOS: Record<string, string> = {
+  'HTS-100': '/media/satlink/hts-100.png', 'VTS-300': '/media/satlink/vts-300.png', 'VTS-301': '/media/satlink/vts-301.png',
+  'SD-100': '/media/satlink/sd-100.png', 'SD-200': '/media/satlink/sd-200.png', 'SD-301': '/media/satlink/sd-301.png',
+};
+const FLIPPER = ['HTS-100', 'VTS-300', 'VTS-301'];
+const STARDUST = ['SD-100', 'SD-200', 'SD-301'];
+---
+<div class="satlink">
+  <div class="config-row">
+    <div class="panel">
+      <div class="plabel">Waveform</div>
+      <div class="field">
+        <label>Select Waveform</label>
+        <select id="waveform"></select>
+      </div>
+      <div class="chips" id="wfInfo"></div>
+    </div>
+
+    {(['A', 'B'] as const).map((u) => (
+      <div class="panel">
+        <div class="plabel">{u === 'A' ? 'User A — Node Alpha' : 'User B — Node Beta'}</div>
+        <div class="field">
+          <label>Device Model</label>
+          <select id={'user' + u} style="display:none"></select>
+          <div class="model-picker-wrap" data-user={u}>
+            <div class="model-picker-trigger" id={'pickerTrigger' + u} data-user={u} tabindex="0">
+              <span id={'pickerLabel' + u}>Select model</span>
+              <svg class="trigger-arrow" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="#585654" stroke-width="1.5" fill="none" stroke-linecap="round" /></svg>
+            </div>
+            <div class="model-picker-dropdown" id={'pickerDrop' + u}>
+              <div class="model-picker-grid" id={'pickerGrid' + u}>
+                {FLIPPER.map((model) => (
+                  <div class="model-card" data-model={model}>
+                    <div class="model-card-img-wrap">
+                      <div class="wire" set:html={WIRES[model]} />
+                      <div class="real"><img src={PHOTOS[model]} alt="" loading="lazy" /></div>
+                    </div>
+                    <div class="model-card-name">{model}</div>
+                  </div>
+                ))}
+              </div>
+              <div class="model-picker-grid" id={'pickerGrid' + u + '_sd'} style="display:none">
+                {STARDUST.map((model) => (
+                  <div class="model-card" data-model={model}>
+                    <div class="model-card-img-wrap">
+                      <div class="wire" set:html={WIRES[model]} />
+                      <div class="real"><img src={PHOTOS[model]} alt="" loading="lazy" /></div>
+                    </div>
+                    <div class="model-card-name">{model}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chips" id={'info' + u}></div>
+      </div>
+    ))}
+  </div>
+
+  <div class="rpanel" id="rp">
+    <div class="rempty" id="re">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="18" stroke="#C8C0B5" stroke-width="1.5" />
+        <path d="M12 20h16M20 12v16" stroke="#C8C0B5" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+      Select a waveform and both device models to compute link quality
+    </div>
+    <div class="rgrid" id="rg">
+      <div class="sblock">
+        <div class="mlabel">Signal Quality</div>
+        <div class="srow">
+          <div class="sqname" id="sqn">—</div>
+          <div style="font-size:24px;font-weight:700" id="sm">—</div>
+        </div>
+        <div class="sbar"><div class="sfill" id="sf" /></div>
+        <div class="ssegs"><span>No Link</span><span>Weak</span><span>Moderate</span><span>Good</span><span>Very Good</span><span>Excellent</span><span>Superior</span></div>
+      </div>
+      <div class="lboxes" style="align-self:center">
+        <div class="lbox">
+          <div class="lbox-lbl">A → B</div>
+          <div class="lbox-val" id="lab">—</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:4px">dB margin</div>
+        </div>
+        <div class="lbox">
+          <div class="lbox-lbl">B → A</div>
+          <div class="lbox-val" id="lba">—</div>
+          <div style="font-size:9px;color:var(--dim);margin-top:4px">dB margin</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ftable" id="ft" style="display:none">
+    <div class="fth" id="fth">
+      <div class="ftitle" id="ftt">All Combinations</div>
+      <div class="fth-toggle">
+        <span id="ftToggleLabel">Show</span>
+        <svg id="ftChevron" width="10" height="7" viewBox="0 0 10 7" fill="none" style="transition:transform .2s"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+      </div>
+    </div>
+    <div id="ftBody" style="display:none">
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>User A</th><th>Ant A</th><th>User B</th><th>Ant B</th><th>A→B (dB)</th><th>B→A (dB)</th><th>Avg (dB)</th><th>Quality</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <div class="li"><div class="ld" style="background:#BF49FF" />Superior (22–32 dB)</div>
+        <div class="li"><div class="ld" style="background:#1771FB" />Excellent (10–22 dB)</div>
+        <div class="li"><div class="ld" style="background:#43A579" />Very Good (7–10 dB)</div>
+        <div class="li"><div class="ld" style="background:#42C500" />Good (5–7 dB)</div>
+        <div class="li"><div class="ld" style="background:#EF7946" />Moderate (3–5 dB)</div>
+        <div class="li"><div class="ld" style="background:#AD0E00" />Weak (1–3 dB)</div>
+        <div class="li"><div class="ld" style="background:#640000" />No Link (&lt;1 dB)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initSatlinkCalculator } from '../../scripts/satlink-calculator';
+  initSatlinkCalculator();
+</script>
+
+<style>
+  .satlink {
+    --s-bg: var(--tan); --s-surface: #d8d1c8; --s-card: #ebe6df;
+    --s-border: #c8c0b5; --s-border-bright: #b5ada2;
+    --text: #1b1b1b; --muted: #585654; --dim: #918e8b;
+    --accent: var(--orange); --aglow: rgba(239, 121, 70, .12);
+    color: var(--text);
+  }
+
+  .config-row { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--s-border); }
+  @media (max-width: 760px) { .config-row { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--s-card); padding: 24px; border: 1px solid var(--s-border); margin: -1px; }
+  .plabel { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  .field label { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
+  .field select {
+    width: 100%; background: var(--s-bg); border: 1px solid var(--s-border-bright); color: var(--text);
+    font-family: var(--font-sans); font-size: 14px; font-weight: 500; padding: 10px 36px 10px 12px;
+    outline: none; appearance: none; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23585654' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; border-radius: 0;
+  }
+  .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--aglow); }
+  .chips { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; min-height: 24px; }
+  .chip { background: var(--s-surface); border: 1px solid var(--s-border); padding: 3px 10px; font-size: 11px; color: var(--muted); font-weight: 500; border-radius: 100px; }
+  .chip span { color: var(--text); font-weight: 600; }
+
+  /* model picker */
+  .model-picker-wrap { position: static; }
+  .model-picker-trigger {
+    width: 100%; background: var(--s-bg); border: 1px solid var(--s-border-bright); color: var(--text);
+    font-family: var(--font-sans); font-size: 14px; font-weight: 500; padding: 10px 36px 10px 12px;
+    cursor: pointer; display: flex; align-items: center; justify-content: space-between; position: relative;
+  }
+  .model-picker-trigger:focus { outline: none; border-color: var(--accent); }
+  .model-picker-trigger .trigger-arrow { width: 12px; height: 8px; flex-shrink: 0; transition: transform .2s; }
+  .model-picker-trigger.open .trigger-arrow { transform: rotate(180deg); }
+  .model-picker-dropdown {
+    display: none; position: fixed; width: min(450px, 92vw); height: 220px;
+    background: #fff; border: 1px solid var(--s-border-bright); z-index: 50;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, .14); overflow: hidden;
+  }
+  .model-picker-dropdown.open { display: block; }
+  .model-picker-grid { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
+  .model-card {
+    background: #fff; padding: 16px 12px 10px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    border-right: 1px solid var(--s-border);
+  }
+  .model-card:last-child { border-right: none; }
+  .model-card:hover { background: #f5f5f5; }
+  .model-card.selected { background: #f5f5f5; outline: 2px solid var(--accent); outline-offset: -2px; }
+  .model-card-img-wrap { width: 100%; flex: 1; position: relative; }
+  .model-card-img-wrap .wire { position: absolute; inset: 0; color: var(--text); transition: opacity .25s; }
+  .model-card-img-wrap .wire :global(svg) { width: 100%; height: 100%; }
+  .model-card-img-wrap .real { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; background: #111; }
+  .model-card-img-wrap .real img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; }
+  .model-card:hover .wire { opacity: 0; }
+  .model-card:hover .real { opacity: 1; }
+  .model-card-name { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #1b1b1b; text-align: center; }
+
+  /* results */
+  .rpanel { background: var(--s-card); border: 1px solid var(--s-border); border-left: 1px solid var(--s-border); padding: 28px; margin-top: 1px; }
+  .rempty { text-align: center; padding: 32px 0; color: var(--dim); font-size: 13px; }
+  .rempty svg { display: block; margin: 0 auto 16px; opacity: .6; }
+  .rgrid { display: none; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
+  .rgrid.show { display: grid; }
+  @media (max-width: 680px) { .rgrid { grid-template-columns: 1fr; } }
+  .mlabel { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
+  .srow { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .sqname { font-size: 24px; font-weight: 700; }
+  .sbar { height: 6px; background: var(--s-border); overflow: hidden; margin-bottom: 8px; }
+  .sfill { height: 100%; transition: width .6s cubic-bezier(.34, 1.56, .64, 1), background .3s; width: 0; }
+  .ssegs { display: flex; justify-content: space-between; font-size: 9px; color: var(--dim); font-weight: 500; }
+  .lboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lbox { background: var(--s-surface); border: 1px solid var(--s-border); padding: 12px; }
+  .lbox-lbl { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .lbox-val { font-size: 20px; font-weight: 700; }
+
+  /* table */
+  .ftable { background: var(--s-card); border: 1px solid var(--s-border); border-top: none; margin-top: 1px; }
+  .fth { padding: 14px 20px; border-bottom: 1px solid var(--s-border); background: var(--s-surface); cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+  .fth-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .ftitle { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 10px 16px; text-align: left; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--s-border); background: var(--s-surface); font-weight: 600; }
+  tbody tr { border-bottom: 1px solid var(--s-border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr.hl { background: rgba(239, 121, 70, .06); }
+  tbody td { padding: 10px 16px; font-weight: 400; }
+  .qbadge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; font-size: 10px; font-weight: 600; }
+  .qdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--s-border); background: var(--s-surface); }
+  .li { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 500; }
+  .ld { width: 8px; height: 8px; flex-shrink: 0; }
+</style>
