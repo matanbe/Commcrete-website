@@ -22,7 +22,9 @@ const news = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+    category: z.enum(['News', 'Media']).default('News'),
     source: z.string().optional(),
+    author: z.string().optional(),
     externalUrl: z.string().url().optional(),
     cover: z.string().url().optional(),
   }),

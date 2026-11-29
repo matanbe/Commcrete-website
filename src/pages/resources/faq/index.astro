@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const CATEGORY_ORDER = [
+  'About Commcrete & Our SATCOM Technology',
+  'Products & Platforms',
+  'Use Cases & Vertical Markets',
+  'Deployment, Availability & Ecosystem',
+];
+
+const all = await getCollection('faq');
+const groups = await Promise.all(
+  CATEGORY_ORDER.map(async (category) => {
+    const items = all
+      .filter((f) => f.data.category === category)
+      .sort((a, b) => a.data.order - b.data.order);
+    const rendered = await Promise.all(items.map((item) => render(item)));
+    return { category, items: items.map((item, i) => ({ ...item, Content: rendered[i].Content })) };
+  })
+);
+---
+<BaseLayout title="FAQ" description="Answers to common questions about Commcrete's satellite communication solutions.">
+  <section class="section">
+    <div class="container-large page-head">
+      <h1 data-scramble="load" class="h3">Frequently Asked Questions</h1>
+      <p class="subtitle align-left">Answers to common questions about Commcrete's satellite communication solutions.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-large faq">
+      {groups.map(({ category, items }) => (
+        <div class="group">
+          <h2 data-scramble="scroll" class="h3 _3rem">{category}</h2>
+          <ul class="questions">
+            {items.map(({ data, Content }) => (
+              <li class="question">
+                <p class="q">{data.question}</p>
+                <div class="a"><Content /></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 4rem; max-width: 50rem; margin-inline: 0; }
+  .faq { padding-bottom: 8rem; }
+  .group + .group { margin-top: 4rem; }
+  .questions { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .question { padding: 1.5rem 0; border-bottom: 1px solid var(--gray3); }
+  .q { color: var(--white); font-weight: 500; font-size: 1.2rem; margin-bottom: 0.5rem; }
+  .a { color: var(--gray-2); line-height: 1.6; }
+  .a :global(> * + *) { margin-top: 0.75em; }
+  .a :global(ul) { padding-left: 1.2em; }
+
+  @media (max-width: 767px) {
+    .page-head { padding: 9rem 0 3rem; }
+  }
+</style>

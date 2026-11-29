@@ -1,0 +1,25 @@
+---
+/**
+ * PLACEHOLDER — the live page is an interactive link-budget calculator
+ * (waveform + device-pair selectors, signal-quality meter, A→B / B→A margin,
+ * a full combinations table). Needs the real formulas/data before building
+ * the working version — Matan has the source numbers in a spreadsheet.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Satlink Master" description="Select a waveform and device pair to compute estimated link margin, signal quality, and directionality for your mission profile.">
+  <section class="section">
+    <div class="container-large page-head">
+      <h1 data-scramble="load" class="h3">Satlink Master</h1>
+      <p class="subtitle align-left">Select a waveform and device pair to compute estimated link margin, signal quality, and directionality for your mission profile.</p>
+      <div class="notice">
+        Placeholder — this is a link-quality calculator on the live site (waveform + device pair → signal quality, dB margin, directionality, full combinations table). Not built yet: needs the real calculation data/formulas.
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 8rem; max-width: 50rem; margin-inline: 0; }
+  .notice { padding: 1rem 1.25rem; border: 1px dashed var(--gray3); border-radius: 4px; color: var(--gray-2); font-size: 0.95rem; }
+  @media (max-width: 767px) { .page-head { padding: 9rem 0 6rem; } }
+</style>

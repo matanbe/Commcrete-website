@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+const items = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<BaseLayout title="News" description="Stay updated with the latest news, events, and innovations from Commcrete.">
+  <section class="section">
+    <div class="container-large list">
+      <h1 data-scramble="load" class="h3">News &amp; Media</h1>
+      <p class="subtitle align-left">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical SATCOM.</p>
+      {items.map((item) => (
+        <a href={item.data.externalUrl} target="_blank" rel="noopener" class="item">
+          <span class="orange-text eyebrow">{item.data.category}</span>
+          <h2 class="h3 _3rem">{item.data.title}</h2>
+          <span class="gray meta">
+            {item.data.date.toLocaleDateString('en-US', { dateStyle: 'medium' })}
+            {item.data.source && ` · ${item.data.source}`}
+            {item.data.author && ` · ${item.data.author}`}
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .list { display: flex; flex-direction: column; gap: 2rem; padding: 12rem 0 8rem; }
+  .list > .subtitle { max-width: 44rem; margin-bottom: 1rem; }
+  .item { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--gray3); color: var(--white); text-decoration: none; }
+  .eyebrow { font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
+  .meta { font-size: 0.9rem; }
+  @media (max-width: 767px) { .list { padding: 9rem 0 6rem; } }
+</style>
