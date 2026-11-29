@@ -1,18 +1,12 @@
 import { media } from './site';
 
 const ICONS_RIV = media('69a5dcd68b222f46ef0e1682_commcrete_-_icons.riv');
-const PRODUCTS_RIV = media('68b81dd3ffac4e229af68b8b_commcrete-new.riv');
 
 export const hero = {
   title: 'A new class of tactical SATCOM for critical missions',
   text: 'Resilient voice and data satellite connectivity solutions for on-the-move teams that can’t stop or wait.',
   primary: { label: 'Contact us', href: '#Contact' },
   secondary: { label: 'View products', href: '/products' },
-  rive: [
-    { src: media('687f57f697e34c4d290a6143_commcrete-new.riv'), artboard: 'Flippert-artboard', size: 'flipper' },
-    { src: PRODUCTS_RIV, artboard: 'bittle-big', stateMachine: 'State Machine 1', size: 'bittle' },
-    { src: PRODUCTS_RIV, artboard: 'Stardust - Artboard', stateMachine: 'State Machine 1', size: 'flipper' },
-  ],
 };
 
 export const showreel = {

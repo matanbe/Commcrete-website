@@ -1,6 +1,6 @@
 ---
 import Button from '../ui/Button.astro';
-import Rive from '../ui/Rive.astro';
+import HeroDevices from './HeroDevices.astro';
 import { hero } from '../../data/home';
 ---
 <section class="hero">
@@ -14,13 +14,7 @@ import { hero } from '../../data/home';
           <Button href={hero.secondary.href} variant="light">{hero.secondary.label}</Button>
         </div>
       </div>
-      <div class="hero-rive">
-        {hero.rive.map((r) => (
-          <div class:list={['rive-wrap', r.size]}>
-            <Rive src={r.src} artboard={r.artboard} stateMachine={r.stateMachine} />
-          </div>
-        ))}
-      </div>
+      <HeroDevices />
     </div>
   </div>
 </section>
@@ -40,10 +34,6 @@ import { hero } from '../../data/home';
   .h1-hero { width: 30rem; font-size: 2.8rem; font-weight: 300; line-height: 1; }
   .buttons { display: flex; gap: 1rem; }
 
-  .hero-rive { display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem; }
-  .rive-wrap { width: 250px; height: 465px; }
-  .rive-wrap.bittle { padding-top: 2rem; }
-
   @media (max-width: 991px) {
     .hero { height: auto; padding: 8rem 1rem 0; }
     .hero-content { flex-direction: column; }
@@ -55,8 +45,5 @@ import { hero } from '../../data/home';
   @media (max-width: 479px) {
     .hero-text { gap: 1.5rem; }
     .h1-hero { font-size: 2.2rem; line-height: 1.12; }
-    .hero-rive { gap: 1rem; width: 100%; }
-    .rive-wrap { height: 250px; }
-    .rive-wrap.bittle { padding-top: 1rem; }
   }
 </style>

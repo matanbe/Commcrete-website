@@ -1,0 +1,157 @@
+---
+/**
+ * Code-drawn replacement for the live site's Rive hero animation
+ * (commcrete-new.riv: Flippert-artboard / bittle-big / Stardust - Artboard).
+ * Line-art is a close approximation traced from the live screenshots, not an
+ * exact export — swap in real vector paths in _incoming/ if Matan supplies them.
+ */
+---
+<div class="hero-devices">
+  <svg class="hero-device device-flipper" viewBox="0 0 200 430" fill="none" aria-hidden="true">
+    <g class="device-outline" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M30,40 H170 L190,60 V400 L170,420 H30 L10,400 V60 Z" />
+      <rect x="42" y="8" width="28" height="32" />
+      <path d="M48,8 V40 M56,8 V40 M64,8 V40" stroke-width="1" />
+      <rect x="108" y="0" width="34" height="42" />
+      <path d="M108,8 H142 M108,16 H142 M108,24 H142 M108,32 H142" stroke-width="1" />
+      <circle cx="100" cy="130" r="6" />
+      <rect x="82" y="408" width="36" height="14" />
+      <rect x="88" y="422" width="8" height="8" />
+      <rect x="104" y="422" width="8" height="8" />
+    </g>
+    <g class="device-labels" fill="currentColor" font-family="var(--font-mono, monospace)" font-size="7" letter-spacing="0.5">
+      <text x="30" y="54">RADIO</text>
+      <text x="108" y="54">ANT</text>
+      <text x="92" y="404">DC</text>
+    </g>
+    <g class="pulse-origin" transform="translate(100,130)">
+      <circle class="pulse-ring" r="0" />
+      <circle class="pulse-ring" r="0" />
+      <circle class="pulse-ring" r="0" />
+    </g>
+  </svg>
+
+  <svg class="hero-device device-bittel" viewBox="0 0 210 420" fill="none" aria-hidden="true">
+    <g class="device-outline" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M45,20 H165 L195,50 V230 L105,410 L15,230 V50 Z" />
+      <path d="M15,230 H90 L105,245 L120,230 H195" stroke-width="1" />
+      <path d="M50,2 L72,2 L72,20 M56,2 L76,20 M62,2 L82,20" stroke-width="1" />
+      <path d="M160,2 L138,2 L138,20 M154,2 L134,20 M148,2 L130,20" stroke-width="1" />
+      <rect x="8" y="118" width="7" height="14" />
+      <rect x="195" y="118" width="7" height="14" />
+    </g>
+    <g class="device-logo" stroke="currentColor" stroke-width="1.5">
+      <path d="M118,318 A18,18 0 1 1 103,293" fill="none" />
+      <circle cx="123" cy="300" r="2" fill="currentColor" stroke="none" />
+    </g>
+    <g class="pulse-origin" transform="translate(105,232)">
+      <circle class="pulse-ring" r="0" />
+      <circle class="pulse-ring" r="0" />
+      <circle class="pulse-ring" r="0" />
+    </g>
+  </svg>
+
+  <svg class="hero-device device-stardust" viewBox="0 0 210 420" fill="none" aria-hidden="true">
+    <g class="device-outline" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path d="M55,15 H155 L185,55 V330 L140,405 H70 L25,330 V55 Z" />
+      <path d="M25,230 L140,405 M185,230 L70,405" stroke-width="1" />
+      <rect x="62" y="0" width="22" height="15" />
+      <path d="M68,0 V15 M78,0 V15" stroke-width="1" />
+      <rect x="124" y="-15" width="32" height="30" />
+      <path d="M124,-7 H156 M124,1 H156 M124,9 H156" stroke-width="1" />
+      <rect x="18" y="140" width="7" height="12" />
+      <rect x="18" y="160" width="7" height="12" />
+      <rect x="18" y="180" width="7" height="12" />
+      <rect x="185" y="140" width="7" height="12" />
+      <rect x="185" y="160" width="7" height="12" />
+      <rect x="185" y="180" width="7" height="12" />
+    </g>
+    <g class="device-labels" fill="currentColor" font-family="var(--font-mono, monospace)" font-size="7" letter-spacing="0.5">
+      <text x="56" y="28">USB</text>
+      <text x="124" y="28">ANT</text>
+    </g>
+    <g class="pulse-origin" transform="translate(140,0)">
+      <circle class="pulse-ring" r="0" />
+      <circle class="pulse-ring" r="0" />
+      <circle class="pulse-ring" r="0" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .hero-devices {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1.5rem;
+    color: var(--tan);
+  }
+  .hero-device {
+    width: 160px;
+    height: auto;
+    overflow: visible;
+  }
+  .device-bittel,
+  .device-stardust { width: 170px; }
+  .device-labels text { opacity: 0.6; }
+  .device-logo { opacity: 0.85; }
+  .pulse-ring {
+    fill: none;
+    stroke: var(--orange);
+    stroke-width: 1.5;
+    opacity: 0;
+  }
+
+  @media (max-width: 479px) {
+    .hero-devices { gap: 0.75rem; }
+    .hero-device { width: 90px; }
+    .device-bittel,
+    .device-stardust { width: 96px; }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<SVGSVGElement>('.hero-device').forEach((svg, i) => {
+    const outline = svg.querySelectorAll<SVGGeometryElement>('.device-outline path, .device-outline rect, .device-outline circle, .device-logo path');
+    const rings = svg.querySelectorAll<SVGCircleElement>('.pulse-ring');
+    const maxRing = svg.classList.contains('device-flipper') ? 46 : 54;
+
+    if (reduceMotion) {
+      gsap.set(svg, { opacity: 1, y: 0 });
+      return;
+    }
+
+    outline.forEach((el) => {
+      const len = el.getTotalLength ? el.getTotalLength() : 0;
+      if (len > 0) gsap.set(el, { strokeDasharray: len, strokeDashoffset: len });
+    });
+    gsap.set(svg, { opacity: 0, y: 24 });
+
+    const tl = gsap.timeline({
+      scrollTrigger: { trigger: svg, start: 'top 85%', once: true },
+      delay: i * 0.12,
+    });
+    tl.to(svg, { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0);
+    outline.forEach((el, idx) => {
+      tl.to(el, { strokeDashoffset: 0, duration: 0.6, ease: 'power1.inOut' }, idx * 0.015);
+    });
+    tl.add(() => {
+      const pulse = gsap.timeline({ repeat: -1, repeatDelay: 0.4 });
+      rings.forEach((ring, idx) => {
+        pulse.fromTo(
+          ring,
+          { r: 0, opacity: 0.6 },
+          { r: maxRing, opacity: 0, duration: 2.2, ease: 'power1.out' },
+          idx * 0.7
+        );
+      });
+    });
+  });
+</script>
