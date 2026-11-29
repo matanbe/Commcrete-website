@@ -1,0 +1,31 @@
+---
+/**
+ * PLACEHOLDER — simple static line icons standing in for the live site's
+ * Rive benefit icons (commcrete_-_icons.riv: map / jam / wifi / cloud / battery).
+ * No animation yet; revisit once we're ready to design these for real.
+ */
+interface Props { name: 'map' | 'jam' | 'wifi' | 'cloud' | 'battery' }
+const { name } = Astro.props;
+const paths: Record<Props['name'], string> = {
+  map: 'M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+  jam: 'M10 6v12M14 6v12M3.5 12H7M5.5 10 3.5 12l2 2M17 12h3.5M18.5 10l2 2-2 2',
+  wifi: 'M4 6a11.3 11.3 0 0 1 16 0M6.5 8.5a7.8 7.8 0 0 1 11 0M9 11a4.2 4.2 0 0 1 6 0M12 14v7',
+  cloud: 'M7 17a3.5 3.5 0 0 1 .3-7 4.8 4.8 0 0 1 9.2 1.3A3.2 3.2 0 0 1 16.5 17H7Z',
+  battery: 'M7.5 4h9a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 18.5v-13A1.5 1.5 0 0 1 7.5 4ZM10 4V2.5h4V4M11 17l1.5-4H10l2-4',
+};
+---
+<svg
+  class="benefit-icon"
+  data-placeholder={name}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+><path d={paths[name]} /></svg>
+
+<style>
+  .benefit-icon { width: 100%; height: 100%; }
+</style>

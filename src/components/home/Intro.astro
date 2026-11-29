@@ -1,5 +1,5 @@
 ---
-import Rive from '../ui/Rive.astro';
+import BenefitIcon from './BenefitIcon.astro';
 import { intro } from '../../data/home';
 ---
 <section class="section">
@@ -12,7 +12,7 @@ import { intro } from '../../data/home';
       <ul class="benefits">
         {intro.benefits.map((b) => (
           <li class="benefit">
-            <div class="icon"><Rive src={b.src} artboard={b.artboard} stateMachine={b.stateMachine} /></div>
+            <div class="icon"><BenefitIcon name={b.icon} /></div>
             <div class="p-20">{b.title}<br /><span class="gray">{b.note}</span></div>
           </li>
         ))}

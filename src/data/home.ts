@@ -1,7 +1,5 @@
 import { media } from './site';
 
-const ICONS_RIV = media('69a5dcd68b222f46ef0e1682_commcrete_-_icons.riv');
-
 export const hero = {
   title: 'A new class of tactical SATCOM for critical missions',
   text: 'Resilient voice and data satellite connectivity solutions for on-the-move teams that can’t stop or wait.',
@@ -35,12 +33,12 @@ export const intro = {
   lead: 'Commcrete’s technology leverages GEO satellites to provide a next-generation SATCOM standard, eliminating legacy constraints and enabling superior performance in demanding environments.',
   text: 'High-end, low-SWaP SATCOM-on-the-move delivering secure voice and data for mission-critical operations, designed for teams in motion in denied, obstructed, and high-friction environments, <strong>when it matters most</strong>.',
   benefits: [
-    { title: 'Optimized narrowband applications', note: '(voice, data, tracking)', artboard: 'map', stateMachine: 'State Machine 1' },
-    { title: 'Jamming and EW resilience', note: '(low probability to intercept / detect / geo-locate)', artboard: 'jam', stateMachine: 'State Machine 3' },
-    { title: 'Strong signal penetration - up to 32dB', note: '(performs in dense environments)', artboard: 'wifi', stateMachine: 'State Machine 4' },
-    { title: 'All weather resilience', note: '(-30°C - 60°C)', artboard: 'cloud', stateMachine: 'State Machine 2' },
-    { title: 'Maximized energy efficiency', note: '(ultra low SWaP)', artboard: 'Icon - battery', stateMachine: 'State Machine 5' },
-  ].map((b) => ({ ...b, src: ICONS_RIV })),
+    { title: 'Optimized narrowband applications', note: '(voice, data, tracking)', icon: 'map' },
+    { title: 'Jamming and EW resilience', note: '(low probability to intercept / detect / geo-locate)', icon: 'jam' },
+    { title: 'Strong signal penetration - up to 32dB', note: '(performs in dense environments)', icon: 'wifi' },
+    { title: 'All weather resilience', note: '(-30°C - 60°C)', icon: 'cloud' },
+    { title: 'Maximized energy efficiency', note: '(ultra low SWaP)', icon: 'battery' },
+  ] as { title: string; note: string; icon: 'map' | 'jam' | 'wifi' | 'cloud' | 'battery' }[],
 };
 
 export const products = {
