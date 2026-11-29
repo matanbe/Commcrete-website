@@ -1,0 +1,31 @@
+---
+import Button from '../ui/Button.astro';
+import type { Vertical } from '../../data/verticals';
+interface Props { hero: Vertical['hero'] }
+const { hero } = Astro.props;
+---
+<section class="v-hero">
+  <img src={hero.image} alt="" class="bg" />
+  <div class="shade" aria-hidden="true"></div>
+  <div class="container-large inner">
+    <p class="eyebrow">{hero.eyebrow}</p>
+    <h1 data-scramble="load" class="title">{hero.title}</h1>
+    <p class="subtitle align-left text">{hero.text}</p>
+    <div class="buttons">
+      <Button href="#Contact">Talk to us</Button>
+      <Button href="#products" variant="light">See products</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .v-hero { position: relative; display: flex; align-items: flex-end; min-height: min(92vh, 52rem); padding: 10rem 1rem 6rem; overflow: hidden; background: var(--black); }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(24, 26, 32, 0.6) 0%, rgba(24, 26, 32, 0.2) 40%, rgb(24, 27, 32) 100%); }
+  .inner { position: relative; display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
+  .eyebrow { font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); }
+  .title { max-width: 46rem; font-size: clamp(2.4rem, 5vw, 4.4rem); font-weight: 300; line-height: 1.02; color: var(--tan-bg); }
+  .text { max-width: 38rem; color: var(--white); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem; }
+  @media (max-width: 767px) { .v-hero { min-height: 0; padding: 9rem 1rem 4rem; } }
+</style>

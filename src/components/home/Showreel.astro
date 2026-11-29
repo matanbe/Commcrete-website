@@ -1,0 +1,68 @@
+---
+import BgVideo from '../ui/BgVideo.astro';
+import { showreel } from '../../data/home';
+import { media as m } from '../../data/site';
+---
+<section class="section">
+  <div class="container-large">
+    <div class="video-wrapper">
+      <button class="video-open" type="button" aria-label="Play video" data-video-open>
+        <BgVideo src={showreel.video} class="video-loop" />
+        <img src={showreel.poster} alt="" class="video-poster" />
+        <span class="play" aria-hidden="true"><img src={m("697fa203d2a3227b1395f1aa_play.svg")} width="40" height="40" alt="" /></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Replaces the Webflow lightbox -->
+  <dialog class="video-dialog" data-video-dialog>
+    <button class="close" type="button" aria-label="Close video" data-video-close>×</button>
+    <div class="frame" data-youtube={showreel.youtubeId}></div>
+  </dialog>
+</section>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-video-dialog]');
+  const frame = dlg?.querySelector<HTMLElement>('.frame');
+  document.querySelector('[data-video-open]')?.addEventListener('click', () => {
+    if (!dlg || !frame) return;
+    frame.innerHTML = `<iframe src="https://www.youtube.com/embed/${frame.dataset.youtube}?autoplay=1" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen title="Commcrete video"></iframe>`;
+    dlg.showModal();
+  });
+  const close = () => { dlg?.close(); };
+  dlg?.querySelector('[data-video-close]')?.addEventListener('click', close);
+  dlg?.addEventListener('click', (e) => e.target === dlg && close());
+  dlg?.addEventListener('close', () => frame && (frame.innerHTML = ''));
+</script>
+
+<style>
+  .video-wrapper { display: flex; justify-content: center; align-items: center; width: 100%; margin-top: 6rem; }
+  .video-open { position: relative; display: block; width: 100%; overflow: hidden; }
+  .video-open :global(.video-loop) { position: absolute; inset: 0; z-index: 1; }
+  .video-poster { display: block; width: 100%; height: 42rem; object-fit: cover; filter: blur(7px); }
+  .play {
+    position: absolute; inset: 0; z-index: 5; margin: auto;
+    display: flex; justify-content: center; align-items: center;
+    width: 5.5rem; height: 5.5rem; padding-left: 6px;
+    border-radius: 1000px; background-color: rgba(255, 255, 255, 0.44);
+    pointer-events: none;
+    transition: transform 0.5s var(--ease-out-expo), background-color 0.3s;
+  }
+  .video-open:hover .play { transform: scale(1.12); background-color: rgba(255, 255, 255, 0.6); }
+
+  .video-dialog {
+    width: min(90vw, 1200px); aspect-ratio: 16 / 9; padding: 0; border: 0; background: #000; overflow: visible;
+  }
+  .video-dialog::backdrop { background: rgba(0, 0, 0, 0.85); }
+  .frame, .frame :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
+  .close { position: absolute; top: -2.5rem; right: 0; color: #fff; font-size: 2rem; line-height: 1; }
+
+  @media (max-width: 991px) { .video-poster { height: 28rem; } }
+  @media (max-width: 767px) { .video-wrapper { margin-top: 4rem; } }
+  @media (max-width: 479px) {
+    .video-wrapper { margin-top: 3rem; }
+    .video-open { border-radius: 1rem; }
+    .video-poster { height: 12.6rem; }
+    .play { transform: scale(0.6); }
+  }
+</style>

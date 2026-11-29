@@ -1,0 +1,53 @@
+---
+import Icon from '../ui/Icon.astro';
+import type { Product } from '../../data/products';
+interface Props { product: Product }
+const { product: p } = Astro.props;
+---
+<section class="section py">
+  <div class="container-large">
+    <div class="box">
+      <div class="top">
+        <h2 class="spaced" data-scramble="scroll">{p.series}</h2>
+        <div class="cols">{p.intro.map((t) => <p>{t}</p>)}</div>
+      </div>
+      {p.stats && (
+        <dl class="stats">
+          {p.stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+        </dl>
+      )}
+      <ul class="caps">
+        {p.capabilities.map((c) => <li><Icon name={c.icon} class="ico" />{c.label}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .box { border: 1px solid var(--gray3); }
+  .top { display: flex; flex-direction: column; gap: 3rem; padding: 4rem 5rem; }
+  .spaced { text-align: center; font-size: 1.75rem; font-weight: 300; letter-spacing: 0.32em; text-transform: uppercase; color: var(--tan-bg); line-height: 1.3; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; color: var(--white); font-size: 1.05rem; line-height: 1.6; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--gray3); }
+  .stats div { padding: 1.75rem 2rem; border-left: 1px solid var(--gray3); display: flex; flex-direction: column-reverse; gap: 0.25rem; }
+  .stats div:first-child { border-left: 0; }
+  .stats dt { color: var(--gray-2); font-size: 0.9rem; }
+  .stats dd { margin: 0; font-size: 2rem; font-weight: 300; color: var(--tan-bg); font-variant-numeric: tabular-nums; }
+  .caps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--gray3); }
+  .caps li { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 1.75rem 0.5rem; border-left: 1px solid var(--gray3); color: var(--gray-2); text-align: center; }
+  .caps li:first-child { border-left: 0; }
+  .caps :global(.ico) { color: var(--orange); }
+  @media (max-width: 991px) {
+    .top { padding: 3rem 2rem; }
+    .cols { grid-template-columns: 1fr; gap: 1.5rem; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats div:nth-child(3) { border-left: 0; }
+    .stats div:nth-child(n + 3) { border-top: 1px solid var(--gray3); }
+  }
+  @media (max-width: 767px) {
+    .spaced { font-size: 1.2rem; letter-spacing: 0.2em; }
+    .caps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .caps li { border-left: 0; border-bottom: 1px solid var(--gray3); }
+    .top { padding: 2.5rem 1.25rem; }
+  }
+</style>

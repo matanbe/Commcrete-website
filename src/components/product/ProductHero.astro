@@ -1,0 +1,58 @@
+---
+import Button from '../ui/Button.astro';
+import type { Product } from '../../data/products';
+interface Props { product: Product }
+const { product: p } = Astro.props;
+---
+<section class="p-hero">
+  <div class="container-large inner">
+    <div class="ghost" aria-hidden="true">{p.ghost.map((l) => <span>{l}</span>)}</div>
+    <div class:list={['renders', { pair: p.heroImages.length > 1 }]}>
+      {p.heroImages.length > 0
+        ? p.heroImages.map((src, i) => <img src={src} alt={`${p.name} device ${i + 1}`} class={`r${i}`} />)
+        : (
+          <svg class="chip" viewBox="0 0 240 240" role="img" aria-label="HORNET chipset">
+            <g stroke="var(--gray3)" stroke-width="2">
+              {[60, 90, 120, 150, 180].map((v) => <><line x1={v} y1="20" x2={v} y2="50" /><line x1={v} y1="190" x2={v} y2="220" /><line x1="20" y1={v} x2="50" y2={v} /><line x1="190" y1={v} x2="220" y2={v} /></>)}
+            </g>
+            <rect x="50" y="50" width="140" height="140" rx="10" fill="#232428" stroke="var(--gray3)" stroke-width="2" />
+            <rect x="78" y="78" width="84" height="84" rx="4" fill="none" stroke="var(--orange)" stroke-width="2" />
+            <text x="120" y="126" text-anchor="middle" fill="var(--tan-bg)" font-size="15" letter-spacing="3">HORNET</text>
+          </svg>
+        )}
+    </div>
+    <div class="caption">
+      <h1 class="title">{p.name}</h1>
+      <p class="tagline">{p.tagline}</p>
+      <div class="buttons">
+        {p.datasheet && <Button href={p.datasheet}>Download datasheet</Button>}
+        <Button href="#Contact" variant="light">Contact us</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .p-hero { position: relative; padding: 9rem 1rem 3rem; background-image: var(--noise); overflow: hidden; }
+  .inner { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .ghost {
+    position: absolute; top: 4rem; left: 0; z-index: 0;
+    display: flex; flex-direction: column;
+    font-size: clamp(5rem, 15vw, 14rem); font-weight: 500; line-height: 0.92; letter-spacing: -0.02em;
+    color: rgba(226, 220, 212, 0.05); white-space: nowrap; pointer-events: none; user-select: none;
+  }
+  .renders { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-start; min-height: 24rem; }
+  .renders img { max-height: 30rem; width: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
+  .renders.pair img.r1 { max-height: 24rem; margin-left: -4rem; margin-top: 7rem; }
+  .chip { width: min(22rem, 80vw); height: auto; }
+  .caption { position: relative; z-index: 2; align-self: stretch; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem; margin-top: 2rem; }
+  .title { font-size: 1rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); width: 100%; }
+  .tagline { font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 300; line-height: 1.15; color: var(--tan-bg); max-width: 36rem; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 1rem; }
+  @media (max-width: 767px) {
+    .p-hero { padding-top: 8rem; }
+    .renders { min-height: 0; }
+    .renders img { max-height: 20rem; }
+    .renders.pair img.r1 { max-height: 16rem; margin-left: -2.5rem; margin-top: 4rem; }
+  }
+</style>

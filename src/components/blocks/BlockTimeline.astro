@@ -1,0 +1,32 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+interface Props { eyebrow?: string; title: string; text?: string; items: { year: string; title: string; points: string[] }[] }
+const { eyebrow, title, text, items } = Astro.props;
+---
+<section class="section">
+  <div class="container-large">
+    <SectionHead eyebrow={eyebrow} title={title} text={text} />
+    <ol class="tl">
+      {items.map((e) => (
+        <li>
+          <span class="year">{e.year}</span>
+          <h3>{e.title}</h3>
+          <ul>{e.points.map((p) => <li>{p}</li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 4rem; padding: 0; list-style: none; border-top: 1px solid var(--gray3); }
+  .tl > li { position: relative; padding: 2rem 1.5rem 0 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .tl > li::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--orange); }
+  .year { color: var(--orange); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 1.4rem; font-weight: 400; color: var(--tan-bg); line-height: 1.2; }
+  ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  ul li { color: var(--gray-2); padding-left: 0.9rem; position: relative; }
+  ul li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 0.4rem; height: 1px; background: var(--gray-2); }
+  @media (max-width: 991px) { .tl { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2.5rem; } }
+  @media (max-width: 560px) { .tl { grid-template-columns: 1fr; } }
+</style>

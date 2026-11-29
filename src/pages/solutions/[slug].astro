@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VerticalHero from '../../components/blocks/VerticalHero.astro';
+import Blocks from '../../components/blocks/Blocks.astro';
+import ContactCta from '../../components/home/ContactCta.astro';
+import { verticals, type Vertical } from '../../data/verticals';
+
+export function getStaticPaths() {
+  return verticals.map((vertical) => ({ params: { slug: vertical.slug }, props: { vertical } }));
+}
+const { vertical } = Astro.props as { vertical: Vertical };
+---
+<BaseLayout title={`${vertical.name} Solutions`} description={vertical.hero.text}>
+  <VerticalHero hero={vertical.hero} />
+  <Blocks blocks={vertical.blocks} />
+  <ContactCta />
+</BaseLayout>

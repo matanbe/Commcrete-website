@@ -1,0 +1,56 @@
+---
+import { whoWeServe } from '../../data/home';
+---
+<section class="section">
+  <div class="container-large">
+    <div class="content">
+      <div class="gray">{whoWeServe.eyebrow}</div>
+      <ul class="list">
+        {whoWeServe.items.map((item, i) => (
+          <li class="item">
+            <div class="row">
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="big-text">{item.title}</span>
+            </div>
+            <div class="clients">{item.clients.map((c) => <div>{c}</div>)}</div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .content { display: flex; flex-direction: column; align-items: center; gap: 2rem; margin-block: 10rem; }
+  .list { display: flex; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+  .item { display: flex; flex-direction: column; gap: 1rem; }
+  .row { display: flex; align-items: center; gap: 1rem; }
+  .num { color: var(--orange); transition: color 0.5s var(--ease-out-expo); }
+  .big-text { font-size: 3.5rem; font-weight: 300; line-height: 1; opacity: 0.8; transition: opacity 0.75s var(--ease-out-expo); }
+  .clients {
+    padding-left: 2.5rem; opacity: 0; transform: translateX(-1rem);
+    transition: opacity 0.75s var(--ease-out-expo), transform 0.75s var(--ease-out-expo);
+  }
+  /* IX2 a-64 / a-65 "Big-text-hover" → CSS */
+  .item:hover .big-text { opacity: 1; transition-duration: 1s; }
+  .item:hover .clients { opacity: 1; transform: none; transition-duration: 1s; }
+  .item:hover .num { color: var(--white); }
+
+  @media (hover: none) { .clients { opacity: 1; transform: none; } .big-text { opacity: 1; } }
+
+  @media (max-width: 991px) {
+    .content { gap: 1rem; width: 100%; }
+    .list { gap: 1rem; }
+    .clients { display: none; }
+    .big-text { font-size: 2rem; }
+  }
+  @media (max-width: 767px) {
+    .list { flex-direction: column; }
+    .big-text { font-size: 4rem; }
+  }
+  @media (max-width: 479px) {
+    .content { align-items: flex-start; margin-block: 6rem; }
+    .clients { display: block; }
+    .big-text { font-size: 2.6rem; }
+  }
+</style>

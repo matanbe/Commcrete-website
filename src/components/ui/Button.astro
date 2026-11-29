@@ -1,0 +1,47 @@
+---
+/**
+ * CTA button with the "fill from bottom" hover.
+ * Replaces Webflow IX2 "Button-hover" (a-18/a-19/a-22/a-23/a-46) with pure CSS.
+ */
+interface Props {
+  href: string;
+  variant?: 'primary' | 'light' | 'nav' | 'contact';
+  class?: string;
+  download?: boolean;
+}
+const { href, variant = 'primary', class: className, download } = Astro.props;
+---
+<a href={href} class:list={['cta-button', variant, className]} download={download}>
+  <span class="button-text"><slot /></span>
+  <span class="button-bg" aria-hidden="true"></span>
+</a>
+
+<style>
+  .cta-button {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    padding: 1rem 1.5rem;
+    border-radius: 2px;
+    background-color: var(--orange);
+    color: var(--black);
+    font-size: 1.1rem;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+  .light { background-color: var(--tan); }
+  .nav { margin-left: 1rem; padding: 0.5rem 1rem; }
+  .nav .button-text { font-size: 0.95rem; }
+  .contact { margin-top: 2rem; }
+
+  .button-text { position: relative; z-index: 1; display: block; text-align: center; font-weight: 500; }
+  .button-bg {
+    position: absolute; inset: auto 0 0; z-index: 0;
+    height: 0%;
+    background-color: #fff;
+    transition: height 0.4s var(--ease-in-out-circ);
+  }
+  .cta-button:hover .button-bg { height: 100%; }
+
+  @media (max-width: 479px) { .button-text { font-size: 1rem; } }
+</style>

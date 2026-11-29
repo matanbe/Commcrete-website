@@ -1,0 +1,28 @@
+---
+import { useCases } from '../../data/home';
+---
+<section class="section">
+  <div class="container-large">
+    <div class="wrap">
+      <h2 data-scramble="scroll" class="h3">{useCases.title}</h2>
+      <ul class="grid">
+        {useCases.items.map((u) => (
+          <li class="item">
+            <img src={u.icon} alt="" width="40" height="40" loading="lazy" />
+            <h3 class="h4">{u.title}</h3>
+            <p class="gray">{u.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wrap { display: flex; flex-direction: column; gap: 2rem; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .item { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; width: 23%; }
+  .h4 { font-size: 1.25rem; line-height: 1.5; }
+  @media (max-width: 991px) { .item { width: 48%; } }
+  @media (max-width: 479px) { .item { width: 47%; } }
+</style>

@@ -1,0 +1,32 @@
+---
+/** Renders a Solutions page's block list. Each block type = one component. */
+import BlockTags from './BlockTags.astro';
+import BlockCards from './BlockCards.astro';
+import BlockTimeline from './BlockTimeline.astro';
+import BlockCompare from './BlockCompare.astro';
+import BlockFlow from './BlockFlow.astro';
+import BlockSteps from './BlockSteps.astro';
+import BlockProof from './BlockProof.astro';
+import BlockBanner from './BlockBanner.astro';
+import RelatedProducts from '../product/RelatedProducts.astro';
+import type { Block } from '../../data/verticals';
+interface Props { blocks: Block[] }
+const { blocks } = Astro.props;
+---
+{blocks.map((b) => {
+  switch (b.type) {
+    case 'tags': return <BlockTags {...b} />;
+    case 'cards': return <BlockCards {...b} />;
+    case 'timeline': return <BlockTimeline {...b} />;
+    case 'compare': return <BlockCompare {...b} />;
+    case 'flow': return <div style={`--n:${b.nodes.length}`}><BlockFlow {...b} /></div>;
+    case 'steps': return <BlockSteps {...b} />;
+    case 'proof': return <BlockProof {...b} />;
+    case 'banner': return <BlockBanner {...b} />;
+    case 'products': return (
+      <div id="products">
+        <RelatedProducts title={b.title} slugs={b.items.map((i) => i.slug)} why={Object.fromEntries(b.items.map((i) => [i.slug, i.why]))} />
+      </div>
+    );
+  }
+})}

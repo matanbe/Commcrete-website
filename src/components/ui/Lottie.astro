@@ -1,0 +1,15 @@
+---
+/**
+ * Lottie animation placeholder. Hydrated lazily by src/scripts/lottie.ts
+ * trigger="auto"  -> autoplay (loop optional)
+ * trigger="hover" -> plays forward on hover of the closest [data-lottie-hover] ancestor, reverses on leave
+ */
+interface Props {
+  src: string;
+  loop?: boolean;
+  trigger?: 'auto' | 'hover';
+  class?: string;
+}
+const { src, loop = false, trigger = 'auto', class: className } = Astro.props;
+---
+<div class:list={['lottie', className]} data-lottie={src} data-lottie-loop={loop ? '' : undefined} data-lottie-trigger={trigger} aria-hidden="true"></div>

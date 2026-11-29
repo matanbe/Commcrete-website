@@ -1,0 +1,32 @@
+---
+import Button from '../ui/Button.astro';
+import { banner } from '../../data/home';
+---
+<section id={banner.id} class="section padding">
+  <div class="container-large">
+    <div class="banner-wrap" data-fx="grow">
+      <picture>
+        <source media="(max-width: 479px)" srcset={banner.imageMobile} />
+        <img src={banner.image} width="1440" height="645" alt="" class="banner-image" loading="lazy" />
+      </picture>
+      <div class="orange-strip"></div>
+      <div class="banner-text">
+        <h2 data-scramble="scroll" class="h3 banner">{banner.title}</h2>
+        <Button href={banner.cta.href}>{banner.cta.label}</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .banner-wrap { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .banner-wrap picture, .banner-image { display: block; width: 100%; height: auto; }
+  .banner-text {
+    position: absolute; top: 3rem; left: 3rem;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 1rem;
+    width: 40rem;
+  }
+  @media (max-width: 991px) { .banner-text { gap: 0; top: 2rem; left: 2rem; } }
+  @media (max-width: 767px) { .banner-text { width: 34rem; } }
+  @media (max-width: 479px) { .banner-text { width: 90%; inset: 1rem auto auto 1rem; } }
+</style>

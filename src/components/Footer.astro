@@ -1,0 +1,104 @@
+---
+import Lottie from './ui/Lottie.astro';
+import { footer, site, media } from '../data/site';
+---
+<footer class="footer">
+  <div class="container-large">
+    <div class="footer-grid">
+      <div class="cell first">
+        <a href="/" class="footer-logo" aria-label="Commcrete home" data-lottie-hover>
+          <Lottie src="/media/logo-big.json" trigger="hover" class="footer-logo-lottie" />
+        </a>
+        <div class="slogan">{site.slogan}</div>
+      </div>
+
+      {footer.columns.map((col) => (
+        <div class="cell">
+          <div class="cell-title">{col.title}</div>
+          <div class="links">
+            {col.groups.map((g) => (
+              <>
+                {'title' in g && g.title && <div class="group-title">{g.title}</div>}
+                {g.links.map((l) => (
+                  <a
+                    href={l.href}
+                    class="footer-link"
+                    target={'external' in l && l.external ? '_blank' : undefined}
+                    rel={'external' in l && l.external ? 'noopener' : undefined}
+                    set:html={l.label}
+                  />
+                ))}
+              </>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="footer-grid bottom">
+      <div class="cell first short"><div class="copyrights">{footer.copyright}</div></div>
+      <div class="cell short"></div>
+      <div class="cell short"></div>
+      <div class="cell short">
+        <a href={footer.credit.href} target="_blank" rel="noopener" class="footer-link small">{footer.credit.label}</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-inline: 1rem;
+    background-color: rgb(26, 26, 26);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+
+  .cell {
+    position: relative;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem;
+    height: 35rem; padding: 2rem 0 0 2rem;
+  }
+  .cell.first {
+    padding: 1rem 2rem 0 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .cell.short { height: 5rem; }
+  .cell.first.short { padding-top: 2rem; }
+
+  .footer-logo { display: block; }
+  .footer-logo :global(.footer-logo-lottie) { width: 7.7rem; aspect-ratio: 1; }
+  .slogan { color: var(--gray-2); font-weight: 500; }
+
+  .cell-title { margin-bottom: 7rem; color: var(--gray-2); font-size: 0.8rem; font-weight: 500; }
+  .links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .group-title { margin-top: 1rem; color: var(--gray3); font-size: 0.8rem; }
+
+  .footer-link {
+    color: var(--gray-2);
+    font-size: 0.8rem; font-weight: 500; line-height: 1.5;
+    text-decoration: none;
+    transition: 0.3s cubic-bezier(0.445, 0.05, 0.55, 0.95);
+  }
+  .footer-link:hover { color: var(--white); transform: translateX(0.5rem); }
+  .footer-link.small { font-weight: 400; transition-property: color; }
+  .footer-link.small:hover { transform: none; }
+  .copyrights { color: var(--gray-2); font-size: 0.8rem; }
+
+  @media (max-width: 767px) {
+    .footer { padding-inline: 1.5rem 1rem; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .cell { height: auto; padding-left: 0; }
+    .cell.first { border-right: 0; }
+    .cell-title { margin-bottom: 1rem; }
+    .group-title { margin-bottom: 1rem; }
+    .footer-logo :global(.footer-logo-lottie) { width: 5rem; }
+  }
+  @media (max-width: 479px) {
+    .footer { padding: 2rem 1rem; }
+    .footer-grid.bottom { padding-bottom: 1rem; }
+    .cell.short { height: 0.7rem; }
+    .footer-logo :global(.footer-logo-lottie) { width: 4rem; }
+    .copyrights { opacity: 0.6; }
+  }
+</style>

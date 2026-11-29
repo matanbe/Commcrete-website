@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
+---
+<BaseLayout title="Blog">
+  <section class="section">
+    <div class="container-large list">
+      <h1 data-scramble="load" class="h3">Blog</h1>
+      {posts.map((p) => (
+        <a href={`/resources/blog/${p.id}`} class="item">
+          <span class="gray">{p.data.date.toLocaleDateString('en-US', { dateStyle: 'medium' })}</span>
+          <h2 class="h3 _3rem">{p.data.title}</h2>
+          {p.data.excerpt && <p class="subtitle align-left">{p.data.excerpt}</p>}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .list { display: flex; flex-direction: column; gap: 2rem; padding: 12rem 0 8rem; }
+  .item { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--gray3); color: var(--white); text-decoration: none; }
+</style>

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductHero from '../../components/product/ProductHero.astro';
+import ProductIntro from '../../components/product/ProductIntro.astro';
+import ProductHow from '../../components/product/ProductHow.astro';
+import ProductUseCases from '../../components/product/ProductUseCases.astro';
+import ProductModels from '../../components/product/ProductModels.astro';
+import ProductSpecs from '../../components/product/ProductSpecs.astro';
+import ProductSoftware from '../../components/product/ProductSoftware.astro';
+import RelatedProducts from '../../components/product/RelatedProducts.astro';
+import ContactCta from '../../components/home/ContactCta.astro';
+import { products, type Product } from '../../data/products';
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+const { product } = Astro.props as { product: Product };
+const others = products.filter((p) => p.slug !== product.slug).map((p) => p.slug);
+---
+<BaseLayout title={product.name} description={product.tagline}>
+  <ProductHero product={product} />
+  <ProductIntro product={product} />
+  {product.how && <ProductHow how={product.how} />}
+  {product.useCases && <ProductUseCases items={product.useCases} id={product.slug} />}
+  <ProductModels title={product.modelsTitle ?? product.series} models={product.models} />
+  <ProductSpecs models={product.models} appNotes={product.appNotes} />
+  {product.software && <ProductSoftware items={product.software} />}
+  <RelatedProducts slugs={others} />
+  <ContactCta />
+</BaseLayout>

@@ -1,0 +1,21 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+import type { Product } from '../../data/products';
+interface Props { items: NonNullable<Product['software']> }
+const { items } = Astro.props;
+---
+<section class="section py">
+  <div class="container-large">
+    <SectionHead eyebrow="Software" title="Works with the tools teams already use" />
+    <ul class="sw">
+      {items.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1px; margin: 0 0 4rem; padding: 0; list-style: none; background: var(--gray3); border: 1px solid var(--gray3); }
+  .sw li { background: #222327; padding: 1.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .sw h3 { font-size: 1.2rem; font-weight: 500; color: var(--tan-bg); }
+  .sw p { color: var(--gray-2); }
+</style>

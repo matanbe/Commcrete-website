@@ -1,0 +1,115 @@
+---
+import Button from '../ui/Button.astro';
+import type { Model } from '../../data/products';
+interface Props { models: Model[]; appNotes?: string }
+const all = Astro.props.models.filter((m) => m.specs.length > 0);
+const { appNotes } = Astro.props;
+// Union of spec labels, in first-seen order, for the comparison table
+const labels = [...new Set(all.flatMap((m) => m.specs.map(([k]) => k)))];
+const val = (m: Model, k: string) => m.specs.find(([l]) => l === k)?.[1] ?? '—';
+---
+{all.length > 0 && (
+  <section class="section specs" data-specs>
+    <div class="container-large">
+      <h2 class="title" data-scramble="scroll">Technical Specifications</h2>
+      <div class="grid">
+        <div class="tabs" role="tablist" aria-label="Model">
+          {all.map((m, i) => (
+            <button type="button" role="tab" id={`spec-${m.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-model={m.id}>{m.name}</button>
+          ))}
+        </div>
+        {all.map((m, i) => (
+          <div class="pane" hidden={i !== 0} data-pane={m.id} role="tabpanel" aria-labelledby={`spec-${m.id}`}>
+            <figure class="drawing">
+              {m.drawing || m.image ? <img src={m.drawing ?? m.image} alt={`${m.name} drawing`} loading="lazy" /> : null}
+              {val(m, 'Dimensions') !== '—' && <figcaption>{val(m, 'Dimensions')}</figcaption>}
+            </figure>
+            <div class="main">
+              <h3>Main specs</h3>
+              <dl>
+                {m.specs.slice(0, 4).map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+              </dl>
+              {m.datasheet && <Button href={m.datasheet}>{m.name} datasheet</Button>}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="sr">Specifications by model</caption>
+          <thead><tr><th scope="col"><span class="sr">Spec</span></th>{all.map((m) => <th scope="col">{m.name}</th>)}</tr></thead>
+          <tbody>
+            {labels.map((k) => <tr><th scope="row">{k}</th>{all.map((m) => <td>{val(m, k)}</td>)}</tr>)}
+          </tbody>
+        </table>
+      </div>
+      {appNotes && <p class="notes"><a href={appNotes}>Application notes (PDF) →</a></p>}
+    </div>
+  </section>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-specs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-pane]')];
+    const select = (id: string) => {
+      tabs.forEach((t) => { const on = t.dataset.model === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+      panes.forEach((p) => (p.hidden = p.dataset.pane !== id));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t.dataset.model!));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        select(n.dataset.model!); n.focus();
+      });
+    });
+    // "Specifications →" links on model cards open the right tab
+    document.querySelectorAll<HTMLAnchorElement>('[data-spec-link]').forEach((a) =>
+      a.addEventListener('click', () => select(a.dataset.specLink!))
+    );
+  });
+</script>
+
+<style>
+  .specs {
+    background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 8.5rem 8.5rem;
+    padding-block: 6rem 4rem;
+  }
+  .title { font-size: 1.9rem; font-weight: 300; letter-spacing: 0.24em; color: var(--white); margin-bottom: 3rem; }
+  .grid { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 3rem; align-items: center; }
+  .tabs { display: flex; flex-direction: column; }
+  .tabs button { padding: 1rem 0.5rem; background: #4a4a4c; color: var(--white); font-weight: 500; border-top: 1px solid #3c3c3f; transition: background-color 0.2s; }
+  .tabs button:hover { background: #57575a; }
+  .tabs button[aria-selected='true'] { background: var(--orange); color: var(--black); }
+  .pane { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(14rem, 1fr); gap: 3rem; align-items: center; }
+  .pane[hidden] { display: none; }
+  .drawing { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .drawing img { max-height: 24rem; max-width: 100%; object-fit: contain; }
+  .drawing figcaption { color: var(--gray-2); font-size: 0.9rem; border-top: 1px solid var(--gray-2); padding-top: 0.5rem; min-width: 10rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .main { display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
+  .main h3 { font-size: 1rem; font-weight: 600; color: var(--white); }
+  .main dl { margin: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+  .main dt { color: var(--gray-2); font-size: 0.85rem; }
+  .main dd { margin: 0; color: var(--white); font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; margin-top: 5rem; }
+  table { width: 100%; min-width: 44rem; border-collapse: collapse; font-size: 0.9rem; color: var(--white); }
+  th, td { padding: 1rem 0.75rem; border-bottom: 1px solid var(--gray4); text-align: left; vertical-align: top; font-variant-numeric: tabular-nums; }
+  thead th { color: var(--tan-bg); font-weight: 500; }
+  tbody th { color: var(--gray-2); font-weight: 600; font-size: 0.8rem; width: 14%; }
+  tbody tr { transition: background-color 0.15s; }
+  tbody tr:hover { background: #0f1013; }
+  .notes { margin-top: 1.5rem; }
+  .notes a { color: var(--orange); text-decoration: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 991px) {
+    .grid { grid-template-columns: 1fr; gap: 2rem; }
+    .tabs { flex-direction: row; flex-wrap: wrap; }
+    .tabs button { flex: 1 1 7rem; border-top: 0; border-left: 1px solid #3c3c3f; }
+    .pane { grid-template-columns: 1fr; }
+  }
+</style>

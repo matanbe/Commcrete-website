@@ -1,0 +1,29 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+interface Props { eyebrow?: string; title: string; text?: string; items: { title: string; text: string }[] }
+const { eyebrow, title, text, items } = Astro.props;
+---
+<section class="section">
+  <div class="container-large">
+    <SectionHead eyebrow={eyebrow} title={title} text={text} />
+    <ol class="steps" style={`--n:${items.length}`}>
+      {items.map((s, i) => (
+        <li>
+          <span class="n">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0 0 4rem; padding: 0; list-style: none; border-top: 1px solid var(--gray3); }
+  li { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.75rem 1.5rem 0 0; }
+  .n { font-size: 2.6rem; font-weight: 300; color: var(--orange); line-height: 1; }
+  h3 { font-size: 1.25rem; font-weight: 400; color: var(--tan-bg); }
+  p { color: var(--gray-2); }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; row-gap: 2rem; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+</style>

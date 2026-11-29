@@ -1,0 +1,39 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; items: { title: string; text: string; meta?: string }[] }
+const { eyebrow, title, text, columns = 3, numbered = false, items } = Astro.props;
+const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'public-safety';
+---
+<section class="section">
+  <div class="container-large">
+    <SectionHead eyebrow={eyebrow} title={title} text={text} />
+    <ul class:list={['cards', `c${columns}`]}>
+      {items.map((c, i) => (
+        <li>
+          {numbered && <span class="n">{String(i + 1).padStart(2, '0')}</span>}
+          <h3>{c.title}</h3>
+          <p>{c.text}</p>
+          {c.meta && (isLink(c.meta)
+            ? <a class="meta link" href={`/solutions/${c.meta}`}>Learn more →</a>
+            : <p class="meta">{c.meta}</p>)}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cards { display: grid; gap: 0; margin: 0 0 4rem; padding: 0; list-style: none; border-top: 1px solid var(--gray3); border-left: 1px solid var(--gray3); }
+  .c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  li { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem; border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3); transition: background-color 0.3s; }
+  li:hover { background: rgba(0, 0, 0, 0.18); }
+  .n { color: var(--orange); font-size: 0.95rem; }
+  h3 { font-size: 1.35rem; font-weight: 400; color: var(--tan-bg); line-height: 1.25; }
+  p { color: var(--gray-2); }
+  .meta { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--gray4); color: var(--orange); font-size: 0.9rem; }
+  .link { text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  @media (max-width: 991px) { .c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .c3, .c2 { grid-template-columns: 1fr; } }
+</style>

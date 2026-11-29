@@ -1,0 +1,200 @@
+---
+import Button from './ui/Button.astro';
+import Lottie from './ui/Lottie.astro';
+import { mainNav, mobileNav, site, media } from '../data/site';
+
+const path = Astro.url.pathname;
+---
+<header class="navbar">
+  <div class="nav-container">
+    <a href="/" class="nav-logo" aria-label="Commcrete home" data-lottie-hover>
+      <Lottie src="/media/logo-full.json" trigger="hover" class="logo-lottie" />
+      <span class="slogan">{site.slogan}</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Main">
+      {mainNav.map((item) =>
+        'children' in item ? (
+          <div class="dropdown" data-dropdown>
+            <button class="dropdown-toggle" aria-expanded="false" type="button">
+              {item.label}
+              <span class="chevron" aria-hidden="true"></span>
+            </button>
+            <div class="dropdown-list" hidden>
+              {item.children.map((c) => (
+                <a href={c.href} class:list={['menu-item', { rich: c.note }]} aria-current={path === c.href ? 'page' : undefined}>
+                  <span class="mi-label">{c.label}</span>
+                  {c.note && <span class="mi-note">{c.note}</span>}
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <a href={item.href} class="nav-link" aria-current={path === item.href ? 'page' : undefined}>{item.label}</a>
+        )
+      )}
+      <Button href="/contact" variant="nav">Contact Us</Button>
+    </nav>
+
+    <button class="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+      <img src={media('676e668ca3814d746d7fb1f7_MENU%20ICON.svg')} alt="" width="48" height="48" />
+    </button>
+
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <img src={media('67750029fd84864b609c740a_logo%20black.svg')} alt="Commcrete" class="mobile-logo" />
+      <div class="mobile-menu-links">
+        {mobileNav.map((g) => (
+          <div class="mobile-group">
+            {g.title && <p class="mobile-group-title">{g.title}</p>}
+            {g.links.map((l) => (
+              <a href={l.href} class="mobile-menu-link" aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div class="divider"></div>
+      <div class="mobile-menu-contact">
+        <Button href="/contact" variant="nav" class="mobile">Contact us</Button>
+        <a href={site.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
+          <img src={media('676e668ca3814d746d7fb1f6_Linkding%20icon.svg')} alt="" />
+        </a>
+      </div>
+      <button class="close-menu" type="button" aria-label="Close menu">
+        <img src={media('676e668ca3814d746d7fb1f8_close%20icon.svg')} alt="" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Dropdowns (replaces w-dropdown + webflow.js)
+  document.querySelectorAll<HTMLElement>('[data-dropdown]').forEach((dd) => {
+    const btn = dd.querySelector('button')!;
+    const list = dd.querySelector<HTMLElement>('.dropdown-list')!;
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      list.hidden = !open;
+    };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      set(list.hidden);
+    });
+    document.addEventListener('click', () => set(false));
+    dd.addEventListener('keydown', (e) => e.key === 'Escape' && (set(false), btn.focus()));
+  });
+
+  // Mobile menu (replaces IX2 a-7 / a-8)
+  const trigger = document.querySelector<HTMLButtonElement>('.menu-trigger');
+  const menu = document.querySelector<HTMLElement>('.mobile-menu');
+  const close = document.querySelector<HTMLButtonElement>('.close-menu');
+  const setMenu = (open: boolean) => {
+    if (!menu || !trigger) return;
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+  trigger?.addEventListener('click', () => setMenu(true));
+  close?.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+</script>
+
+<style>
+  .navbar {
+    position: fixed; inset: 0 0 auto; z-index: 99;
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%;
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+  }
+  .nav-container {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; max-width: var(--container);
+    margin: 1rem auto 0;
+  }
+
+  .nav-logo {
+    display: flex; flex-direction: column; align-items: flex-start;
+    width: 11.5rem; padding-block: 0.5rem;
+    color: var(--gray-2); text-decoration: none;
+  }
+  .nav-logo :global(.logo-lottie) { width: 100%; aspect-ratio: 1050 / 170; margin-bottom: -0.25rem; }
+  .slogan { color: var(--gray-2); font-size: 0.93rem; line-height: 1; text-align: left; }
+
+  .nav-links {
+    display: flex; align-items: center;
+    padding-left: 1rem; border-radius: 5rem;
+    color: rgb(227, 228, 226);
+    backdrop-filter: blur(7px);
+  }
+  .nav-link, .dropdown-toggle {
+    color: var(--tan-bg);
+    padding: 0.5rem 1rem;
+    font-size: 1rem; line-height: 1.5;
+    text-decoration: none;
+    transition: color 0.2s cubic-bezier(0.86, 0, 0.07, 1);
+  }
+  .nav-link:hover, .dropdown-toggle:hover { color: #fff; }
+
+  .dropdown { position: relative; }
+  .dropdown-toggle { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .chevron {
+    width: 0.45em; height: 0.45em;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: translateY(-25%) rotate(45deg);
+    transition: transform 0.2s;
+  }
+  [aria-expanded='true'] .chevron { transform: translateY(15%) rotate(225deg); }
+  .dropdown-list {
+    position: absolute; top: 100%; left: 0; z-index: 10;
+    min-width: 100%;
+    display: flex; flex-direction: column;
+    background-color: var(--gray-2);
+  }
+  .dropdown-list[hidden] { display: none; }
+  .menu-item {
+    padding: 10px 20px; white-space: nowrap;
+    color: var(--black); text-decoration: none;
+    transition: background-color 0.2s cubic-bezier(0.445, 0.05, 0.55, 0.95);
+  }
+  .menu-item:hover { background-color: var(--tan-bg); }
+  .menu-item.rich { display: flex; flex-direction: column; gap: 0.1rem; padding: 12px 20px; min-width: 17rem; }
+  .mi-note { font-size: 0.8rem; color: var(--gray3); }
+  .menu-item[aria-current='page'] { background-color: var(--tan-bg); }
+
+  /* Mobile */
+  .menu-trigger { display: none; }
+  .menu-trigger img { padding: 12px; }
+  .mobile-menu {
+    position: absolute; inset: 0.5rem 0.5rem auto auto; z-index: 4;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
+    width: 100%; max-width: 24rem; padding: 1rem;
+    color: rgb(16, 16, 21);
+    background-color: #fff;
+    background-image: var(--noise), linear-gradient(#fff, rgb(227, 228, 226));
+    border: 1px solid rgb(214, 214, 214); border-radius: 0.75rem;
+    box-shadow: rgba(0, 0, 0, 0.14) 0 0 14px 7px;
+  }
+  .mobile-menu[hidden] { display: none; }
+  .mobile-menu-links { display: flex; flex-direction: column; gap: 1.25rem; width: 100%; padding-block: 1.5rem; }
+  .mobile-group { display: flex; flex-direction: column; gap: 0.6rem; }
+  .mobile-group-title { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gray3); }
+  .mobile-menu-link { color: rgb(16, 16, 21); font-size: 1.05rem; font-weight: 500; text-decoration: none; }
+  .divider { width: 100%; height: 1px; background-color: rgb(201, 201, 201); }
+  .mobile-menu-contact { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+  .mobile-menu-contact :global(.mobile) { margin-left: 0; }
+  .close-menu { position: absolute; inset: 0.75rem 0.75rem auto auto; width: 2rem; }
+
+  @media (max-width: 991px) {
+    .navbar { padding-inline: 1rem; }
+  }
+  @media (max-width: 767px) {
+    .nav-links { display: none; }
+    .menu-trigger { display: block; }
+  }
+  @media (max-width: 479px) {
+    .navbar { backdrop-filter: blur(8px); }
+    .mobile-menu { max-width: 20rem; }
+    .mobile-menu-links { padding-block: 1rem; }
+    .divider { display: none; }
+    .mobile-menu-contact { flex-wrap: wrap; }
+  }
+</style>

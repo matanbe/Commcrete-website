@@ -1,0 +1,41 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+interface Props { eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string; accent?: boolean }[]; caption?: string }
+const { eyebrow, title, text, nodes, caption } = Astro.props;
+---
+<section class="section">
+  <div class="container-large">
+    <SectionHead eyebrow={eyebrow} title={title} text={text} />
+    <div class="flow-wrap">
+      <ol class="flow">
+        {nodes.map((n) => (
+          <li class:list={{ accent: n.accent }}>
+            {n.accent && <span class="sat" aria-hidden="true"></span>}
+            <b>{n.label}</b>
+            {n.note && <span>{n.note}</span>}
+          </li>
+        ))}
+      </ol>
+      {caption && <p class="cap">{caption}</p>}
+    </div>
+  </div>
+</section>
+
+<style>
+  .flow-wrap { margin-bottom: 4rem; }
+  .flow { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 2.5rem; margin: 0; padding: 0; list-style: none; counter-reset: n; }
+  .flow li { position: relative; display: flex; flex-direction: column; gap: 0.4rem; padding: 1.5rem; border: 1px solid var(--gray3); background: rgba(0, 0, 0, 0.15); min-height: 8rem; }
+  .flow li + li::before { content: ''; position: absolute; left: -2.5rem; top: 50%; width: 2.5rem; border-top: 1px dashed var(--orange); }
+  .flow li + li::after { content: ''; position: absolute; left: -7px; top: calc(50% - 4px); border: 4px solid transparent; border-left: 6px solid var(--orange); }
+  .flow b { font-weight: 500; font-size: 1.15rem; color: var(--tan-bg); }
+  .flow span { color: var(--gray-2); font-size: 0.92rem; }
+  .flow li.accent { border-color: var(--orange); background: rgba(239, 121, 70, 0.1); align-items: center; text-align: center; justify-content: center; }
+  .sat { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--orange); position: relative; margin-bottom: 0.25rem; }
+  .sat::after { content: ''; position: absolute; inset: 0.6rem; border-radius: 50%; background: var(--orange); }
+  .cap { margin-top: 1.5rem; color: var(--gray-2); max-width: 46rem; }
+  @media (max-width: 860px) {
+    .flow { grid-template-columns: 1fr; gap: 1.75rem; }
+    .flow li + li::before { left: 50%; top: -1.75rem; width: 0; height: 1.75rem; border-top: 0; border-left: 1px dashed var(--orange); }
+    .flow li + li::after { left: calc(50% - 4px); top: -7px; border: 4px solid transparent; border-top: 6px solid var(--orange); }
+  }
+</style>

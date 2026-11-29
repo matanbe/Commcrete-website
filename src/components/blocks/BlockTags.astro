@@ -1,0 +1,26 @@
+---
+import SectionHead from '../ui/SectionHead.astro';
+interface Props { eyebrow?: string; title: string; text?: string; groups: { title: string; items: string[] }[] }
+const { eyebrow, title, text, groups } = Astro.props;
+---
+<section class="section">
+  <div class="container-large">
+    <SectionHead eyebrow={eyebrow} title={title} text={text} />
+    <div class="groups">
+      {groups.map((g) => (
+        <div class="group">
+          <h3>{g.title}</h3>
+          <ul>{g.items.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1px; background: var(--gray3); border: 1px solid var(--gray3); margin-bottom: 4rem; }
+  .group { background: #222429; padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; }
+  .group h3 { font-size: 1.3rem; font-weight: 400; color: var(--tan-bg); }
+  ul { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+  li { padding: 0.3rem 0.65rem; background: var(--gray3); color: var(--white); }
+</style>

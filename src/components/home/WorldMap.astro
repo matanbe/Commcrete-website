@@ -1,0 +1,30 @@
+---
+import Lottie from '../ui/Lottie.astro';
+import { worldMap } from '../../data/home';
+---
+<section class="section">
+  <div class="container-large">
+    <div class="map">
+      <Lottie src={worldMap.lottie} loop class="map-lottie" />
+      <div class="map-text">
+        <h2 data-scramble="scroll" class="intro-text white">{worldMap.title}</h2>
+      </div>
+      <img src={worldMap.countries} width="793" height="793" alt="" class="countries" data-fx="rotate" loading="lazy" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .map { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; padding-block: 12rem; }
+  .map :global(.map-lottie) { width: 100%; }
+  .map-text { position: absolute; z-index: 3; width: 30rem; margin-top: -22px; text-align: center; }
+  .countries { position: absolute; }
+  @media (max-width: 991px) {
+    .map-text { width: 28rem; }
+    .countries { width: 40rem; }
+  }
+  @media (max-width: 479px) {
+    .map { padding-block: 8rem; }
+    .map-text { width: 100%; padding-inline: 1rem; }
+  }
+</style>

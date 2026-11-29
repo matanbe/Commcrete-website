@@ -1,0 +1,46 @@
+---
+import Rive from '../ui/Rive.astro';
+import { intro } from '../../data/home';
+---
+<section class="section">
+  <div class="container-large">
+    <div class="intro">
+      <div class="text">
+        <p class="p-32">{intro.lead}</p>
+        <p class="subtitle align-left" set:html={intro.text} />
+      </div>
+      <ul class="benefits">
+        {intro.benefits.map((b) => (
+          <li class="benefit">
+            <div class="icon"><Rive src={b.src} artboard={b.artboard} stateMachine={b.stateMachine} /></div>
+            <div class="p-20">{b.title}<br /><span class="gray">{b.note}</span></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro { display: flex; gap: 8rem; margin: 4rem 0 8rem; }
+  .text { display: flex; flex-direction: column; gap: 2rem; width: 50%; }
+  .benefits { display: flex; flex-direction: column; width: 50%; margin: 0; padding: 0; list-style: none; }
+  .benefit {
+    display: flex; align-items: center; gap: 1.5rem;
+    width: 100%; margin-top: -1px; padding: 1rem 1.5rem 1rem 0;
+    border-bottom: 1px solid var(--gray4);
+  }
+  .icon { flex: none; width: 4rem; height: 4rem; }
+
+  @media (max-width: 991px) {
+    .intro { flex-direction: column; gap: 2rem; margin-block: 10rem; }
+    .text, .benefits { width: 100%; }
+  }
+  @media (max-width: 767px) {
+    .intro { margin-block: 5rem; }
+    .benefit { padding-inline: 1rem; }
+  }
+  @media (max-width: 479px) {
+    .benefit { gap: 1rem; padding-left: 0; }
+  }
+</style>
