@@ -74,9 +74,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 /* ---------- Light-page header (Resources, Satlink Master, Contact) ---------- */
-.page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: 10rem 0 4rem; max-width: 50rem; }
+.page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: 10rem 0 4rem; }
 .page-title { color: var(--black); font-size: 4rem; font-weight: 700; line-height: 1.1; margin: 0; }
-.page-subtitle { color: var(--gray4); font-size: 1.4rem; font-weight: 400; line-height: 1.4; margin: 0; }
+.page-subtitle { color: var(--gray4); font-size: 1.4rem; font-weight: 400; line-height: 1.4; margin: 0; max-width: 50rem; }
 @media (max-width: 767px) {
   .page-head { padding: 8rem 0 3rem; }
   .page-title { font-size: 2.2rem; }

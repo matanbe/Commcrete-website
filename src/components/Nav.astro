@@ -10,11 +10,7 @@ const path = Astro.url.pathname;
 <header class:list={['navbar', theme]}>
   <div class="nav-container">
     <a href="/" class="nav-logo" aria-label="Commcrete home" data-lottie-hover>
-      {theme === 'light' ? (
-        <img src={media('67750029fd84864b609c740a_logo%20black.svg')} alt="Commcrete" class="logo-static" />
-      ) : (
-        <Lottie src="/media/logo-full.json" trigger="hover" class="logo-lottie" />
-      )}
+      <Lottie src={theme === 'light' ? '/media/logo-full-black.json' : '/media/logo-full.json'} trigger="hover" class="logo-lottie" />
       <span class="slogan">{site.slogan}</span>
     </a>
 
@@ -131,7 +127,6 @@ const path = Astro.url.pathname;
     color: var(--gray-2); text-decoration: none;
   }
   .nav-logo :global(.logo-lottie) { width: 100%; aspect-ratio: 1050 / 170; margin-bottom: -0.25rem; }
-  .logo-static { width: 100%; height: auto; margin-bottom: -0.25rem; }
   .slogan { color: var(--gray-2); font-size: 0.93rem; line-height: 1; text-align: left; }
 
   .navbar.light .nav-logo,

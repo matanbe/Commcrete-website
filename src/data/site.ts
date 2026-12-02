@@ -22,7 +22,6 @@ export const mainNav: (NavLink | { label: string; children: NavLink[] })[] = [
     children: [
       { label: 'Stardust & Bittel', href: '/products/stardust-bittel', note: 'All-in-one SATCOM C4I' },
       { label: 'Flipper', href: '/products/flipper', note: 'Any radio to BLOS SATCOM' },
-      { label: 'Hornet', href: '/products/hornet', note: 'SATCOM for any platform' },
     ],
   },
   {
@@ -50,7 +49,6 @@ export const mobileNav: { title?: string; links: NavLink[] }[] = [
   { title: 'Products', links: [
     { label: 'Stardust & Bittel', href: '/products/stardust-bittel' },
     { label: 'Flipper', href: '/products/flipper' },
-    { label: 'Hornet', href: '/products/hornet' },
   ] },
   { title: 'Solutions', links: [
     { label: 'Defense', href: '/solutions/defense' },

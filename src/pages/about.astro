@@ -6,8 +6,8 @@ import { about } from '../data/about';
 <BaseLayout title="About" description={about.lead}>
   <section class="section">
     <div class="container-large page-head">
-      <h1 data-scramble="load" class="h3">{about.title}</h1>
-      <p class="subtitle align-left">{about.lead}</p>
+      <h1 data-scramble="load" class="h3 title">{about.title}</h1>
+      <p class="subtitle align-left lead">{about.lead}</p>
     </div>
   </section>
 
@@ -84,7 +84,9 @@ import { about } from '../data/about';
 <script type="application/json" id="team-data" set:html={JSON.stringify(about.team)} />
 
 <style>
-  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 6rem; max-width: 50rem; }
+  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 6rem; }
+  .title { font-weight: 600; }
+  .lead { max-width: 50rem; }
 
   .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin: 2rem 0 6rem; padding: 0; list-style: none; }
   .person { display: flex; flex-direction: column; gap: 0.25rem; }
