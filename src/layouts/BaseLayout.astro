@@ -25,7 +25,7 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
     <!-- Analytics / HubSpot / GTM go here (see README → "Third-party scripts") -->
   </head>
   <body>
-    <Nav />
+    <Nav theme={theme} />
     <main class:list={['main-wrapper', theme]}>
       <slot />
     </main>
