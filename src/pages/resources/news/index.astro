@@ -1,32 +1,63 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+
 const items = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data.date);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: '2-digit' });
 ---
-<BaseLayout title="News" description="Stay updated with the latest news, events, and innovations from Commcrete.">
+<BaseLayout title="News" description="Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication." theme="light">
+  <section class="section">
+    <div class="container-large page-head">
+      <h1 data-scramble="load" class="h3">News &amp; Media</h1>
+      <p class="subtitle align-left">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication.</p>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container-large list">
-      <h1 data-scramble="load" class="h3">News &amp; Media</h1>
-      <p class="subtitle align-left">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical SATCOM.</p>
       {items.map((item) => (
-        <a href={item.data.externalUrl} target="_blank" rel="noopener" class="item">
-          <span class="orange-text eyebrow">{item.data.category}</span>
-          <h2 class="h3 _3rem">{item.data.title}</h2>
-          <span class="gray meta">
-            {item.data.date.toLocaleDateString('en-US', { dateStyle: 'medium' })}
-            {item.data.source && ` · ${item.data.source}`}
-            {item.data.author && ` · ${item.data.author}`}
-          </span>
+        <a href={item.data.externalUrl} target="_blank" rel="noopener" class="row">
+          <div class="tag-wrap">
+            <span class:list={['dot', { media: item.data.category === 'Media' }]}></span>
+            <span class="tag">{item.data.category}</span>
+          </div>
+          <div class="content">
+            <p class="title">{item.data.title}</p>
+            <div class="meta">
+              <span>{fmt(item.data.date)}</span>
+              {item.data.source && <><span class="sep"></span><span>{item.data.source}</span></>}
+              {item.data.author && <><span class="sep"></span><span>{item.data.author}</span></>}
+            </div>
+          </div>
         </a>
       ))}
     </div>
   </section>
 </BaseLayout>
 <style>
-  .list { display: flex; flex-direction: column; gap: 2rem; padding: 12rem 0 8rem; }
-  .list > .subtitle { max-width: 44rem; margin-bottom: 1rem; }
-  .item { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--gray3); color: var(--white); text-decoration: none; }
-  .eyebrow { font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; }
-  .meta { font-size: 0.9rem; }
-  @media (max-width: 767px) { .list { padding: 9rem 0 6rem; } }
+  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 4rem; max-width: 50rem; }
+  .page-head .h3 { color: var(--black); }
+  .page-head .subtitle { color: var(--gray3); }
+
+  .list { display: flex; flex-direction: column; padding-bottom: 8rem; }
+  .row {
+    display: flex; align-items: flex-start; gap: 2rem;
+    padding: 1.5rem 1.5rem 1.5rem 0;
+    background: rgba(255, 255, 255, 0.35);
+    color: inherit; text-decoration: none;
+  }
+  .tag-wrap { display: flex; align-items: center; gap: 1rem; width: 8rem; flex-shrink: 0; padding-top: 0.2rem; }
+  .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--black); flex-shrink: 0; }
+  .dot.media { background: var(--orange); }
+  .tag { font-size: 1rem; font-weight: 500; color: var(--black); }
+  .content { display: flex; flex-direction: column; gap: 0.25rem; }
+  .title { color: var(--black); font-size: 1.2rem; line-height: 1.5; }
+  .meta { display: flex; align-items: center; gap: 1rem; margin-top: 0.25rem; font-size: 0.9rem; text-transform: uppercase; color: var(--gray3); }
+  .sep { width: 3px; height: 3px; background: var(--orange); flex-shrink: 0; }
+
+  @media (max-width: 767px) {
+    .page-head { padding: 9rem 0 3rem; }
+    .row { gap: 1rem; flex-direction: column; }
+    .tag-wrap { width: auto; }
+  }
 </style>

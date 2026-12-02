@@ -12,8 +12,10 @@ const blog = defineCollection({
     title: z.string(),
     excerpt: z.string().optional(),
     date: z.coerce.date(),
-    cover: z.string().url().optional(),
+    cover: z.string().optional(),
     author: z.string().optional(),
+    authorRole: z.string().optional(),
+    authorPhoto: z.string().optional(),
   }),
 });
 
@@ -26,7 +28,7 @@ const news = defineCollection({
     source: z.string().optional(),
     author: z.string().optional(),
     externalUrl: z.string().url().optional(),
-    cover: z.string().url().optional(),
+    cover: z.string().optional(),
   }),
 });
 

@@ -3,21 +3,60 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
 ---
-<BaseLayout title="Blog">
+<BaseLayout title="Blog" description="Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication." theme="light">
+  <section class="section">
+    <div class="container-large page-head">
+      <h1 data-scramble="load" class="h3">Commcrete Blog</h1>
+      <p class="subtitle align-left">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication.</p>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container-large list">
-      <h1 data-scramble="load" class="h3">Blog</h1>
       {posts.map((p) => (
-        <a href={`/resources/blog/${p.id}`} class="item">
-          <span class="gray">{p.data.date.toLocaleDateString('en-US', { dateStyle: 'medium' })}</span>
-          <h2 class="h3 _3rem">{p.data.title}</h2>
-          {p.data.excerpt && <p class="subtitle align-left">{p.data.excerpt}</p>}
+        <a href={`/resources/blog/${p.id}`} class="row">
+          {p.data.cover && <img src={p.data.cover} alt="" class="cover" loading="lazy" />}
+          <div class="text">
+            <h2 class="title">{p.data.title}</h2>
+            {p.data.excerpt && <p class="excerpt">{p.data.excerpt}</p>}
+            {p.data.author && (
+              <div class="author">
+                {p.data.authorPhoto && <img src={p.data.authorPhoto} alt="" class="author-photo" loading="lazy" />}
+                <div>
+                  <p class="author-name">{p.data.author}</p>
+                  {p.data.authorRole && <p class="author-role">{p.data.authorRole}</p>}
+                </div>
+              </div>
+            )}
+          </div>
         </a>
       ))}
     </div>
   </section>
 </BaseLayout>
 <style>
-  .list { display: flex; flex-direction: column; gap: 2rem; padding: 12rem 0 8rem; }
-  .item { display: flex; flex-direction: column; gap: 0.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--gray3); color: var(--white); text-decoration: none; }
+  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 4rem; max-width: 50rem; }
+  .page-head .h3 { color: var(--black); }
+  .page-head .subtitle { color: var(--gray3); }
+
+  .list { display: flex; flex-direction: column; gap: 2rem; padding-bottom: 8rem; }
+  .row {
+    display: flex; gap: 2rem; align-items: flex-start;
+    padding: 1.5rem; border: 1px solid rgba(0, 0, 0, 0.15);
+    color: inherit; text-decoration: none;
+  }
+  .cover { width: 15rem; height: 15rem; object-fit: cover; flex-shrink: 0; }
+  .text { display: flex; flex-direction: column; gap: 0.5rem; }
+  .title { color: #323232; font-size: 1.5rem; font-weight: 700; }
+  .excerpt { color: #585654; font-size: 1.1rem; line-height: 1.5; }
+  .author { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
+  .author-photo { width: 3rem; height: 3rem; border-radius: 50%; object-fit: cover; }
+  .author-name { color: var(--black); font-weight: 500; }
+  .author-role { font-size: 0.85rem; color: var(--gray3); }
+
+  @media (max-width: 767px) {
+    .page-head { padding: 9rem 0 3rem; }
+    .row { flex-direction: column; }
+    .cover { width: 100%; height: 12rem; }
+  }
 </style>

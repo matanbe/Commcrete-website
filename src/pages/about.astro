@@ -2,8 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ContactCta from '../components/home/ContactCta.astro';
 import { about } from '../data/about';
-
-const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('');
 ---
 <BaseLayout title="About" description={about.lead}>
   <section class="section">
@@ -17,9 +15,11 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).
     <div class="container-large">
       <h2 data-scramble="scroll" class="h3 _3rem">Executive Team</h2>
       <ul class="team">
-        {about.team.map((person) => (
+        {about.team.map((person, i) => (
           <li class="person">
-            <div class="avatar" aria-hidden="true">{initials(person.name)}</div>
+            <button type="button" class="avatar-btn" data-member={i} aria-haspopup="dialog">
+              <img src={person.photo} alt={person.name} class="avatar" loading="lazy" />
+            </button>
             <p class="name">{person.name}</p>
             <p class="role gray">{person.role}</p>
           </li>
@@ -28,32 +28,104 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).
     </div>
   </section>
 
-  <!-- PLACEHOLDER: live site has a Partners logo strip here — need the real list from Matan. -->
   <section class="section">
     <div class="container-large partners">
       <h2 data-scramble="scroll" class="h3 _3rem">{about.partners.title}</h2>
-      <p class="subtitle align-left">{about.partners.text}</p>
+      <ul class="logos">
+        {about.partners.logos.map((p) => (
+          <li class="logo-wrap"><img src={p.src} alt={p.name} loading="lazy" /></li>
+        ))}
+      </ul>
     </div>
   </section>
 
   <ContactCta />
+
+  <div class="modal" id="member-modal" role="dialog" aria-modal="true" hidden>
+    <div class="modal-inner">
+      <button type="button" class="modal-close" aria-label="Close">Close</button>
+      <img class="modal-photo" src="" alt="" />
+      <div class="modal-text">
+        <p class="modal-name"></p>
+        <p class="modal-role gray"></p>
+        <p class="modal-bio"></p>
+      </div>
+    </div>
+  </div>
 </BaseLayout>
+
+<script>
+  const TEAM = JSON.parse(document.getElementById('team-data')!.textContent!);
+  const modal = document.getElementById('member-modal') as HTMLElement;
+  const photo = modal.querySelector('.modal-photo') as HTMLImageElement;
+  const nameEl = modal.querySelector('.modal-name') as HTMLElement;
+  const roleEl = modal.querySelector('.modal-role') as HTMLElement;
+  const bioEl = modal.querySelector('.modal-bio') as HTMLElement;
+
+  const open = (i: number) => {
+    const person = TEAM[i];
+    photo.src = person.photo;
+    photo.alt = person.name;
+    nameEl.textContent = person.name;
+    roleEl.textContent = person.role;
+    bioEl.textContent = person.bio;
+    bioEl.hidden = !person.bio;
+    modal.hidden = false;
+  };
+  const close = () => { modal.hidden = true; };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-member]').forEach((btn) => {
+    btn.addEventListener('click', () => open(Number(btn.dataset.member)));
+  });
+  modal.querySelector('.modal-close')?.addEventListener('click', close);
+  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
+</script>
+<script type="application/json" id="team-data" set:html={JSON.stringify(about.team)} />
 
 <style>
   .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 6rem; max-width: 50rem; }
 
   .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin: 2rem 0 6rem; padding: 0; list-style: none; }
   .person { display: flex; flex-direction: column; gap: 0.25rem; }
-  .avatar {
-    display: flex; align-items: center; justify-content: center;
-    width: 100%; aspect-ratio: 1; margin-bottom: 0.75rem;
-    border-radius: 2px; background: var(--gray4);
-    color: var(--gray-2); font-size: 1.5rem; font-weight: 500; letter-spacing: 0.05em;
+  .avatar-btn {
+    display: block; width: 100%; aspect-ratio: 1; margin-bottom: 0.75rem;
+    padding: 0; border: none; border-radius: 2px; overflow: hidden;
+    background: var(--gray4); cursor: pointer;
   }
+  .avatar { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+  .avatar-btn:hover .avatar { transform: scale(1.03); }
   .name { color: var(--white); font-weight: 500; }
   .role { font-size: 0.9rem; }
 
   .partners { padding-bottom: 6rem; }
+  .logos { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: center; margin: 2rem 0 0; padding: 0; list-style: none; }
+  .logo-wrap { display: flex; align-items: center; justify-content: center; height: 2.5rem; }
+  .logo-wrap img { max-height: 100%; max-width: 7.5rem; width: auto; object-fit: contain; }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem; background: rgba(10, 10, 12, 0.85); backdrop-filter: blur(6px);
+  }
+  .modal[hidden] { display: none; }
+  .modal-inner {
+    position: relative; display: flex; gap: 2rem;
+    width: 100%; max-width: 50rem; max-height: 85vh; overflow-y: auto;
+    padding: 2rem; border-radius: 4px;
+    background: var(--black); border: 1px solid var(--gray4);
+  }
+  .modal-photo { width: 12rem; height: 16rem; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
+  .modal-text { display: flex; flex-direction: column; gap: 0.5rem; }
+  .modal-name { color: var(--white); font-weight: 500; font-size: 1.3rem; }
+  .modal-role { font-size: 0.95rem; }
+  .modal-bio { margin-top: 0.75rem; color: var(--gray-2); line-height: 1.6; white-space: pre-line; }
+  .modal-close {
+    position: absolute; top: 0; right: 0;
+    padding: 0.5rem 1rem; color: var(--gray-2); background: none; border: none;
+    text-decoration: underline; cursor: pointer; font-size: 0.9rem;
+  }
+  .modal-close:hover { color: var(--white); }
 
   @media (max-width: 991px) {
     .team { grid-template-columns: repeat(3, 1fr); }
@@ -61,5 +133,7 @@ const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).
   @media (max-width: 767px) {
     .page-head { padding: 9rem 0 4rem; }
     .team { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .modal-inner { flex-direction: column; max-height: 90vh; }
+    .modal-photo { width: 100%; height: 14rem; }
   }
 </style>
