@@ -6,8 +6,8 @@ const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.dat
 <BaseLayout title="Blog" description="Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication." theme="light">
   <section class="section">
     <div class="container-large page-head">
-      <h1 data-scramble="load" class="h3">Commcrete Blog</h1>
-      <p class="subtitle align-left">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication.</p>
+      <h1 data-scramble="load" class="page-title">Commcrete Blog</h1>
+      <p class="page-subtitle">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication.</p>
     </div>
   </section>
 
@@ -29,24 +29,29 @@ const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.dat
               </div>
             )}
           </div>
+          <span class="strip"></span>
         </a>
       ))}
     </div>
   </section>
 </BaseLayout>
 <style>
-  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 4rem; max-width: 50rem; }
-  .page-head .h3 { color: var(--black); }
-  .page-head .subtitle { color: var(--gray3); }
-
-  .list { display: flex; flex-direction: column; gap: 2rem; padding-bottom: 8rem; }
+  .list { display: flex; flex-direction: column; padding-bottom: 8rem; }
   .row {
+    position: relative;
     display: flex; gap: 2rem; align-items: flex-start;
-    padding: 1.5rem; border: 1px solid rgba(0, 0, 0, 0.15);
+    padding: 0 1.5rem 0 0; border: 1px solid rgba(0, 0, 0, 0.15);
     color: inherit; text-decoration: none;
+    background: transparent;
+    transition: background-color 0.25s ease;
   }
+  .row + .row { border-top: none; }
+  .row:hover { background: rgb(235, 235, 235); }
+  .strip { position: absolute; inset: auto 0 0; height: 0.5rem; background: var(--orange); transform: scaleX(0); transform-origin: 50% 0; transition: transform 0.3s var(--ease-out-expo, ease); }
+  .row:hover .strip { transform: scaleX(1); }
+
   .cover { width: 15rem; height: 15rem; object-fit: cover; flex-shrink: 0; }
-  .text { display: flex; flex-direction: column; gap: 0.5rem; }
+  .text { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem 0; }
   .title { color: #323232; font-size: 1.5rem; font-weight: 700; }
   .excerpt { color: #585654; font-size: 1.1rem; line-height: 1.5; }
   .author { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
@@ -55,8 +60,8 @@ const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.dat
   .author-role { font-size: 0.85rem; color: var(--gray3); }
 
   @media (max-width: 767px) {
-    .page-head { padding: 9rem 0 3rem; }
     .row { flex-direction: column; }
     .cover { width: 100%; height: 12rem; }
+    .text { padding: 0 1.5rem 1.5rem; }
   }
 </style>

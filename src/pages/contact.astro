@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Contact" description="Get in touch to learn more and see it in action.">
+  <section class="section contact-section" id="Contact">
+    <div class="container-large wrap">
+      <div class="text">
+        <h1 data-scramble="scroll" class="h3">Contact Us</h1>
+        <p class="subtitle align-left">Get in touch to learn more and see it in action.</p>
+        <div class="emails">
+          <a href="mailto:info@commcrete.com?subject=Hey%20Commcrete">info@commcrete.com</a>
+          <a href="mailto:support@commcrete.com?subject=Hey%20Commcrete">support@commcrete.com</a>
+        </div>
+      </div>
+
+      <div class="form-wrap">
+        <form id="contact-form">
+          <div class="field">
+            <label for="firstname">First name</label>
+            <input type="text" id="firstname" name="firstname" placeholder="e.g. John" required />
+          </div>
+          <div class="field">
+            <label for="lastname">Last name</label>
+            <input type="text" id="lastname" name="lastname" placeholder="e.g. Smith" required />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="e.g. john@email.com" required />
+          </div>
+          <div class="field">
+            <label for="organization">Organization</label>
+            <input type="text" id="organization" name="organization" placeholder="e.g. Acme Corp" />
+          </div>
+          <div class="field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us how can we help" rows="3"></textarea>
+          </div>
+          <button type="submit">Submit</button>
+          <label class="agree">
+            <input type="checkbox" required />
+            <span>I agree to Commcrete's <a href="/privacy-policy">privacy policy</a> and <a href="/terms-and-conditions">terms and conditions</a>, as well as being contacted by the company</span>
+          </label>
+        </form>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const body = [
+      `First name: ${data.get('firstname')}`,
+      `Last name: ${data.get('lastname')}`,
+      `Email: ${data.get('email')}`,
+      `Organization: ${data.get('organization') || '-'}`,
+      '',
+      String(data.get('message') || ''),
+    ].join('\n');
+    window.location.href = `mailto:info@commcrete.com?subject=${encodeURIComponent('Contact form: ' + data.get('firstname') + ' ' + data.get('lastname'))}&body=${encodeURIComponent(body)}`;
+  });
+</script>
+
+<style>
+  .contact-section { padding-block: 10rem 8rem; }
+  .wrap { display: flex; gap: 6rem; align-items: flex-start; }
+  .text { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; max-width: 26rem; }
+  .emails { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+  .emails a { color: var(--tan-bg); font-size: 1.25rem; text-decoration: none; }
+  .emails a:hover { color: var(--orange); }
+
+  .form-wrap { flex: 1; max-width: 30rem; }
+  form { display: flex; flex-direction: column; gap: 1.5rem; }
+  .field { display: flex; flex-direction: column; gap: 0.5rem; }
+  label { font-size: 0.8rem; font-weight: 500; color: var(--tan); letter-spacing: 0.03em; text-transform: uppercase; }
+  input[type='text'], input[type='email'], textarea {
+    font: inherit; font-size: 1rem; color: var(--tan);
+    background: transparent; border: none; border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 0.75rem 0.5rem 0.75rem 0; resize: vertical;
+  }
+  input::placeholder, textarea::placeholder { color: var(--gray-2); }
+  input:focus, textarea:focus { outline: none; border-bottom-color: var(--orange); }
+
+  button[type='submit'] {
+    background: var(--orange); color: #fff; border: none;
+    padding: 1rem; font-size: 1rem; cursor: pointer; margin-top: 0.5rem;
+  }
+  button[type='submit']:hover { background: #d9683a; }
+
+  .agree { display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; }
+  .agree input { margin-top: 0.3rem; flex-shrink: 0; }
+  .agree span { font-size: 0.9rem; color: var(--gray-2); text-transform: none; font-weight: 400; letter-spacing: normal; }
+  .agree a { color: var(--tan-bg); text-decoration: underline; }
+
+  @media (max-width: 767px) {
+    .contact-section { padding-block: 8rem 4rem; }
+    .wrap { flex-direction: column; gap: 3rem; }
+    .text, .form-wrap { max-width: none; }
+  }
+</style>

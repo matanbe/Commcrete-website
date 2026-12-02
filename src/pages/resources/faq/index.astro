@@ -23,8 +23,8 @@ const groups = await Promise.all(
 <BaseLayout title="FAQ" description="Answers to common questions about Commcrete's satellite communication solutions." theme="light">
   <section class="section">
     <div class="container-large page-head">
-      <h1 data-scramble="load" class="h3">Frequently Asked Questions</h1>
-      <p class="subtitle align-left">Answers to common questions about Commcrete's satellite communication solutions.</p>
+      <h1 data-scramble="load" class="page-title">Frequently Asked Questions</h1>
+      <p class="page-subtitle">Answers to common questions about Commcrete's satellite communication solutions.</p>
     </div>
   </section>
 
@@ -62,10 +62,6 @@ const groups = await Promise.all(
 </script>
 
 <style>
-  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 4rem; max-width: 50rem; }
-  .page-head .h3 { color: var(--black); }
-  .page-head .subtitle { color: var(--gray3); }
-
   .faq { padding-bottom: 8rem; }
   .group + .group { margin-top: 3rem; }
   .group-title { color: var(--black); font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem; }
@@ -87,7 +83,4 @@ const groups = await Promise.all(
   .answer-inner :global(> * + *) { margin-top: 0.75em; }
   .answer-inner :global(ul) { padding-left: 1.2em; }
 
-  @media (max-width: 767px) {
-    .page-head { padding: 9rem 0 3rem; }
-  }
 </style>

@@ -73,21 +73,29 @@ const path = Astro.url.pathname;
 </header>
 
 <script>
-  // Dropdowns (replaces w-dropdown + webflow.js)
-  document.querySelectorAll<HTMLElement>('[data-dropdown]').forEach((dd) => {
+  // Dropdowns (replaces w-dropdown + webflow.js) — only one open at a time
+  const dropdowns = document.querySelectorAll<HTMLElement>('[data-dropdown]');
+  const closeAll = () => {
+    dropdowns.forEach((dd) => {
+      dd.querySelector('button')!.setAttribute('aria-expanded', 'false');
+      dd.querySelector<HTMLElement>('.dropdown-list')!.hidden = true;
+    });
+  };
+  dropdowns.forEach((dd) => {
     const btn = dd.querySelector('button')!;
     const list = dd.querySelector<HTMLElement>('.dropdown-list')!;
-    const set = (open: boolean) => {
-      btn.setAttribute('aria-expanded', String(open));
-      list.hidden = !open;
-    };
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      set(list.hidden);
+      const opening = list.hidden;
+      closeAll();
+      if (opening) {
+        btn.setAttribute('aria-expanded', 'true');
+        list.hidden = false;
+      }
     });
-    document.addEventListener('click', () => set(false));
-    dd.addEventListener('keydown', (e) => e.key === 'Escape' && (set(false), btn.focus()));
+    dd.addEventListener('keydown', (e) => e.key === 'Escape' && (closeAll(), btn.focus()));
   });
+  document.addEventListener('click', closeAll);
 
   // Mobile menu (replaces IX2 a-7 / a-8)
   const trigger = document.querySelector<HTMLButtonElement>('.menu-trigger');

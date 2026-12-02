@@ -5,8 +5,8 @@ import SatlinkCalculator from '../components/satlink/SatlinkCalculator.astro';
 <BaseLayout title="Satlink Master" description="Select a waveform and device pair to compute estimated link margin, signal quality, and directionality for your mission profile." theme="light">
   <section class="section">
     <div class="container-large page-head">
-      <h1 data-scramble="load" class="h3">Link Quality <em>Calculator</em></h1>
-      <p class="subtitle align-left">Select a waveform and device pair to compute estimated link margin, signal quality, and directionality for your mission profile.</p>
+      <h1 data-scramble="load" class="page-title">Satlink Master</h1>
+      <p class="page-subtitle">Select a waveform and device pair to compute estimated link margin, signal quality, and directionality for your mission profile.</p>
     </div>
   </section>
 
@@ -17,10 +17,5 @@ import SatlinkCalculator from '../components/satlink/SatlinkCalculator.astro';
   </section>
 </BaseLayout>
 <style>
-  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 8rem 0 3rem; max-width: 50rem; }
-  .page-head .h3 { color: var(--black); }
-  .page-head .h3 em { font-style: normal; color: var(--orange); }
-  .page-head .subtitle { color: var(--gray3); }
   .container-large { padding-bottom: 6rem; }
-  @media (max-width: 767px) { .page-head { padding: 7rem 0 2rem; } }
 </style>

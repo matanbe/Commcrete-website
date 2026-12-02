@@ -8,8 +8,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 
 <BaseLayout title="News" description="Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication." theme="light">
   <section class="section">
     <div class="container-large page-head">
-      <h1 data-scramble="load" class="h3">News &amp; Media</h1>
-      <p class="subtitle align-left">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication.</p>
+      <h1 data-scramble="load" class="page-title">News &amp; Media</h1>
+      <p class="page-subtitle">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication.</p>
     </div>
   </section>
 
@@ -35,29 +35,35 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 
   </section>
 </BaseLayout>
 <style>
-  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 4rem; max-width: 50rem; }
-  .page-head .h3 { color: var(--black); }
-  .page-head .subtitle { color: var(--gray3); }
-
   .list { display: flex; flex-direction: column; padding-bottom: 8rem; }
   .row {
-    display: flex; align-items: flex-start; gap: 2rem;
+    display: flex; align-items: center; gap: 2rem;
     padding: 1.5rem 1.5rem 1.5rem 0;
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.1);
     color: inherit; text-decoration: none;
+    transition: background-color 0.25s ease;
   }
-  .tag-wrap { display: flex; align-items: center; gap: 1rem; width: 8rem; flex-shrink: 0; padding-top: 0.2rem; }
+  .row:hover { background: var(--black); }
+  .row:hover .tag { background: #fff; color: var(--black); }
+  .row:hover .title { color: #fff; }
+  .row:hover .meta { color: var(--gray-2); }
+
+  .tag-wrap { display: flex; align-items: center; gap: 1rem; width: 8rem; flex-shrink: 0; }
   .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--black); flex-shrink: 0; }
   .dot.media { background: var(--orange); }
-  .tag { font-size: 1rem; font-weight: 500; color: var(--black); }
+  .tag {
+    display: inline-block; background: #d7d3ce; color: var(--black);
+    border-radius: 10rem; padding: 0.25rem 0.5rem;
+    font-size: 1rem; font-weight: 500; line-height: 1.2;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
   .content { display: flex; flex-direction: column; gap: 0.25rem; }
-  .title { color: var(--black); font-size: 1.2rem; line-height: 1.5; }
-  .meta { display: flex; align-items: center; gap: 1rem; margin-top: 0.25rem; font-size: 0.9rem; text-transform: uppercase; color: var(--gray3); }
+  .title { color: var(--black); font-size: 1.2rem; line-height: 1.5; transition: color 0.25s ease; }
+  .meta { display: flex; align-items: center; gap: 1rem; margin-top: 0.25rem; font-size: 0.9rem; text-transform: uppercase; color: var(--gray3); transition: color 0.25s ease; }
   .sep { width: 3px; height: 3px; background: var(--orange); flex-shrink: 0; }
 
   @media (max-width: 767px) {
-    .page-head { padding: 9rem 0 3rem; }
-    .row { gap: 1rem; flex-direction: column; }
+    .row { gap: 1rem; flex-direction: column; align-items: flex-start; }
     .tag-wrap { width: auto; }
   }
 </style>
