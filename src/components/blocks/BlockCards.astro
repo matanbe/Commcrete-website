@@ -1,6 +1,8 @@
 ---
 import SectionHead from '../ui/SectionHead.astro';
-interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; items: { title: string; text: string; meta?: string }[] }
+import Icon from '../ui/Icon.astro';
+import type { IconName } from '../../data/products';
+interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
 const { eyebrow, title, text, columns = 3, numbered = false, items } = Astro.props;
 const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'public-safety';
 ---
@@ -11,6 +13,7 @@ const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'pub
       {items.map((c, i) => (
         <li>
           {numbered && <span class="n">{String(i + 1).padStart(2, '0')}</span>}
+          {c.icon && <span class="icon-wrap"><Icon name={c.icon} size={24} /></span>}
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           {c.meta && (isLink(c.meta)
@@ -29,6 +32,11 @@ const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'pub
   li { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem; border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3); transition: background-color 0.3s; }
   li:hover { background: rgba(0, 0, 0, 0.18); }
   .n { color: var(--orange); font-size: 0.95rem; }
+  .icon-wrap {
+    display: flex; align-items: center; justify-content: center;
+    width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    color: var(--orange); border: 1px solid var(--orange); margin-bottom: 0.25rem;
+  }
   h3 { font-size: 1.35rem; font-weight: 400; color: var(--tan-bg); line-height: 1.25; }
   p { color: var(--gray-2); }
   .meta { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--gray4); color: var(--orange); font-size: 0.9rem; }

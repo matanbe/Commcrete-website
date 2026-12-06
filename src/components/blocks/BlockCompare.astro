@@ -11,7 +11,6 @@ const { eyebrow, title, text, columns } = Astro.props;
         <div class:list={['col', { hl: c.highlight }]}>
           <p class="sub">{c.sub}</p>
           <h3>{c.name}</h3>
-          <p class="lbl">{c.highlight ? 'What changes' : 'Limitations'}</p>
           <ul>{c.points.map((p) => <li>{p}</li>)}</ul>
         </div>
       ))}
@@ -20,26 +19,23 @@ const { eyebrow, title, text, columns } = Astro.props;
 </section>
 
 <style>
-  .cmp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--gray3); margin-bottom: 4rem; }
-  .col { display: flex; flex-direction: column; gap: 0.6rem; padding: 2rem 1.5rem; border-left: 1px solid var(--gray3); }
-  .col:first-child { border-left: 0; }
-  .col.hl { background: var(--orange); color: var(--black); border-left-color: var(--orange); }
+  .cmp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 4rem; }
+  .col { display: flex; flex-direction: column; gap: 0.6rem; padding: 2rem 1.5rem; }
+  .col.hl { background: var(--orange); color: var(--black); }
   .sub { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); }
-  .hl .sub, .hl .lbl { color: rgba(24, 26, 32, 0.75); }
+  .hl .sub { color: rgba(24, 26, 32, 0.75); }
   h3 { font-size: 1.4rem; font-weight: 400; color: var(--tan-bg); line-height: 1.2; }
   .hl h3 { color: var(--black); font-weight: 500; }
-  .lbl { margin-top: 1rem; font-size: 0.8rem; color: var(--gray-2); }
-  ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  ul { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
   li { color: var(--white); padding-top: 0.6rem; border-top: 1px solid var(--gray4); }
   .hl li { color: var(--black); border-top-color: rgba(24, 26, 32, 0.2); }
   @media (max-width: 991px) {
     .cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .col:nth-child(3) { border-left: 0; }
     .col:nth-child(n + 3) { border-top: 1px solid var(--gray3); }
   }
   @media (max-width: 560px) {
     .cmp { grid-template-columns: 1fr; }
-    .col { border-left: 0; border-top: 1px solid var(--gray3); }
+    .col { border-top: 1px solid var(--gray3); }
     .col:first-child { border-top: 0; }
   }
 </style>

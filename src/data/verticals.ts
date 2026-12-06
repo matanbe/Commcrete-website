@@ -1,4 +1,5 @@
 import { media } from './site';
+import type { IconName } from './products';
 
 /**
  * Solutions pages, one per vertical (/solutions/<slug>).
@@ -7,18 +8,21 @@ import { media } from './site';
  * Draft copy written from the AUSA, FEMA, Partnerships and Anduril decks (Oct 2026).
  */
 
-type Card = { title: string; text: string; meta?: string };
+type Card = { title: string; text: string; meta?: string; icon?: IconName };
 
 export type Block =
   | { type: 'tags'; eyebrow?: string; title: string; text?: string; groups: { title: string; items: string[] }[] }
   | { type: 'cards'; eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; items: Card[] }
   | { type: 'timeline'; eyebrow?: string; title: string; text?: string; items: { year: string; title: string; points: string[] }[] }
+  | { type: 'bullets'; eyebrow?: string; title: string; text?: string; items: { icon?: IconName; title: string; points: string[] }[] }
   | { type: 'compare'; eyebrow?: string; title: string; text?: string; columns: { name: string; sub: string; points: string[]; highlight?: boolean }[] }
   | { type: 'flow'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string; accent?: boolean }[]; caption?: string }
+  | { type: 'network'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string }
   | { type: 'steps'; eyebrow?: string; title: string; text?: string; items: Card[] }
-  | { type: 'products'; title: string; items: { slug: string; why: string }[] }
-  | { type: 'proof'; items: { value: string; label: string }[] }
-  | { type: 'banner'; title: string; text: string; image: string; cta?: { label: string; href: string } };
+  | { type: 'products'; title: string; items: { slug: string; why: string; image?: string }[] }
+  | { type: 'proof'; items: ({ value: string; label: string } | null)[] }
+  | { type: 'banner'; title: string; text: string; image: string; cta?: { label: string; href: string } }
+  | { type: 'mapgrid'; title: string; text: string; cta?: { label: string; href: string }; points: { label: string; x: number; y: number; hub?: boolean }[] };
 
 export type Vertical = {
   slug: string;
@@ -30,7 +34,6 @@ export type Vertical = {
 
 const IMG = {
   snow: media('69158d4fefbd44da7d5be5a9_snow.webp'),
-  swat: media('6981f69e6560bf65a9732d47_SWAT%202.jpg'),
   vehicle: media('6982f95f2f6064196beafe7d_1%202.jpg'),
 };
 
@@ -41,6 +44,8 @@ const coreProof = [
   { value: 'Patented', label: 'Hardware and software, FCC & CE' },
 ];
 
+const publicSafetyProof = coreProof.filter((p) => p.value !== 'TRL 9');
+
 export const verticals: Vertical[] = [
   {
     slug: 'defense',
@@ -50,17 +55,18 @@ export const verticals: Vertical[] = [
       eyebrow: 'Solutions · Defense',
       title: 'SATCOM that keeps up with the mission',
       text: 'Beyond-line-of-sight voice, data and tracking for dismounted teams, vehicles and HQ: on the move, under cover and under electronic attack.',
-      image: IMG.vehicle,
+      image: '/media/defense-hero.webp',
     },
     blocks: [
+      { type: 'proof', items: coreProof.slice(0, 3) },
       {
-        type: 'tags',
+        type: 'bullets',
         eyebrow: 'The challenge',
         title: 'Traditional SATCOM was not built for the tactical edge',
         text: '21st-century operations need reliable, beyond-line-of-sight communications on every platform. Legacy SATCOM breaks in both modes troops actually use.',
-        groups: [
-          { title: 'On the move', items: ['Mobility limitations', 'Fragile links', 'Bad weather', 'High SWaP'] },
-          { title: 'At the halt', items: ['Complex infrastructure', 'Server dependencies', 'Long setup time', 'Very large equipment'] },
+        items: [
+          { icon: 'radio', title: 'On the move', points: ['Mobility limitations', 'Fragile links', 'Bad weather', 'High SWaP'] },
+          { icon: 'chip', title: 'At the halt', points: ['Complex infrastructure', 'Server dependencies', 'Long setup time', 'Very large equipment'] },
         ],
       },
       {
@@ -69,23 +75,22 @@ export const verticals: Vertical[] = [
         title: 'Removing the limits of traditional SATCOM',
         columns: 3,
         items: [
-          { title: 'Link budget up to 32 dB', text: 'More than 10× the margin of conventional terminals. Works under foliage, between buildings and in bad weather.' },
-          { title: 'Low SWaP', text: 'Handheld devices and tiny chipsets instead of heavy terminals and vehicles full of equipment.' },
-          { title: 'No infrastructure', text: 'Direct satellite communication. No servers, no repeaters, no long setup.' },
-          { title: 'LPI · LPD · LPG', text: 'Low probability of intercept, detection and geolocation. The best signal is the one they never find.' },
-          { title: 'EW resilient', text: 'Narrowband L-band links that resist jamming and interference in contested environments.' },
-          { title: 'Built for the field', text: 'Operating range from −30 °C to 60 °C, IP67 handhelds and wide voltage range for vehicles.' },
+          { title: 'Link budget up to 32 dB', text: 'More than 10× the margin of conventional terminals. Works under foliage, between buildings and in bad weather.', icon: 'globe' },
+          { title: 'Low SWaP', text: 'Handheld devices and tiny chipsets instead of heavy terminals and vehicles full of equipment.', icon: 'chip' },
+          { title: 'No infrastructure', text: 'Direct satellite communication. No servers, no repeaters, no long setup.', icon: 'link' },
+          { title: 'LPI · LPD · LPG', text: 'Low probability of intercept, detection and geolocation. The best signal is the one they never find.', icon: 'shield' },
+          { title: 'EW resilient', text: 'Narrowband L-band links that resist jamming and interference in contested environments.', icon: 'radio' },
+          { title: 'Built for the field', text: 'Operating range from −30 °C to 60 °C, IP67 handhelds and wide voltage range for vehicles.', icon: 'droplet' },
         ],
       },
       {
-        type: 'flow',
+        type: 'network',
         eyebrow: 'How it works',
         title: 'One satellite network, every echelon',
         text: 'Every node talks over the same L-band satellite net: tracking, text, files and push-to-talk from the dismounted soldier up to HQ.',
         nodes: [
           { label: 'Dismounted', note: 'Stardust SD-100 · Flipper HTS-100' },
           { label: 'Vehicles', note: 'Stardust SD-200 · Flipper VTS-300' },
-          { label: 'L-band satellite', note: 'GEO · global coverage', accent: true },
           { label: 'HQ', note: 'Stardust SD-301 · Flipper VTS-301' },
         ],
         caption: 'Long Sleeve extends command and control range for HQ over the IP network.',
@@ -96,24 +101,22 @@ export const verticals: Vertical[] = [
         title: 'Where defense teams use it',
         columns: 3,
         items: [
-          { title: 'Blue Force Tracking', text: 'Live positions of every team and vehicle on one map, over satellite, inside ATAK or WinTAK.' },
-          { title: 'Convoys & SATCOM on the move', text: 'Continuous connectivity for vehicles, convoys and maneuvering forces.' },
-          { title: 'Combat search & rescue', text: 'Locate and talk to isolated personnel in obstructed terrain, with airframe integration.' },
-          { title: 'Special operations', text: 'Low-signature, resilient voice and data for high-risk missions.' },
-          { title: 'Existing radio fleets', text: 'Flipper turns the radios units already carry into BLOS radios, keeping crypto and waveform.' },
-          { title: 'Unmanned platform C2', text: 'A satellite control path for drones and robots when the datalink drops.', meta: 'unmanned' },
+          { title: 'Blue Force Tracking', text: 'Live positions of every team and vehicle on one map, over satellite, inside ATAK or WinTAK.', icon: 'pin' },
+          { title: 'SATCOM on the move', text: 'Continuous connectivity for vehicles, convoys and maneuvering forces.', icon: 'globe' },
+          { title: 'Combat search & rescue', text: 'Locate and talk to isolated personnel in obstructed terrain, with airframe integration.', icon: 'search' },
+          { title: 'Special operations', text: 'Low-signature, resilient voice and data for high-risk missions.', icon: 'shield' },
+          { title: 'Existing radio fleets', text: 'Flipper turns the radios units already carry into BLOS radios, keeping crypto and waveform.', icon: 'radio' },
+          { title: 'Unmanned platform C2', text: 'A satellite control path for drones and robots when the datalink drops.', meta: 'unmanned', icon: 'drone' },
         ],
       },
       {
         type: 'products',
         title: 'Products for defense',
         items: [
-          { slug: 'stardust-bittel', why: 'All-in-one C4I radio for teams, vehicles and HQ' },
-          { slug: 'flipper', why: 'Bring your own radio: LOS to BLOS in one box' },
-          { slug: 'hornet', why: 'SATCOM module for unmanned platforms' },
+          { slug: 'stardust-bittel', why: 'All-in-one C4I radio for teams, vehicles and HQ', image: '/media/stardust-bittel-military.webp' },
+          { slug: 'flipper', why: 'Bring your own radio: LOS to BLOS in one box', image: '/media/flipper-military.webp' },
         ],
       },
-      { type: 'proof', items: [{ value: 'NATO', label: 'Selected tactical SATCOM provider · 5 sites, 2 continents' }, ...coreProof.slice(0, 3)] },
     ],
   },
   {
@@ -124,19 +127,19 @@ export const verticals: Vertical[] = [
       eyebrow: 'Solutions · Public Safety',
       title: 'Connectivity when the towers go down',
       text: 'Track every responder and keep voice and text running through disasters, wildfires and search & rescue. No cellular network, no towers, no heavy equipment.',
-      image: IMG.snow,
+      image: '/media/public-safety-hero.webp',
     },
     blocks: [
+      { type: 'proof', items: publicSafetyProof },
       {
-        type: 'timeline',
+        type: 'bullets',
         eyebrow: 'The challenge',
-        title: 'Disasters keep breaking communications',
-        text: 'SATCOM on the move has barely developed in 20 years. Every major disaster repeats the same failures.',
+        title: 'Every disaster breaks communications the same way',
+        text: 'SATCOM on the move has barely developed in 20 years. Across wildfires, floods and earthquakes, responders hit the same wall.',
         items: [
-          { year: '2005', title: 'Hurricane Katrina', points: ['1,000+ cell sites knocked out', 'Incompatible responder radios', 'Runners relayed messages'] },
-          { year: '2017', title: 'Hurricane Maria', points: ['95% of cell sites down', 'No cell service in 48 towns', 'No way to call for help'] },
-          { year: '2025', title: 'Southern California fires', points: ['Infrastructure destroyed', 'Smoke and ash masked SATCOM', 'On-the-move limitations'] },
-          { year: '2025', title: 'Texas Hill Country floods', points: ['60+ separate radio systems', 'Outdated flood warnings', 'Rural coverage gaps'] },
+          { icon: 'flame', title: 'Wildfires', points: ['Smoke and terrain block line-of-sight radio', 'Crews spread for miles with no cell coverage', 'Evacuation zones shift faster than comms can follow'] },
+          { icon: 'droplet', title: 'Floods & hurricanes', points: ['Cell towers and power go down within hours', 'Washed-out roads cut teams off from dispatch', 'Dozens of incompatible agency radio systems'] },
+          { icon: 'quake', title: 'Earthquakes', points: ['Infrastructure collapses without warning', 'Cellular networks overload or fail outright', 'Search teams work cut off inside unstable structures'] },
         ],
       },
       {
@@ -152,14 +155,13 @@ export const verticals: Vertical[] = [
         ],
       },
       {
-        type: 'flow',
+        type: 'network',
         eyebrow: 'How it works',
         title: 'One satellite net for every team',
         text: 'Commanders, teams and single operators stay on one network beyond line of sight. The EOC sees every responder live.',
         nodes: [
           { label: 'Single operators', note: 'Stardust · Bittel · handheld Flipper' },
           { label: 'Commanders', note: 'Vehicle or helicopter, Flipper VTS-300' },
-          { label: 'L-band satellite', note: 'No towers needed', accent: true },
           { label: 'HQ / EOC', note: 'Live map, SOS, text and PTT' },
         ],
         caption: 'Teams keep using their UHF radios locally; a Flipper relays the group to the satellite net.',
@@ -170,30 +172,35 @@ export const verticals: Vertical[] = [
         title: 'Built for the worst day',
         columns: 3,
         items: [
-          { title: 'Search & rescue', text: 'Real-time coordination in canyons, forests and collapsed areas, with no search delays.' },
-          { title: 'Wildfire', text: 'See where every crew is, kilometres into the forest where there is no cellular signal.' },
-          { title: 'Floods & hurricanes', text: 'Rapidly deployable communications when power and infrastructure are gone.' },
-          { title: 'Interagency coordination', text: 'Bridge incompatible agency radios over one satellite net with Flipper.' },
-          { title: 'Law enforcement', text: 'Reliable voice and data for police units in remote areas and large operations.' },
-          { title: 'Emergency medical teams', text: 'SOS and text from the field straight to dispatch, wherever the team is.' },
+          { icon: 'search', title: 'Search & rescue', text: 'Real-time coordination in canyons, forests and collapsed areas, with no search delays.' },
+          { icon: 'flame', title: 'Wildfire', text: 'See where every crew is, kilometres into the forest where there is no cellular signal.' },
+          { icon: 'droplet', title: 'Floods & hurricanes', text: 'Rapidly deployable communications when power and infrastructure are gone.' },
+          { icon: 'link', title: 'Interagency coordination', text: 'Bridge incompatible agency radios over one satellite net with Flipper.' },
+          { icon: 'shield', title: 'Law enforcement', text: 'Reliable voice and data for police units in remote areas and large operations.' },
+          { icon: 'medical', title: 'Emergency medical teams', text: 'SOS and text from the field straight to dispatch, wherever the team is.' },
         ],
       },
       {
-        type: 'banner',
+        type: 'mapgrid',
         title: 'See every responder, anywhere',
         text: 'Blue Force Tracking, SOS, text and push-to-talk over satellite, shown live in the command post or Emergency Operations Center.',
-        image: IMG.swat,
         cta: { label: 'Explore Stardust & Bittel', href: '/products/stardust-bittel' },
+        points: [
+          { label: 'Team Alpha', x: 20, y: 28 },
+          { label: 'Team Bravo', x: 70, y: 18 },
+          { label: 'Engine 7', x: 36, y: 66 },
+          { label: 'Medic 3', x: 80, y: 68 },
+          { label: 'EOC', x: 52, y: 44, hub: true },
+        ],
       },
       {
         type: 'products',
         title: 'Products for public safety',
         items: [
-          { slug: 'stardust-bittel', why: 'Tracking, SOS, text and PTT on every responder' },
-          { slug: 'flipper', why: 'Connect the radios agencies already own over satellite' },
+          { slug: 'stardust-bittel', why: 'Tracking, SOS, text and PTT on every responder', image: '/media/stardust-bittel-civilian.webp' },
+          { slug: 'flipper', why: 'Connect the radios agencies already own over satellite', image: '/media/flipper-civilian.png' },
         ],
       },
-      { type: 'proof', items: coreProof },
     ],
   },
   {

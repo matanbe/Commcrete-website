@@ -6,7 +6,7 @@ import { about } from '../data/about';
 <BaseLayout title="About" description={about.lead}>
   <section class="section">
     <div class="container-large page-head">
-      <h1 data-scramble="load" class="h3 title">{about.title}</h1>
+      <h1 data-scramble="load" class="h3 page-h1 title">{about.title}</h1>
       <p class="subtitle align-left lead">{about.lead}</p>
     </div>
   </section>
@@ -88,10 +88,10 @@ import { about } from '../data/about';
   .title { font-weight: 600; }
   .lead { max-width: 50rem; }
 
-  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin: 2rem 0 6rem; padding: 0; list-style: none; }
+  .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 2rem 0 6rem; padding: 0; list-style: none; }
   .person { display: flex; flex-direction: column; gap: 0.25rem; }
   .avatar-btn {
-    display: block; width: 100%; aspect-ratio: 1; margin-bottom: 0.75rem;
+    display: block; width: 100%; aspect-ratio: 3 / 4; margin-bottom: 0.75rem;
     padding: 0; border: none; border-radius: 2px; overflow: hidden;
     background: var(--gray4); cursor: pointer;
   }
@@ -101,21 +101,33 @@ import { about } from '../data/about';
   .role { font-size: 0.9rem; }
 
   .partners { padding-bottom: 6rem; }
-  .logos { display: flex; flex-wrap: wrap; gap: 2.5rem; align-items: center; margin: 2rem 0 0; padding: 0; list-style: none; }
-  .logo-wrap { display: flex; align-items: center; justify-content: center; height: 2.5rem; }
-  .logo-wrap img { max-height: 100%; max-width: 7.5rem; width: auto; object-fit: contain; }
+  .logos {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 2rem 0 0; padding: 0; list-style: none;
+    border-top: 1px solid var(--gray3); border-left: 1px solid var(--gray3);
+  }
+  .logo-wrap {
+    display: flex; align-items: center; justify-content: center;
+    height: 9rem; padding: 2rem;
+    border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3);
+  }
+  .logo-wrap img { max-height: 100%; max-width: 75%; width: auto; object-fit: contain; }
+  @media (max-width: 860px) { .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .logo-wrap { height: 7rem; } }
+  @media (max-width: 479px) { .logos { grid-template-columns: 1fr; } }
 
   .modal {
     position: fixed; inset: 0; z-index: 200;
     display: flex; align-items: center; justify-content: center;
-    padding: 2rem; background: rgba(10, 10, 12, 0.85); backdrop-filter: blur(6px);
+    padding: 2rem;
+    background:
+      radial-gradient(120% 140% at 100% 100%, rgba(239, 121, 70, 0.55) 0%, rgba(239, 121, 70, 0) 55%),
+      linear-gradient(135deg, #3a3a3c 0%, #28282b 60%);
   }
   .modal[hidden] { display: none; }
   .modal-inner {
     position: relative; display: flex; gap: 2rem;
     width: 100%; max-width: 50rem; max-height: 85vh; overflow-y: auto;
-    padding: 2rem; border-radius: 4px;
-    background: var(--black); border: 1px solid var(--gray4);
+    padding: 2rem;
   }
   .modal-photo { width: 12rem; height: 16rem; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
   .modal-text { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -130,11 +142,11 @@ import { about } from '../data/about';
   .modal-close:hover { color: var(--white); }
 
   @media (max-width: 991px) {
-    .team { grid-template-columns: repeat(3, 1fr); }
+    .team { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 767px) {
     .page-head { padding: 9rem 0 4rem; }
-    .team { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+    .team { grid-template-columns: 1fr; gap: 1.5rem; max-width: 20rem; margin-inline: auto; }
     .modal-inner { flex-direction: column; max-height: 90vh; }
     .modal-photo { width: 100%; height: 14rem; }
   }

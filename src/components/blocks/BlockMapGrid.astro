@@ -1,0 +1,68 @@
+---
+/** Draft "live map" infographic — replaces a stock photo banner with a grid + pulsing
+ * responder positions, to sell "everyone knows exactly where everyone is." First pass. */
+import Button from '../ui/Button.astro';
+interface Props { title: string; text: string; cta?: { label: string; href: string }; points: { label: string; x: number; y: number; hub?: boolean }[] }
+const { title, text, cta, points } = Astro.props;
+const hub = points.find((p) => p.hub) ?? points[0];
+const spokes = points.filter((p) => p !== hub);
+---
+<section class="section">
+  <div class="container-large">
+    <div class="grid-wrap" data-fx="grow">
+      <div class="txt">
+        <h2 data-scramble="scroll" class="h3">{title}</h2>
+        <p class="subtitle align-left">{text}</p>
+        {cta && <Button href={cta.href}>{cta.label}</Button>}
+      </div>
+      <div class="panel">
+        <span class="live">● LIVE</span>
+        <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {spokes.map((p) => <line x1={hub.x} y1={hub.y} x2={p.x} y2={p.y} />)}
+        </svg>
+        {points.map((p) => (
+          <div class:list={['dot', { hub: p.hub }]} style={`left:${p.x}%;top:${p.y}%`}>
+            <span class="pulse"></span>
+            <span class="tag">{p.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid-wrap {
+    display: flex; gap: 4rem; align-items: center; margin-bottom: 4rem;
+    padding: 2.5rem; border: 1px solid var(--gray3); border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.25);
+  }
+  .txt { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; max-width: 26rem; }
+  .panel {
+    position: relative; flex: 1.2; aspect-ratio: 4 / 3; overflow: hidden;
+    border-radius: 4px;
+    background-image: linear-gradient(var(--gray4) 1px, transparent 1px), linear-gradient(90deg, var(--gray4) 1px, transparent 1px);
+    background-size: 12.5% 16.6666%;
+  }
+  .live {
+    position: absolute; top: 0.75rem; left: 0.75rem; z-index: 2;
+    font-size: 0.7rem; letter-spacing: 0.08em; color: var(--orange);
+    background: rgba(0, 0, 0, 0.5); padding: 0.2rem 0.5rem; border-radius: 2px;
+  }
+  .lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lines line { stroke: var(--orange); stroke-width: 0.3; stroke-dasharray: 1.2 1.5; opacity: 0.6; }
+  .dot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
+  .pulse { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 0 rgba(239, 121, 70, 0.6); animation: pulse 2s infinite; }
+  .dot.hub .pulse { width: 0.9rem; height: 0.9rem; background: #fff; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); }
+  .tag { font-size: 0.72rem; color: var(--tan-bg); background: rgba(0, 0, 0, 0.6); padding: 0.1rem 0.4rem; border-radius: 2px; white-space: nowrap; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 121, 70, 0.5); }
+    70% { box-shadow: 0 0 0 10px rgba(239, 121, 70, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 121, 70, 0); }
+  }
+  @media (max-width: 860px) {
+    .grid-wrap { flex-direction: column; gap: 2rem; padding: 1.5rem; }
+    .txt { max-width: none; }
+    .panel { width: 100%; }
+  }
+</style>

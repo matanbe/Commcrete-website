@@ -8,7 +8,7 @@ const { items } = Astro.props;
   <div class="container-large">
     <SectionHead eyebrow="Software" title="Works with the tools teams already use" />
     <ul class="sw">
-      {items.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}
+      {items.map((s) => <li><div class="ph" aria-hidden="true"><span>Image</span></div><h3>{s.name}</h3><p>{s.text}</p></li>)}
     </ul>
   </div>
 </section>
@@ -18,4 +18,9 @@ const { items } = Astro.props;
   .sw li { background: #222327; padding: 1.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
   .sw h3 { font-size: 1.2rem; font-weight: 500; color: var(--tan-bg); }
   .sw p { color: var(--gray-2); }
+  .ph {
+    display: flex; align-items: center; justify-content: center; height: 9rem; margin-bottom: 0.5rem;
+    border: 1px dashed var(--gray3); border-radius: 4px; background: #1b1c1f;
+  }
+  .ph span { color: var(--gray3); font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; }
 </style>

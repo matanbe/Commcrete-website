@@ -15,7 +15,7 @@ export function getStaticPaths() {
   return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
 const { product } = Astro.props as { product: Product };
-const others = products.filter((p) => p.slug !== product.slug).map((p) => p.slug);
+const others = products.filter((p) => p.slug !== product.slug && p.slug !== 'hornet').map((p) => p.slug);
 ---
 <BaseLayout title={product.name} description={product.tagline}>
   <ProductHero product={product} />

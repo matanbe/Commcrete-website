@@ -1,39 +1,76 @@
 ---
 import { products } from '../../data/products';
-interface Props { slugs: string[]; title?: string; why?: Record<string, string> }
-const { slugs, title = 'Other products', why = {} } = Astro.props;
+interface Props { slugs: string[]; title?: string; why?: Record<string, string>; images?: Record<string, string> }
+const { slugs, title, why = {}, images = {} } = Astro.props;
 const items = slugs.map((s) => products.find((p) => p.slug === s)!).filter(Boolean);
+const single = items.length === 1 ? items[0] : null;
 ---
-<section class="section">
-  <div class="container-large">
-    <h2 class="h3" data-scramble="scroll">{title}</h2>
-    <ul class="rel">
-      {items.map((p) => (
-        <li>
-          <a href={`/products/${p.slug}`}>
-            <div class="img">{p.heroImages[0] ? <img src={p.heroImages[0]} alt="" loading="lazy" /> : <span>HORNET</span>}</div>
-            <div class="txt">
-              <h3>{p.name}</h3>
-              <p>{why[p.slug] ?? p.tagline}</p>
-            </div>
-            <span class="arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
-</section>
+{single ? (
+  <section class="section">
+    <div class="container-large">
+      <a class="explore" href={`/products/${single.slug}`}>
+        <span class="label">Explore</span>
+        <span class="name" data-scramble="scroll">{single.name}</span>
+        <span class="arrow" aria-hidden="true">→</span>
+        {single.heroImages[0] && <img class="device" src={single.heroImages[0]} alt="" loading="lazy" />}
+      </a>
+    </div>
+  </section>
+) : (
+  <section class="section">
+    <div class="container-large">
+      <h2 class="h3" data-scramble="scroll">{title ?? 'Other products'}</h2>
+      <ul class="rel">
+        {items.map((p) => (
+          <li>
+            <a href={`/products/${p.slug}`}>
+              <div class="img">{(images[p.slug] ?? p.heroImages[0]) ? <img src={images[p.slug] ?? p.heroImages[0]} alt="" loading="lazy" /> : <span>{p.name}</span>}</div>
+              <div class="txt">
+                <h3>{p.name}</h3>
+                <p>{why[p.slug] ?? p.tagline}</p>
+              </div>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
 
 <style>
   .rel { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); margin: 2rem 0 6rem; padding: 0; list-style: none; border-top: 1px solid var(--gray3); border-left: 1px solid var(--gray3); }
   .rel li { border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3); }
-  .rel a { position: relative; display: flex; flex-direction: column; gap: 1rem; height: 100%; padding: 1.75rem; color: var(--white); text-decoration: none; transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1); }
+  .rel a { position: relative; display: flex; flex-direction: column; gap: 0; height: 100%; padding: 1.75rem; color: var(--white); text-decoration: none; transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1); }
   .rel a:hover { background: rgb(24, 22, 22); }
-  .img { height: 11rem; display: flex; align-items: center; justify-content: center; }
-  .img img { max-height: 100%; max-width: 70%; object-fit: contain; }
+  .img { height: 17rem; display: flex; align-items: flex-end; justify-content: center; }
+  .img img { max-height: 100%; max-width: 92%; object-fit: contain; }
   .img span { color: var(--gray3); letter-spacing: 0.3em; font-size: 1.3rem; }
+  .txt { margin-top: 0.75rem; }
   .txt h3 { font-size: 1.5rem; font-weight: 300; color: var(--tan-bg); }
   .txt p { color: var(--gray-2); font-size: 0.95rem; margin-top: 0.25rem; }
   .arrow { position: absolute; top: 1.5rem; right: 1.5rem; color: var(--orange); font-size: 1.3rem; transition: transform 0.3s; }
   .rel a:hover .arrow { transform: translateX(4px); }
+
+  .explore {
+    position: relative; display: flex; align-items: baseline; gap: 1.5rem;
+    margin: 2rem 0 6rem; padding: 3.5rem 2.5rem; min-height: 11rem; border: 1px solid var(--gray3); border-radius: 4px;
+    color: var(--white); text-decoration: none; overflow: visible;
+    transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+  }
+  .explore:hover { background: rgb(24, 22, 22); }
+  .explore .label { color: var(--gray-2); font-size: 1.1rem; }
+  .explore .name { font-size: 2.9rem; font-weight: 300; color: var(--tan-bg); }
+  .explore .arrow { margin-inline-start: auto; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
+  .explore:hover .arrow { transform: translateX(6px); }
+  .explore .device {
+    position: absolute; right: 4rem; bottom: 0; height: 14rem; width: auto; max-width: 16rem; object-fit: contain;
+    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); pointer-events: none;
+  }
+  @media (max-width: 767px) {
+    .explore { flex-direction: column; gap: 0.5rem; padding: 2rem 1.5rem; }
+    .explore .name { font-size: 1.8rem; }
+    .explore .arrow { margin-inline-start: 0; }
+    .explore .device { display: none; }
+  }
 </style>

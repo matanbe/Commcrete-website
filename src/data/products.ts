@@ -18,6 +18,8 @@ export type Model = {
   drawing?: string;
   specs: Spec[];
   datasheet?: string;
+  /** Shown on its own, larger row below the main model grid */
+  featured?: boolean;
 };
 
 export type Product = {
@@ -46,7 +48,8 @@ export type Product = {
 };
 
 export type IconName =
-  | 'file' | 'mic' | 'pin' | 'sos' | 'chat' | 'radio' | 'link' | 'shield' | 'chip' | 'api' | 'drone' | 'globe';
+  | 'file' | 'mic' | 'pin' | 'sos' | 'chat' | 'radio' | 'link' | 'shield' | 'chip' | 'api' | 'drone' | 'globe'
+  | 'flame' | 'droplet' | 'quake' | 'search' | 'medical';
 
 const FLIPPER_DS = media('6796aaa8401c4b4e835f6986_29ed522d8d54d4da2de9167787bda40d_Flipper_Datasheet.pdf');
 const STARDUST_DS = media('6971d3b533e490e434384c40_eb7dd2e771bcb79984ae081624715e77_Stardust%20datasheet%20new%20Jan2026_c.pdf');
@@ -68,10 +71,7 @@ export const products: Product[] = [
     ghost: ['Stardust', '& Bittel'],
     series: 'Stardust SD Series & Bittel',
     tagline: 'All-in-one SATCOM C4I. Multi-channel satellite radio.',
-    heroImages: [
-      media('689b585367ce6e2096a43d1d_3b4a5414c0703a964e1a358cbb88d288_sd_100%20with%20alpha.png'),
-      media('69d4241415621ec80adf2a4e_Bittel%203.1%20with%20alpha.png'),
-    ],
+    heroImages: ['/media/stardust-bittel-hero.webp'],
     intro: [
       'The first-ever stand-alone, multi-channel satellite radio. This compact, low-SWaP C4I device integrates every C4I function and runs them simultaneously over a single satellite channel, with an exceptional link budget of 22–32 dB.',
       'Stardust covers every echelon: handheld for the dismounted operator, mobile for vehicles and an HQ version for command posts. Bittel is its on-body sibling: a multipurpose L-band communicator for tactical and premium mobile users, driven from an Android or iOS app.',
@@ -100,9 +100,9 @@ export const products: Product[] = [
       ],
     },
     useCases: [
+      { title: 'Military & Government', text: 'Low-signature tracking, messaging and voice for dismounted teams and vehicles operating beyond line of sight.', image: IMG.vehicle, vertical: 'defense' },
       { title: 'Search & Rescue SATCOM', text: 'Rescue teams stay tracked and reachable deep in forests, canyons and collapsed areas, with no cellular signal and no towers.', image: IMG.snow, vertical: 'public-safety' },
-      { title: 'Emergency Response', text: 'The command post sees every responder live on the map and keeps text and push-to-talk running when local networks are down.', image: IMG.swat, vertical: 'public-safety' },
-      { title: 'Military', text: 'Low-signature tracking, messaging and voice for dismounted teams and vehicles operating beyond line of sight.', image: IMG.vehicle, vertical: 'defense' },
+      { title: 'Emergency Response / Public Safety', text: 'The command post sees every responder live on the map and keeps text and push-to-talk running when local networks are down.', image: IMG.swat, vertical: 'public-safety' },
     ],
     modelsTitle: 'Stardust SD Series & Bittel',
     models: [
@@ -129,16 +129,6 @@ export const products: Product[] = [
         ],
       },
       {
-        id: 'sd-301', name: 'SD-301', type: 'HQ',
-        description: 'For command and control posts: multi-carrier, full-duplex support that takes Stardust network efficiency to its top.',
-        image: media('69d42727b8db4e0edd894d42_440b9bb856d52cf7805f29edc67421bf_Stardust_300%20outlines-wide.png'),
-        datasheet: STARDUST_DS,
-        specs: [
-          ['Op. temperature', '−10°C – 50°C'], ['Power', '12 V'], ['Antenna', 'Passive (FE-301)'], ['Interface', 'Ethernet'],
-          ['Type', 'HQ'], ['Dimensions', '482 × 275 × 45 mm'],
-        ],
-      },
-      {
         id: 'afe-301', name: 'AFE-301', type: 'HQ Active Front End',
         description: 'Full-duplex active front end for the SD-301. Allows wide deployment and directional passive antennas for better HQ performance.',
         image: media('6982093306178eb7b0b3a797_sd_301%20FE-image.png'),
@@ -158,6 +148,17 @@ export const products: Product[] = [
           ['Type', 'Handheld'], ['Dimensions', '65 × 65 × 19 mm'],
         ],
       },
+      {
+        id: 'sd-301', name: 'SD-301', type: 'HQ',
+        description: 'For command and control posts: multi-carrier, full-duplex support that takes Stardust network efficiency to its top.',
+        image: media('69d42727b8db4e0edd894d42_440b9bb856d52cf7805f29edc67421bf_Stardust_300%20outlines-wide.png'),
+        datasheet: STARDUST_DS,
+        featured: true,
+        specs: [
+          ['Op. temperature', '−10°C – 50°C'], ['Power', '12 V'], ['Antenna', 'Passive (FE-301)'], ['Interface', 'Ethernet'],
+          ['Type', 'HQ'], ['Dimensions', '482 × 275 × 45 mm'],
+        ],
+      },
     ],
     software: [
       { name: 'C4I PRO', text: 'Commcrete’s command app for PC and Android: map, tracking, messaging and PTT.' },
@@ -173,7 +174,7 @@ export const products: Product[] = [
     ghost: ['Flipper'],
     series: 'Flipper TS Series',
     tagline: 'Turns any line-of-sight radio into beyond-line-of-sight SATCOM.',
-    heroImages: [media('6984878f5e77b11aca100106_Flipper-black-alpha1.png')],
+    heroImages: ['/media/flipper-hero.png'],
     intro: [
       'Ultra-compact frequency converter that bridges tactical radios and satellite links. It converts multi-band PTT radio frequencies (50–950 MHz) to L-band and keeps the radio’s full functionality, crypto and waveform.',
       'Supports all waveforms: FM, NXDN, DMR, TETRA, P25, CVSD, ANDVT and more. Handheld for the dismounted operator, mobile for land, sea and air platforms, and an HQ version for long-distance deployment.',
@@ -203,7 +204,6 @@ export const products: Product[] = [
       ],
     },
     useCases: [
-      { title: 'Convoys & vehicles', text: 'Vehicle radios stay on one net beyond line of sight, on the move, without new handsets for the crew.', image: IMG.vehicle, vertical: 'defense' },
       { title: 'Disaster response', text: 'Agencies keep the radios they already use and connect them over satellite when towers and repeaters are down.', image: IMG.swat, vertical: 'public-safety' },
       { title: 'Search & rescue', text: 'Teams in canyons and forests stay connected to command through their own radios.', image: IMG.snow, vertical: 'public-safety' },
     ],

@@ -3,11 +3,14 @@
 import BlockTags from './BlockTags.astro';
 import BlockCards from './BlockCards.astro';
 import BlockTimeline from './BlockTimeline.astro';
+import BlockBullets from './BlockBullets.astro';
 import BlockCompare from './BlockCompare.astro';
 import BlockFlow from './BlockFlow.astro';
+import BlockNetwork from './BlockNetwork.astro';
 import BlockSteps from './BlockSteps.astro';
 import BlockProof from './BlockProof.astro';
 import BlockBanner from './BlockBanner.astro';
+import BlockMapGrid from './BlockMapGrid.astro';
 import RelatedProducts from '../product/RelatedProducts.astro';
 import type { Block } from '../../data/verticals';
 interface Props { blocks: Block[] }
@@ -18,14 +21,17 @@ const { blocks } = Astro.props;
     case 'tags': return <BlockTags {...b} />;
     case 'cards': return <BlockCards {...b} />;
     case 'timeline': return <BlockTimeline {...b} />;
+    case 'bullets': return <BlockBullets {...b} />;
     case 'compare': return <BlockCompare {...b} />;
     case 'flow': return <div style={`--n:${b.nodes.length}`}><BlockFlow {...b} /></div>;
+    case 'network': return <BlockNetwork {...b} />;
     case 'steps': return <BlockSteps {...b} />;
     case 'proof': return <BlockProof {...b} />;
     case 'banner': return <BlockBanner {...b} />;
+    case 'mapgrid': return <BlockMapGrid {...b} />;
     case 'products': return (
       <div id="products">
-        <RelatedProducts title={b.title} slugs={b.items.map((i) => i.slug)} why={Object.fromEntries(b.items.map((i) => [i.slug, i.why]))} />
+        <RelatedProducts title={b.title} slugs={b.items.map((i) => i.slug)} why={Object.fromEntries(b.items.map((i) => [i.slug, i.why]))} images={Object.fromEntries(b.items.filter((i) => i.image).map((i) => [i.slug, i.image!]))} />
       </div>
     );
   }
