@@ -8,9 +8,6 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
 <section class="section py">
   <div class="container-large">
     <div class="uc" data-uc>
-      <div class="media">
-        {items.map((u, i) => <img src={u.image} alt="" loading="lazy" hidden={i !== 0} data-uc-img />)}
-      </div>
       <div class="panel">
         <div class="head">
           <p class="eyebrow">Use cases</p>
@@ -27,6 +24,9 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
             <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`${id}-uc-${i}`} tabindex={i === 0 ? 0 : -1}>{u.title}</button>
           ))}
         </div>
+      </div>
+      <div class="media">
+        {items.map((u, i) => <img src={u.image} alt="" loading="lazy" hidden={i !== 0} data-uc-img />)}
       </div>
     </div>
   </div>
@@ -56,7 +56,7 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
 </script>
 
 <style>
-  .uc { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(16rem, 1fr); min-height: 34rem; }
+  .uc { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.2fr); min-height: 34rem; }
   .media { position: relative; background: var(--gray4); overflow: hidden; }
   .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .media img[hidden] { display: none; }
