@@ -66,11 +66,12 @@ const single = items.length === 1 ? items[0] : null;
   .explore .arrow { margin-inline-start: auto; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
   .explore:hover .arrow { transform: translateX(6px); }
   .explore .devices {
-    position: absolute; right: 4rem; top: 50%; transform: translateY(-50%); height: 147%;
+    position: absolute; right: calc(4rem + 120px); top: 50%; transform: translateY(-50%); height: 147%;
     display: flex; align-items: center; gap: 1rem; pointer-events: none;
   }
   .explore .device { height: 100%; width: auto; max-width: 15.5rem; object-fit: contain; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
   .explore .device:first-child { height: 120%; }
+  .explore .device:last-child { margin-top: -20px; }
   @media (max-width: 767px) {
     .explore { flex-direction: column; gap: 0.5rem; padding: 2rem 1.5rem; }
     .explore .label, .explore .name { font-size: 1.8rem; }
