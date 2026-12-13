@@ -166,6 +166,7 @@ export const verticals: Vertical[] = [
           { label: 'HQ / EOC', note: 'Live map, SOS, text and PTT' },
         ],
         caption: 'Teams keep using their UHF radios locally; a Flipper relays the group to the satellite net.',
+        embed: 'defense-network.html',
       },
       {
         type: 'cards',
