@@ -101,6 +101,7 @@ const val = (m: Model, k: string) => m.specs.find(([l]) => l === k)?.[1] ?? '—
   .drawing-area {
     grid-area: drawing;
     position: relative; min-height: 42rem; padding: 1rem 1rem 0;
+    background-color: var(--black);
     background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
     background-size: 2.75rem 2.75rem;
     border-right: 1px solid var(--gray3);
