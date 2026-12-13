@@ -1,7 +1,11 @@
 /* Commcrete technical drawing viewer — Three.js r170
    createViewer(el, {drawings, ...options}) → { setDrawing, setView, setRotation, setHidden, addFile, destroy }
-   A drawing is either { id, name, build(api) }  (drawn in code)
-                    or { id, name, model:'models/x.obj'|'.glb'|'.stl', rotate:[x,y,z] deg, scale, threshold }
+   A drawing is one of:
+     { id, name, build(api) }                                  (drawn in code, see products/stardust.js)
+     { id, name, model:'models/x.obj'|'.glb'|'.stl', rotate:[x,y,z] deg, scale, threshold }  (loaded 3D file)
+     { id, name, views:'views/x.json' }                         (traced front/side/top line art,
+                                                                   see tools/pdf-to-views.py)
+   'models/...' and 'views/...' paths are resolved relative to this folder, not the page.
    Units are millimetres. Dimensions are generated from the bounding box unless the drawing adds its own. */
 import * as THREE from 'three';
 import {LineSegments2} from 'three/addons/lines/LineSegments2.js';
@@ -15,6 +19,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 export const V3 = (x, y, z) => new THREE.Vector3(x, y, z), V2 = (x, y) => new THREE.Vector2(x, y);
 export const VIEWS = ['front', 'side', 'top'];
+const resolve = path => new URL(path, import.meta.url).href;
 const QV = [new THREE.Euler(0, 0, 0), new THREE.Euler(0, -Math.PI / 2, 0), new THREE.Euler(Math.PI / 2, 0, 0)]
   .map(e => new THREE.Quaternion().setFromEuler(e));
 const cl = THREE.MathUtils.clamp, sm = t => t * t * (3 - 2 * t);
@@ -115,6 +120,22 @@ export function createViewer(root, {
     return {inner, P, dg, own, api};
   }
 
+  // ---------- a drawing traced from a PDF sheet: 3 independent flat views, no shared 3D shape
+  function makeFlatDrawing(views) {
+    const inner = new THREE.Group(), viewGroups = {};
+    let fh = 1;
+    for (const v of VIEWS) {
+      const g = new THREE.Group(); g.visible = false; inner.add(g); viewGroups[v] = g;
+      const quads = views[v]; if (!quads || !quads.length) continue;
+      const arr = [];
+      for (let i = 0; i < quads.length; i += 4) arr.push(quads[i], quads[i + 1], 0, quads[i + 2], quads[i + 3], 0);
+      const lg = new LineSegmentsGeometry().setPositions(arr);
+      g.add(new LineSegments2(lg, visMat));
+      for (let i = 0; i < arr.length; i += 3) fh = Math.max(fh, Math.abs(arr[i]) * 2, Math.abs(arr[i + 1]) * 2);
+    }
+    return {inner, viewGroups, flat: true, fh};
+  }
+
   function addObject(api, obj, def) {
     const wrap = new THREE.Group(); wrap.add(obj);
     const r = def.rotate || [0, 0, 0]; wrap.rotation.set(...r.map(THREE.MathUtils.degToRad)); wrap.scale.setScalar(def.scale || 1);
@@ -148,22 +169,31 @@ export function createViewer(root, {
 
   function dispose(d) {
     d.inner.traverse(o => { if (o.isCSS2DObject) o.element.remove(); if (o.geometry) o.geometry.dispose(); });
-    VIEWS.forEach(v => { mats.delete(d.dg[v].userData.mat); d.dg[v].userData.mat.dispose(); });
+    if (d.dg) VIEWS.forEach(v => { mats.delete(d.dg[v].userData.mat); d.dg[v].userData.mat.dispose(); });
     pivot.remove(d.inner);
   }
 
   async function setDrawing(id) {
     const def = drawings.find(x => x.id === id); if (!def) return;
     const tk = ++S.token; S.id = id; msg.textContent = ''; emit();
-    if (!def.build && !def.model && !def.object) { if (cur) { dispose(cur); cur = null; } msg.textContent = def.empty || 'Drawing coming soon'; return; }
+    if (!def.build && !def.model && !def.object && !def.views) { if (cur) { dispose(cur); cur = null; } msg.textContent = def.empty || 'Drawing coming soon'; return; }
     try {
+      if (def.views) {
+        msg.textContent = 'Loading…';
+        const views = typeof def.views === 'string' ? await (await fetch(resolve(def.views))).json() : def.views;
+        if (tk !== S.token) return;
+        if (cur) dispose(cur);
+        cur = makeFlatDrawing(views); pivot.add(cur.inner); msg.textContent = '';
+        S.fh = cur.fh * 1.3; S.t0 = performance.now(); size();
+        return;
+      }
       // dimension sizes scale with the part: estimate before building
       S.unit = def.unit ?? 1;
       const d = makeDrawing();
       if (!dims) { d.api.dim = () => {}; d.api.callout = () => {}; }
       if (def.build) await def.build(d.api);
       else {
-        const obj = def.object || (msg.textContent = 'Loading…', await parseModel(await (await fetch(def.model)).arrayBuffer(), def.model.split('.').pop().toLowerCase()));
+        const obj = def.object || (msg.textContent = 'Loading…', await parseModel(await (await fetch(resolve(def.model))).arrayBuffer(), def.model.split('.').pop().toLowerCase()));
         if (!def.unit) { const b = new THREE.Box3().setFromObject(obj), s = b.getSize(V3()); S.unit = Math.max(s.x, s.y, s.z) * (def.scale || 1) / 100; }
         addObject(d.api, obj, def);
       }
@@ -217,17 +247,22 @@ export function createViewer(root, {
   function frame(now) {
     S.vv += (S.view - S.vv) * (reduce ? 1 : .085); if (Math.abs(S.view - S.vv) < 1e-4) S.vv = S.view;
     const i = Math.min(Math.floor(S.vv), VIEWS.length - 2), t = sm(S.vv - i), v = i + t;
-    q.slerpQuaternions(QV[i], QV[i + 1], t);
-    S.yawS += (S.yaw - S.yawS) * (reduce ? 1 : .15); qy.setFromAxisAngle(Y, S.yawS);
-    pivot.quaternion.copy(qy).premultiply(q);
-    if (cur) {
-      const k = reduce ? 1 : cl((now - S.t0) / 1800, 0, 1);
-      cur.lg.instanceCount = Math.ceil(cur.total * sm(k));
-      hidMat.opacity = (S.hidden ? .28 : 0) * k; cur.hid.visible = hidMat.opacity > .01;
-      VIEWS.forEach((name, j) => {
-        const g = cur.dg[name], o = cl(1 - Math.abs(v - j) * 2.6, 0, 1) * k; g.visible = o > .01; g.userData.mat.opacity = o;
-        g.children.forEach(c => { if (c.isCSS2DObject) c.element.style.opacity = o; });
-      });
+    if (cur?.flat) {
+      pivot.quaternion.identity();
+      VIEWS.forEach((name, j) => { cur.viewGroups[name].visible = cl(1 - Math.abs(v - j) * 2.6, 0, 1) > .01; });
+    } else {
+      q.slerpQuaternions(QV[i], QV[i + 1], t);
+      S.yawS += (S.yaw - S.yawS) * (reduce ? 1 : .15); qy.setFromAxisAngle(Y, S.yawS);
+      pivot.quaternion.copy(qy).premultiply(q);
+      if (cur) {
+        const k = reduce ? 1 : cl((now - S.t0) / 1800, 0, 1);
+        cur.lg.instanceCount = Math.ceil(cur.total * sm(k));
+        hidMat.opacity = (S.hidden ? .28 : 0) * k; cur.hid.visible = hidMat.opacity > .01;
+        VIEWS.forEach((name, j) => {
+          const g = cur.dg[name], o = cl(1 - Math.abs(v - j) * 2.6, 0, 1) * k; g.visible = o > .01; g.userData.mat.opacity = o;
+          g.children.forEach(c => { if (c.isCSS2DObject) c.element.style.opacity = o; });
+        });
+      }
     }
     renderer.render(scene, cam); lab.render(scene, cam);
     raf = requestAnimationFrame(frame);
