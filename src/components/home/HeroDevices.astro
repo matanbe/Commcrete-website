@@ -285,17 +285,23 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
-    gap: 1.5rem;
+    gap: 1rem;
+    flex: 1;
   }
   .device-flipper,
   .device-bittel,
-  .device-stardust { width: 150px; }
+  .device-stardust { flex: 1 1 0; min-width: 0; max-width: 19rem; }
 
-  @media (max-width: 479px) {
-    .hero-devices { gap: 0.75rem; }
+  @media (max-width: 991px) {
     .device-flipper,
     .device-bittel,
-    .device-stardust { width: 86px; }
+    .device-stardust { max-width: 11rem; }
+  }
+  @media (max-width: 479px) {
+    .hero-devices { gap: 0.6rem; }
+    .device-flipper,
+    .device-bittel,
+    .device-stardust { max-width: 6rem; }
   }
 
   .ccd { --line: var(--tan); --mut: var(--gray-2); --acc: var(--orange); --sw: 1; --ease: cubic-bezier(.6,0,.2,1); display: block; color: var(--line); }
