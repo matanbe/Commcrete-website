@@ -12,7 +12,7 @@ const single = items.length === 1 ? items[0] : null;
         <span class="label">Explore</span>
         <span class="name" data-scramble="scroll">{single.name}</span>
         <span class="arrow" aria-hidden="true">→</span>
-        {single.heroImages[0] && <img class="device" src={single.heroImages[0]} alt="" loading="lazy" />}
+        {single.heroImages.map((src, i) => <img class={`device d${i}`} src={src} alt="" loading="lazy" />)}
       </a>
     </div>
   </section>
@@ -67,6 +67,7 @@ const single = items.length === 1 ? items[0] : null;
     position: absolute; right: 10rem; top: 50%; transform: translateY(-50%); height: 136%; width: auto; max-width: 16rem; object-fit: contain;
     filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); pointer-events: none;
   }
+  .explore .device.d1 { right: 8rem; height: 100%; z-index: 1; }
   @media (max-width: 767px) {
     .explore { flex-direction: column; gap: 0.5rem; padding: 2rem 1.5rem; }
     .explore .label, .explore .name { font-size: 1.8rem; }

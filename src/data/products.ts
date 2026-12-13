@@ -71,7 +71,7 @@ export const products: Product[] = [
     ghost: ['Stardust', '& Bittel'],
     series: 'Stardust SD Series & Bittel',
     tagline: 'All-in-one SATCOM C4I. Multi‑channel satellite radio.',
-    heroImages: ['/media/stardust-bittel-hero.webp'],
+    heroImages: ['/media/stardust-sd100-civilian-alpha.png', '/media/bittel-civilian-alpha.png'],
     intro: [
       'The first-ever stand-alone, multi-channel satellite radio. This compact, low-SWaP C4I device integrates every C4I function and runs them simultaneously over a single satellite channel, with an exceptional link budget of 22–32 dB.',
       'Stardust covers every echelon: handheld for the dismounted operator, mobile for vehicles and an HQ version for command posts. Bittel is its on-body sibling: a multipurpose L-band communicator for tactical and premium mobile users, driven from an Android or iOS app.',
