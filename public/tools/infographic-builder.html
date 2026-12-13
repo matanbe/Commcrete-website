@@ -25,8 +25,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Space Grotes
 #cap p{margin:4px 0 0;font-size:13px;color:var(--mut)}
 #cap .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:6px;display:flex;gap:7px;align-items:center}
 #cap .k i{width:7px;height:7px;background:var(--acc)}
-.br{position:absolute;inset:14px;pointer-events:none;
-  background:linear-gradient(var(--acc),var(--acc)) left top/14px 1.5px,linear-gradient(var(--acc),var(--acc)) left top/1.5px 14px,linear-gradient(var(--acc),var(--acc)) right top/14px 1.5px,linear-gradient(var(--acc),var(--acc)) right top/1.5px 14px,linear-gradient(var(--acc),var(--acc)) left bottom/14px 1.5px,linear-gradient(var(--acc),var(--acc)) left bottom/1.5px 14px,linear-gradient(var(--acc),var(--acc)) right bottom/14px 1.5px,linear-gradient(var(--acc),var(--acc)) right bottom/1.5px 14px;background-repeat:no-repeat}
 body.embed{background:transparent}body.embed #stage{position:fixed;inset:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -82,7 +80,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </header>
 <div class="app">
   <aside class="l" id="lib" aria-label="Model library"></aside>
-  <div id="stage"><canvas id="gl"></canvas><div id="labels"></div><div id="cap"></div><i class="br"></i><div class="hint" id="hint"></div></div>
+  <div id="stage"><canvas id="gl"></canvas><div id="labels"></div><div id="cap"></div></div>
   <aside class="r" id="insp" aria-label="Inspector"></aside>
 </div>
 <div class="modal" id="modal"><div><h3 style="margin:0 0 8px;font-size:15px">Embed</h3>
@@ -800,7 +798,7 @@ function tickItem(it,N,t){const T=t+N.ph,p=N.piv,mo=N.P.motion;p.position.set(0,
   const on=sel===it.id||linkFrom===it.id;N.ring.material.opacity+=((on?.9:0)-N.ring.material.opacity)*.2}
 function tickLink(l,Lk,t){const T=t+Lk.ph,n=SEG+1,show=l.flow!==false&&st.motion;Lk.flow.visible=show;Lk.heads.forEach(h=>h.visible=show);
   Lk.base.material.opacity=(sel===l.id?.95:(l.style==='dashed'?.55:.4));
-  if(!show)return;const per=2600,len=14;
+  if(!show)return;const per=8000/(st.dotSpeed||1),len=st.trailLen??5;
   Lk.heads.forEach((h,i)=>{if(i===1&&!l.both){h.visible=false;return}let k=((T/per)+i*.5)%1;const u=i===1?1-k:k;h.position.copy(Lk.curve.getPoint(u))});
   let k=(T/per)%1;const s=Math.floor(k*(n+len))-len;Lk.flow.geometry.setDrawRange(Math.max(0,s),Math.min(len,n-Math.max(0,s)))}
 
@@ -877,6 +875,7 @@ function panel(){if(!EDIT)return;const P=$('insp'),it=st.items.find(i=>i.id===se
     +F.rng('arc','Arc height',l.arc??.35,0,1,.02)+`<div class="row"><button data-a="rev">Reverse</button><button data-a="del">Delete</button></div>`}
   else{h=`<h3>Scene</h3>`+F.txt('kicker','Kicker',st.kicker)+F.txt('title','Title',st.title,1)+F.txt('sub','Subtitle',st.sub,1)
     +F.ck('grid','Ground grid',st.grid!==false)+F.ck('motion','Motion',st.motion)+F.ck('orbit','Slow camera drift',st.orbit)+F.sel('bg','Background',st.bg,[['panel','Dark · black'],['light','Light · tan'],['clear','Transparent']])
+    +F.rng('dotSpeed','Signal speed',st.dotSpeed||1,.2,4,.1)+F.rng('trailLen','Signal trail length',st.trailLen??5,1,20,1)
     +terrPanel()+`<hr><p class="note">${st.items.length} items, ${st.links.length} links. Click an item or a line to edit it. Add models from the left.</p><div class="row">${st.items.filter(i=>ISP(i.k)).length>1?'<button data-a="merge">Merge soldiers into one unit</button>':''}<button data-a="clear">Clear all</button></div>`}
   P.innerHTML=h}
 if(EDIT){
@@ -921,7 +920,7 @@ function exportPNG(){const s=sel;sel=null;R.render(scn,cam);const W=stage.client
   sel=s;c.toBlob(b=>dl(slug()+'.png',b),'image/png')}
 function exportHTML(){const css=$('stagecss').textContent,mod=[...document.querySelectorAll('script[type=module]')].pop().textContent,imap=document.querySelector('script[type=importmap]').textContent;
   const json=JSON.stringify(Object.assign({},st)).replace(/</g,'\\u003c');
-  const html=`<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(st.title||'Commcrete infographic')}</title>\n<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">\n<style>${css}</style></head>\n<body class="embed"><div id="stage"><canvas id="gl" role="img" aria-label="${esc(st.title)}"></canvas><div id="labels"></div><div id="cap"></div><i class="br"></i></div>\n<script type="application/json" id="ccstate">${json}<\/script>\n<script type="importmap">${imap}<\/script>\n<script type="module">${mod}<\/script>\n</body></html>`;
+  const html=`<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(st.title||'Commcrete infographic')}</title>\n<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">\n<style>${css}</style></head>\n<body class="embed"><div id="stage"><canvas id="gl" role="img" aria-label="${esc(st.title)}"></canvas><div id="labels"></div><div id="cap"></div></div>\n<script type="application/json" id="ccstate">${json}<\/script>\n<script type="importmap">${imap}<\/script>\n<script type="module">${mod}<\/script>\n</body></html>`;
   const name=slug()+'.html';dl(name,new Blob([html],{type:'text/html'}));
   $('embedCode').value=`<iframe src="/${name}" title="${esc(st.title||'Commcrete infographic')}" loading="lazy" style="width:100%;aspect-ratio:16/9;border:0;display:block"></iframe>`;$('bCopy').textContent='Copy snippet';$('modal').classList.add('open')}
 

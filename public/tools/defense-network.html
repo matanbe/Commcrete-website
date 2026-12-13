@@ -735,7 +735,7 @@ function tickItem(it,N,t){const T=t+N.ph,p=N.piv,mo=N.P.motion;p.position.set(0,
   const on=sel===it.id||linkFrom===it.id;N.ring.material.opacity+=((on?.9:0)-N.ring.material.opacity)*.2}
 function tickLink(l,Lk,t){const T=t+Lk.ph,n=SEG+1,show=l.flow!==false&&st.motion;Lk.flow.visible=show;Lk.heads.forEach(h=>h.visible=show);
   Lk.base.material.opacity=(sel===l.id?.95:(l.style==='dashed'?.55:.4));
-  if(!show)return;const per=8000,len=5;
+  if(!show)return;const per=8000/(st.dotSpeed||1),len=st.trailLen??5;
   Lk.heads.forEach((h,i)=>{if(i===1&&!l.both){h.visible=false;return}let k=((T/per)+i*.5)%1;const u=i===1?1-k:k;h.position.copy(Lk.curve.getPoint(u))});
   let k=(T/per)%1;const s=Math.floor(k*(n+len))-len;Lk.flow.geometry.setDrawRange(Math.max(0,s),Math.min(len,n-Math.max(0,s)))}
 
