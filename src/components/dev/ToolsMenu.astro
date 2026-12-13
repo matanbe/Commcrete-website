@@ -1,0 +1,73 @@
+---
+/**
+ * Internal, hidden tools menu. Press "H" anywhere on the site (outside a
+ * text field) to open a shortcut list to the in-progress infographic /
+ * drawing generators under public/tools/. Not linked anywhere in the nav.
+ */
+const tools = [
+  { label: 'Infographic builder', href: '/tools/infographic-builder.html', note: '3D scene builder: models, links, terrain, labels, export' },
+  { label: 'HUD models', href: '/tools/hud-models.html', note: 'Full HUD model catalogue' },
+  { label: 'Device drawings (2D)', href: '/tools/device-drawings.html', note: 'Flipper / Stardust / Bittel line drawings, SVG export' },
+  { label: 'Product drawings (3D viewer)', href: '/tools/drawings/index.html', note: 'Drop-in technical-drawing viewer' },
+];
+---
+<div class="tools-menu" id="tools-menu" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Internal tools">
+    <p class="eyebrow">Internal tools</p>
+    <ul>
+      {tools.map((t) => (
+        <li>
+          <a href={t.href} target="_blank" rel="noopener">
+            <span class="label">{t.label}</span>
+            <span class="note">{t.note}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="hint">Press H or Esc to close</p>
+  </div>
+</div>
+
+<script>
+  const menu = document.getElementById('tools-menu') as HTMLElement;
+
+  const isTyping = (el: EventTarget | null) => {
+    const t = el as HTMLElement | null;
+    if (!t) return false;
+    return t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable;
+  };
+
+  const toggle = () => { menu.hidden = !menu.hidden; };
+  const close = () => { menu.hidden = true; };
+
+  document.addEventListener('keydown', (e) => {
+    if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key.toLowerCase() === 'h') { e.preventDefault(); toggle(); }
+    else if (e.key === 'Escape' && !menu.hidden) close();
+  });
+  menu.addEventListener('click', (e) => { if (e.target === menu) close(); });
+</script>
+
+<style>
+  .tools-menu {
+    position: fixed; inset: 0; z-index: 999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem;
+    background: rgba(10, 10, 12, 0.85); backdrop-filter: blur(4px);
+  }
+  .tools-menu[hidden] { display: none; }
+  .panel {
+    width: 100%; max-width: 28rem;
+    padding: 1.75rem; border-radius: 4px;
+    background: var(--black); border: 1px solid var(--gray4);
+    color: var(--white); font-family: var(--font-sans);
+  }
+  .eyebrow { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 1rem; }
+  ul { list-style: none; margin: 0 0 1rem; padding: 0; border-top: 1px solid var(--gray4); }
+  li { border-bottom: 1px solid var(--gray4); }
+  a { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.85rem 0.25rem; color: inherit; text-decoration: none; }
+  a:hover .label { color: var(--orange); }
+  .label { font-size: 1rem; font-weight: 500; }
+  .note { font-size: 0.8rem; color: var(--gray-2); }
+  .hint { margin: 0; font-size: 0.75rem; color: var(--gray-2); text-align: center; }
+</style>
