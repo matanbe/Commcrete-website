@@ -95,13 +95,14 @@ const val = (m: Model, k: string) => m.specs.find(([l]) => l === k)?.[1] ?? '—
   .pane-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr); grid-template-areas: "drawing main"; align-items: stretch; }
   .drawing-area {
     grid-area: drawing;
-    position: relative; min-height: 36rem; padding: 2rem;
+    position: relative; min-height: 42rem; padding: 1rem;
     background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
     background-size: 2.75rem 2.75rem;
     border-right: 1px solid var(--gray3);
   }
   .cd-mount { width: 100%; height: 100%; }
-  .cd-mount :global(.cd-ui) { left: 1.5rem; right: auto; justify-content: flex-start; }
+  .cd-mount :global(.cd-ui) { left: 0; bottom: 0; right: auto; justify-content: flex-start; gap: 0; padding: 0; }
+  .cd-mount :global(.cd-ui button) { border-radius: 0; }
   .main { grid-area: main; display: flex; flex-direction: column; gap: 1.75rem; align-items: stretch; background: var(--gray4); padding: 2.5rem; }
   .main[hidden] { display: none; }
   .main h3 { font-size: 1.1rem; font-weight: 700; color: var(--white); }
