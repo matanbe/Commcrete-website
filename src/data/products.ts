@@ -107,6 +107,17 @@ export const products: Product[] = [
     modelsTitle: 'Stardust SD Series & Bittel',
     models: [
       {
+        id: 'bt-100', name: 'Bittel BT-100', type: 'Handheld (On-body)',
+        description: 'Multipurpose L-band communicator for SOS, asset tracking, text and voice PTT. Easy to carry and run from an Android or iOS app.',
+        image: media('69d4241415621ec80adf2a4e_Bittel%203.1%20with%20alpha.png'),
+        drawing: media('68b6ab668dd1b2b2cb763727_d93ac66d99bce18b2b9cb825bc8dacb3_bittel%20new%20outlines.svg'),
+        datasheet: BITTEL_DS,
+        specs: [
+          ['Op. temperature', '−20°C – 60°C'], ['Power', 'Internal'], ['Antenna', 'Internal'], ['Wireless interface', 'BLE + ATAK'],
+          ['Type', 'Handheld'], ['Dimensions', '65 × 65 × 19 mm'],
+        ],
+      },
+      {
         id: 'sd-100', name: 'SD-100', type: 'Handheld (On-body)',
         description: 'Fully autonomous 2-way radio in L-band. SOS, BFT, text, voice PTT and file transfer. Omni-directional antenna for comms-on-the-walk.',
         image: media('689b585367ce6e2096a43d1d_3b4a5414c0703a964e1a358cbb88d288_sd_100%20with%20alpha.png'),
@@ -135,17 +146,6 @@ export const products: Product[] = [
         datasheet: STARDUST_DS,
         specs: [
           ['Op. temperature', '−30°C – 60°C'], ['Power', 'DC over RF'], ['Antenna', 'Passive'], ['Dimensions', '165 × 115 × 35 mm'],
-        ],
-      },
-      {
-        id: 'bt-100', name: 'Bittel BT-100', type: 'Handheld (On-body)',
-        description: 'Multipurpose L-band communicator for SOS, asset tracking, text and voice PTT. Easy to carry and run from an Android or iOS app.',
-        image: media('69d4241415621ec80adf2a4e_Bittel%203.1%20with%20alpha.png'),
-        drawing: media('68b6ab668dd1b2b2cb763727_d93ac66d99bce18b2b9cb825bc8dacb3_bittel%20new%20outlines.svg'),
-        datasheet: BITTEL_DS,
-        specs: [
-          ['Op. temperature', '−20°C – 60°C'], ['Power', 'Internal'], ['Antenna', 'Internal'], ['Wireless interface', 'BLE + ATAK'],
-          ['Type', 'Handheld'], ['Dimensions', '65 × 65 × 19 mm'],
         ],
       },
       {
