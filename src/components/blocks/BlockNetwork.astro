@@ -1,16 +1,17 @@
 ---
-/** "How it works" illustration: the 3D infographic builder (public/tools/infographic-builder.html)
- * embedded live — the builder's own on-canvas kicker/title/subtitle carry the copy, so this block's
- * eyebrow/title/text aren't rendered here. Matan tunes the scene directly in the embed; once it's
- * final, export it and swap this for a static exported-scene embed. `nodes` is kept for the data
- * shape but unused. */
-interface Props { eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string }
-const { caption } = Astro.props;
+/** "How it works" illustration: the 3D infographic builder (public/tools/infographic-builder.html).
+ * Once a scene is finalized in the builder, export it ("Export embed") and set `embed` to the
+ * exported filename under public/tools/ — that static scene already bakes in its own
+ * kicker/title/subtitle (set to match eyebrow/title/text), so no separate heading is rendered here.
+ * Blocks with no `embed` yet show the live builder so Matan can keep tuning the scene in place.
+ * `nodes` is kept for the data shape but unused. */
+interface Props { eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string; embed?: string }
+const { embed, caption } = Astro.props;
 ---
 <section class="section">
   <div class="container-large">
     <div class="net-wrap">
-      <iframe class="net-frame" src="/tools/infographic-builder.html" title="Infographic builder" loading="lazy"></iframe>
+      <iframe class="net-frame" src={embed ? `/tools/${embed}` : '/tools/infographic-builder.html'} title="Infographic builder" loading="lazy"></iframe>
     </div>
     {caption && <p class="cap">{caption}</p>}
   </div>

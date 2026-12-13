@@ -17,7 +17,7 @@ export type Block =
   | { type: 'bullets'; eyebrow?: string; title: string; text?: string; items: { icon?: IconName; title: string; points: string[] }[] }
   | { type: 'compare'; eyebrow?: string; title: string; text?: string; columns: { name: string; sub: string; points: string[]; highlight?: boolean }[] }
   | { type: 'flow'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string; accent?: boolean }[]; caption?: string }
-  | { type: 'network'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string }
+  | { type: 'network'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string; embed?: string }
   | { type: 'steps'; eyebrow?: string; title: string; text?: string; items: Card[] }
   | { type: 'products'; title: string; items: { slug: string; why: string; image?: string }[] }
   | { type: 'proof'; items: ({ value: string; label: string } | null)[] }
@@ -94,6 +94,7 @@ export const verticals: Vertical[] = [
           { label: 'HQ', note: 'Stardust SD-301 · Flipper VTS-301' },
         ],
         caption: 'Long Sleeve extends command and control range for HQ over the IP network.',
+        embed: 'defense-network.html',
       },
       {
         type: 'cards',
