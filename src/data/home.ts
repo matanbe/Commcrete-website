@@ -3,7 +3,7 @@ import { media } from './site';
 export const hero = {
   title: 'A new class of tactical SATCOM for critical missions',
   text: 'Resilient voice and data satellite connectivity solutions for on-the-move teams that can’t stop or wait.',
-  primary: { label: 'Contact us', href: '#Contact' },
+  primary: { label: 'Contact us', href: '/contact' },
   secondary: { label: 'View products', href: '/products' },
 };
 
@@ -113,14 +113,14 @@ export const events = [
     date: 'May 20 - 22, 2026',
     title: 'ASIA TECH X SINGAPORE, 2026',
     body: '<strong>Booth 4E2-10</strong>, Satellite-Asia hall, Singapore Expo',
-    href: '#Contact',
+    href: '/contact',
     tone: 'dark-gray',
   },
   {
     date: 'June 8-10, 2026',
     title: 'US MILSATCOM, 2026',
     body: 'Hilton Arlington, 950 North Stafford Street, VA 22203 Virgina, US',
-    href: '#Contact',
+    href: '/contact',
     tone: 'black',
   },
 ] as const;

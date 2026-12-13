@@ -26,7 +26,7 @@ const { product: p } = Astro.props;
       <p class="tagline">{p.tagline}</p>
       <div class="buttons">
         {p.datasheet && <Button href={p.datasheet}>Download datasheet</Button>}
-        <Button href="#Contact" variant="light">Contact us</Button>
+        <Button href="/contact" variant="light">Contact us</Button>
       </div>
     </div>
   </div>
