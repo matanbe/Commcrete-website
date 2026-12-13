@@ -12,7 +12,9 @@ const single = items.length === 1 ? items[0] : null;
         <span class="label">Explore</span>
         <span class="name" data-scramble="scroll">{single.name}</span>
         <span class="arrow" aria-hidden="true">→</span>
-        {single.heroImages.map((src, i) => <img class={`device d${i}`} src={src} alt="" loading="lazy" />)}
+        <div class="devices">
+          {single.heroImages.map((src) => <img class="device" src={src} alt="" loading="lazy" />)}
+        </div>
       </a>
     </div>
   </section>
@@ -63,15 +65,16 @@ const single = items.length === 1 ? items[0] : null;
   .explore .name { font-size: 2.9rem; font-weight: 300; color: var(--tan-bg); }
   .explore .arrow { margin-inline-start: auto; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
   .explore:hover .arrow { transform: translateX(6px); }
-  .explore .device {
-    position: absolute; right: 10rem; top: 50%; transform: translateY(-50%); height: 163%; width: auto; max-width: 19.2rem; object-fit: contain;
-    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); pointer-events: none;
+  .explore .devices {
+    position: absolute; right: 4rem; top: 50%; transform: translateY(-50%); height: 147%;
+    display: flex; align-items: center; gap: 1rem; pointer-events: none;
   }
-  .explore .device.d1 { right: 2rem; z-index: 1; }
+  .explore .device { height: 100%; width: auto; max-width: 15.5rem; object-fit: contain; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
+  .explore .device:first-child { height: 120%; }
   @media (max-width: 767px) {
     .explore { flex-direction: column; gap: 0.5rem; padding: 2rem 1.5rem; }
     .explore .label, .explore .name { font-size: 1.8rem; }
     .explore .arrow { margin-inline-start: 0; }
-    .explore .device { display: none; }
+    .explore .devices { display: none; }
   }
 </style>
