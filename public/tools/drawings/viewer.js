@@ -163,7 +163,7 @@ export function createViewer(root, {
     const vis = new LineSegments2(d.lg, visMat), hid = new LineSegments2(d.lg, hidMat);
     hid.computeLineDistances(); hid.renderOrder = 2; d.hid = hid; d.inner.add(vis, hid);
     hidMat.dashSize = mx * .013; hidMat.gapSize = mx * .01;
-    S.fh = (mx + (dims ? 4 * k : 0)) * (dims ? 1.12 : 1.3);
+    S.fh = (mx + (dims ? 4 * k : 0)) * (dims ? 1.0 : 1.08);
     return d;
   }
 
@@ -184,7 +184,7 @@ export function createViewer(root, {
         if (tk !== S.token) return;
         if (cur) dispose(cur);
         cur = makeFlatDrawing(views); pivot.add(cur.inner); msg.textContent = '';
-        S.fh = cur.fh * 1.3; S.t0 = performance.now(); size();
+        S.fh = cur.fh * 1.1; S.t0 = performance.now(); size();
         return;
       }
       // dimension sizes scale with the part: estimate before building
@@ -234,7 +234,7 @@ export function createViewer(root, {
   function size() {
     S.W = root.clientWidth || 1; S.H = root.clientHeight || 1;
     renderer.setSize(S.W, S.H, false); lab.setSize(S.W, S.H);
-    const a = S.W / S.H, fh = Math.max(S.fh, S.fh * 1.05 / a) * (ui ? 1.12 : 1);
+    const a = S.W / S.H, fh = Math.max(S.fh, S.fh * 1.05 / a) * (ui ? 1.03 : 1);
     cam.top = fh / 2; cam.bottom = -fh / 2; cam.left = -fh * a / 2; cam.right = fh * a / 2;
     cam.position.y = ui ? -fh * .04 : 0; cam.updateProjectionMatrix();
     for (const m of mats) m.resolution.set(S.W, S.H);
