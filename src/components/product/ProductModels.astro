@@ -13,11 +13,11 @@ const cols = grid.length === 6 ? 3 : Math.min(grid.length, 5);
       {grid.map((m) => (
         <li class="model">
           {m.specs.length > 0 && <a class="model-link" href={`#spec-${m.id}`} data-spec-link={m.id} aria-label={`View ${m.name} specifications`}></a>}
-          <div class="name"><span class="dot"></span><h3>{m.name}</h3></div>
-          <p class="type">{m.type}</p>
           <div class="img">
             {m.image ? <img src={m.image} alt={m.name} loading="lazy" /> : <span class="noimg">{m.name}</span>}
           </div>
+          <div class="name"><span class="dot"></span><h3>{m.name}</h3></div>
+          <p class="type">{m.type}</p>
           {m.description && <p class="desc">{m.description}</p>}
           {m.specs.length > 0 && <span class="link">View specs</span>}
         </li>
