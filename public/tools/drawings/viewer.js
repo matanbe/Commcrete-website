@@ -29,8 +29,8 @@ const CSS = `
 .cd-viewer{position:relative;overflow:hidden;font-family:var(--cd-font);color:var(--cd-ink)}
 .cd-viewer canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cd-labels{position:absolute;inset:0;pointer-events:none}
-.cd-dim{font:500 13px/1 var(--cd-font);color:var(--cd-acc);background:var(--cd-fill);padding:2px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cd-co{font:400 13px/1.2 var(--cd-font);color:var(--cd-ink);background:var(--cd-fill);padding:2px 5px;white-space:nowrap}
+.cd-dim{font:500 13px/1 var(--cd-font);color:#000;background:var(--cd-acc);padding:2px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cd-co{font:400 13px/1.2 var(--cd-font);color:#000;background:var(--cd-acc);padding:2px 5px;white-space:nowrap}
 .cd-ui{position:absolute;left:0;right:0;bottom:18px;display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;padding:0 16px}
 .cd-ui button{font:500 13px var(--cd-font);color:rgba(255,255,255,.62);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:4px;height:34px;padding:0 14px;cursor:pointer}
 .cd-ui button[aria-pressed=true]{color:#1b1b1b;background:var(--cd-acc);border-color:var(--cd-acc)}

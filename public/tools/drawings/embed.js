@@ -6,7 +6,7 @@ function init(mount) {
     drawings,
     ink: '#e2dcd4',
     acc: '#ef7946',
-    fill: '#2a2a2a',
+    fill: '#181a20',
     dims: true,
   });
   mount.cdViewer = viewer;
