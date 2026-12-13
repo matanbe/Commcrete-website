@@ -44,7 +44,7 @@ const { product: p } = Astro.props;
   .ghost.multi { font-size: clamp(7.5rem, 21vw, 18rem); }
   .renders { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-start; min-height: 24rem; width: 100%; }
   .renders img { max-height: 23rem; max-width: min(100%, 29rem); width: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
-  .renders.pair img.r1 { max-height: 18rem; margin-left: -2.5rem; margin-top: 4rem; }
+  .renders.pair img.r1 { margin-left: -2.5rem; margin-top: 4rem; }
   .chip { width: min(22rem, 80vw); height: auto; }
   .caption { position: relative; z-index: 2; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 2rem; }
   .title { font-size: 1rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); width: 100%; }
@@ -54,6 +54,6 @@ const { product: p } = Astro.props;
     .p-hero { padding-top: 8rem; }
     .renders { min-height: 0; }
     .renders img { max-height: 15rem; max-width: 80%; }
-    .renders.pair img.r1 { max-height: 11rem; margin-left: -2rem; margin-top: 2.5rem; }
+    .renders.pair img.r1 { margin-left: -2rem; margin-top: 2.5rem; }
   }
 </style>
