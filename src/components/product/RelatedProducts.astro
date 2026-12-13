@@ -64,7 +64,7 @@ const single = items.length === 1 ? items[0] : null;
   .explore .arrow { margin-inline-start: auto; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
   .explore:hover .arrow { transform: translateX(6px); }
   .explore .device {
-    position: absolute; right: 4rem; bottom: 0; height: 150%; width: auto; max-width: 16rem; object-fit: contain;
+    position: absolute; right: 4rem; top: 50%; transform: translateY(-50%); height: 85%; width: auto; max-width: 16rem; object-fit: contain;
     filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); pointer-events: none;
   }
   @media (max-width: 767px) {
