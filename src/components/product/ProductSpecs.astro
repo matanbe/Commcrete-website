@@ -93,9 +93,9 @@ const val = (m: Model, k: string) => m.specs.find(([l]) => l === k)?.[1] ?? '—
   .title { font-size: 1.9rem; font-weight: 300; letter-spacing: 0.24em; color: var(--white); margin-bottom: 3rem; }
   .specs-box { border: 1px solid var(--gray3); border-radius: 4px; overflow: hidden; }
   .tabs { display: flex; flex-direction: row; border-bottom: 1px solid var(--gray3); }
-  .tabs button { flex: 1; padding: 1.1rem 0.5rem; background: #4a4a4c; color: var(--white); font-weight: 500; border-right: 1px solid var(--gray3); transition: background-color 0.2s; }
+  .tabs button { flex: 1; padding: 1.1rem 0.5rem; background: var(--black); color: var(--white); font-weight: 500; border-right: 1px solid var(--gray3); transition: background-color 0.2s; }
   .tabs button:last-child { border-right: none; }
-  .tabs button:hover { background: #57575a; }
+  .tabs button:hover { background: var(--gray4); }
   .tabs button[aria-selected='true'] { background: var(--orange); color: var(--black); }
   .pane-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr); grid-template-areas: "drawing main"; align-items: stretch; }
   .drawing-area {

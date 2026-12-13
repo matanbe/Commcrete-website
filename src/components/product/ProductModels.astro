@@ -13,10 +13,11 @@ const cols = grid.length === 6 ? 3 : Math.min(grid.length, 5);
       {grid.map((m) => (
         <li class="model">
           {m.specs.length > 0 && <a class="model-link" href={`#spec-${m.id}`} data-spec-link={m.id} aria-label={`View ${m.name} specifications`}></a>}
+          <span class="dot" aria-hidden="true"></span>
           <div class="img">
             {m.image ? <img src={m.image} alt={m.name} loading="lazy" /> : <span class="noimg">{m.name}</span>}
           </div>
-          <div class="name"><span class="dot"></span><h3>{m.name}</h3></div>
+          <div class="name"><h3>{m.name}</h3></div>
           <p class="type">{m.type}</p>
           {m.description && <p class="desc">{m.description}</p>}
           {m.specs.length > 0 && <span class="link">View specs</span>}
@@ -28,8 +29,9 @@ const cols = grid.length === 6 ? 3 : Math.min(grid.length, 5);
         {featured.map((m) => (
           <li class="model">
             {m.specs.length > 0 && <a class="model-link" href={`#spec-${m.id}`} data-spec-link={m.id} aria-label={`View ${m.name} specifications`}></a>}
+            <span class="dot" aria-hidden="true"></span>
             <div class="info">
-              <div class="name"><span class="dot"></span><h3>{m.name}</h3></div>
+              <div class="name"><h3>{m.name}</h3></div>
               <p class="type">{m.type}</p>
               {m.description && <p class="desc">{m.description}</p>}
               {m.specs.length > 0 && <span class="link">View specs</span>}
@@ -51,16 +53,20 @@ const cols = grid.length === 6 ? 3 : Math.min(grid.length, 5);
   .model { position: relative; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.75rem; border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3); transition: background-color 0.3s; }
   .model:hover { background-color: var(--black); }
   .model-link { position: absolute; inset: 0; z-index: 1; }
+  .dot { position: absolute; top: 1.75rem; left: 1.75rem; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); z-index: 2; }
   .name { display: flex; align-items: center; gap: 0.6rem; }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
   .name h3 { font-size: 1.05rem; font-weight: 500; color: var(--white); }
-  .type { color: var(--gray-2); font-size: 0.9rem; padding-left: 1rem; }
+  .type { color: var(--gray-2); font-size: 0.9rem; }
   .img { display: flex; align-items: center; justify-content: center; height: 15rem; margin: 1rem 0; }
   .img img { max-height: 100%; max-width: 100%; object-fit: contain; }
   .noimg { color: var(--gray3); font-size: 1.4rem; letter-spacing: 0.2em; text-transform: uppercase; }
-  .desc { color: var(--gray-2); font-size: 0.95rem; line-height: 1.5; flex: 1; }
-  .link { color: var(--gray-2); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.5rem; transition: color 0.3s; }
-  .model:hover .link { color: var(--white); }
+  .desc { color: var(--gray-2); font-size: 0.95rem; line-height: 1.5; flex: 1; margin-top: 0.75rem; }
+  .link {
+    position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: var(--white); font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .model:hover .link { opacity: 1; }
   @media (max-width: 991px) { .models { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .models { grid-template-columns: 1fr; } }
   @media (max-width: 767px) { .spaced { font-size: 1.2rem; letter-spacing: 0.2em; } }
