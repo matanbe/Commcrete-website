@@ -53,18 +53,18 @@ const single = items.length === 1 ? items[0] : null;
   .rel a:hover .arrow { transform: translateX(4px); }
 
   .explore {
-    position: relative; display: flex; align-items: baseline; gap: 1.5rem;
+    position: relative; display: flex; align-items: baseline; gap: 0.75rem;
     margin: 2rem 0 6rem; padding: 3.5rem 2.5rem; min-height: 11rem; border: 1px solid var(--gray3); border-radius: 4px;
     color: var(--white); text-decoration: none; overflow: visible;
     transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
   }
   .explore:hover { background: rgb(24, 22, 22); }
-  .explore .label { color: var(--gray-2); font-size: 2.9rem; font-weight: 300; }
+  .explore .label { color: var(--white); font-size: 2.9rem; font-weight: 300; }
   .explore .name { font-size: 2.9rem; font-weight: 300; color: var(--tan-bg); }
   .explore .arrow { margin-inline-start: auto; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
   .explore:hover .arrow { transform: translateX(6px); }
   .explore .device {
-    position: absolute; right: 4rem; top: 50%; transform: translateY(-50%); height: 85%; width: auto; max-width: 16rem; object-fit: contain;
+    position: absolute; right: 10rem; top: 50%; transform: translateY(-50%); height: 136%; width: auto; max-width: 16rem; object-fit: contain;
     filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); pointer-events: none;
   }
   @media (max-width: 767px) {
