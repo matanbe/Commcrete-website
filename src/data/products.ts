@@ -145,6 +145,7 @@ export const products: Product[] = [
         id: 'afe-301', name: 'AFE-301', type: 'HQ Active Front End',
         description: 'Full-duplex active front end for the SD-301. Allows wide deployment and directional passive antennas for better HQ performance.',
         image: media('6982093306178eb7b0b3a797_sd_301%20FE-image.png'),
+        drawing: '/media/afe-301-outline.svg',
         datasheet: STARDUST_DS,
         specs: [
           ['Op. temperature', '−30°C – 60°C'], ['Power', 'DC over RF'], ['Antenna', 'Passive'], ['Dimensions', '165 × 115 × 35 mm'],
