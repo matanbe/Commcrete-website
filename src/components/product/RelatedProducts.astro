@@ -43,13 +43,13 @@ const single = items.length === 1 ? items[0] : null;
   .rel li { border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3); }
   .rel a { position: relative; display: flex; flex-direction: column; gap: 0; height: 100%; padding: 1.75rem; color: var(--white); text-decoration: none; transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1); }
   .rel a:hover { background: rgb(24, 22, 22); }
-  .img { height: 25.5rem; display: flex; align-items: flex-end; justify-content: center; }
+  .img { height: calc(25.5rem + 150px); display: flex; align-items: flex-end; justify-content: center; }
   .img img { max-height: 100%; max-width: 92%; object-fit: contain; }
   .img span { color: var(--gray3); letter-spacing: 0.3em; font-size: 1.3rem; }
-  .txt { margin-top: 0.75rem; }
+  .txt { margin-top: 2rem; }
   .txt h3 { font-size: 1.5rem; font-weight: 300; color: var(--tan-bg); }
   .txt p { color: var(--gray-2); font-size: 0.95rem; margin-top: 0.25rem; }
-  .arrow { position: absolute; top: 1.5rem; right: 1.5rem; color: var(--orange); font-size: 1.3rem; transition: transform 0.3s; }
+  .arrow { position: absolute; bottom: 1.5rem; right: 1.5rem; color: var(--orange); font-size: 1.3rem; transition: transform 0.3s; }
   .rel a:hover .arrow { transform: translateX(4px); }
 
   .explore {
