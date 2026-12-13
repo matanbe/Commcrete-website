@@ -24,17 +24,14 @@ import { contactCta } from '../../data/home';
     height: 60vh; padding-top: 4rem;
   }
   .text { display: flex; flex-direction: column; align-items: center; }
-  .cta-banner :global(.contact-lottie) { position: absolute; inset: auto 0 -6px; z-index: 0; opacity: 0.44; }
+  .cta-banner :global(.contact-lottie) { position: absolute; inset: 0 0 -6px; z-index: 0; opacity: 0.44; }
   @media (max-width: 991px) {
     .cta-banner { align-items: flex-start; position: static; }
-    .cta-banner :global(.contact-lottie) { margin-top: -10rem; }
   }
   @media (max-width: 767px) {
     .cta-banner { position: relative; margin-bottom: 9rem; padding-top: 5rem; }
-    .cta-banner :global(.contact-lottie) { margin-top: -18rem; }
   }
   @media (max-width: 479px) {
     .cta-banner { margin-bottom: 0; padding-top: 8rem; }
-    .cta-banner :global(.contact-lottie) { margin-top: 0; }
   }
 </style>
