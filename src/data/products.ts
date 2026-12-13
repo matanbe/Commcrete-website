@@ -70,7 +70,7 @@ export const products: Product[] = [
     name: 'Stardust & Bittel',
     ghost: ['Stardust', '& Bittel'],
     series: 'Stardust SD Series & Bittel',
-    tagline: 'All-in-one SATCOM C4I. Multi-channel satellite radio.',
+    tagline: 'All-in-one SATCOM C4I. Multi‑channel satellite radio.',
     heroImages: ['/media/stardust-bittel-hero.webp'],
     intro: [
       'The first-ever stand-alone, multi-channel satellite radio. This compact, low-SWaP C4I device integrates every C4I function and runs them simultaneously over a single satellite channel, with an exceptional link budget of 22–32 dB.',
