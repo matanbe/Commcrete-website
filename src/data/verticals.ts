@@ -12,7 +12,8 @@ type Card = { title: string; text: string; meta?: string; icon?: IconName };
 
 export type Block =
   | { type: 'tags'; eyebrow?: string; title: string; text?: string; groups: { title: string; items: string[] }[] }
-  | { type: 'cards'; eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; items: Card[] }
+  | { type: 'cards'; eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; divided?: boolean; items: Card[] }
+  | { type: 'accordion'; eyebrow?: string; title: string; text?: string; items: Card[] }
   | { type: 'timeline'; eyebrow?: string; title: string; text?: string; items: { year: string; title: string; points: string[] }[] }
   | { type: 'bullets'; eyebrow?: string; title: string; text?: string; items: { icon?: IconName; title: string; points: string[] }[] }
   | { type: 'compare'; eyebrow?: string; title: string; text?: string; columns: { name: string; sub: string; points: string[]; highlight?: boolean }[] }
@@ -74,6 +75,7 @@ export const verticals: Vertical[] = [
         eyebrow: 'What changes',
         title: 'Removing the limits of traditional SATCOM',
         columns: 3,
+        divided: true,
         items: [
           { title: 'Link budget up to 32 dB', text: 'More than 10× the margin of conventional terminals. Works under foliage, between buildings and in bad weather.', icon: 'globe' },
           { title: 'Low SWaP', text: 'Handheld devices and tiny chipsets instead of heavy terminals and vehicles full of equipment.', icon: 'chip' },
@@ -101,6 +103,7 @@ export const verticals: Vertical[] = [
         eyebrow: 'Use cases',
         title: 'Where defense teams use it',
         columns: 3,
+        divided: true,
         items: [
           { title: 'Blue Force Tracking', text: 'Live positions of every team and vehicle on one map, over satellite, inside ATAK or WinTAK.', icon: 'pin' },
           { title: 'SATCOM on the move', text: 'Continuous connectivity for vehicles, convoys and maneuvering forces.', icon: 'globe' },

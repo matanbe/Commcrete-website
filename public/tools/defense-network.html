@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Space Grotes
 #cap p{margin:0;font-size:clamp(14px,1.1vw,18px);line-height:1.3;color:var(--mut)}
 #cap .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:6px;display:flex;gap:7px;align-items:center}
 #cap .k i{width:7px;height:7px;background:var(--acc)}
-body.embed{background:transparent}body.embed #stage{position:fixed;inset:0}
+body.embed{background:transparent}body.embed #stage{position:fixed;inset:0}#stage{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M43.5 0V44M0 43.5H44' fill='none' stroke='rgba(255,255,255,0.08)' stroke-dasharray='3 4'/%3E%3C/svg%3E");background-size:44px 44px;background-position:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body class="embed"><div id="stage"><canvas id="gl" role="img" aria-label="One satellite network, every echelon"></canvas><div id="labels"></div><div id="cap"></div></div>
@@ -708,7 +708,7 @@ function rebuildAll(){applyTheme();Object.keys(NODES).forEach(dropItem);Object.k
 /* ---------- camera ---------- */
 let fH=12;
 function camUpdate(){const W=stage.clientWidth,H=stage.clientHeight||1,a=W/H;fH=12/(st.zoom||1);
-  Object.assign(cam,{left:-fH*a/2,right:fH*a/2,top:fH/2,bottom:-fH/2});cam.updateProjectionMatrix();
+  const dy=50*fH/H;Object.assign(cam,{left:-fH*a/2,right:fH*a/2,top:fH/2-dy,bottom:-fH/2-dy});cam.updateProjectionMatrix();
   const t=new THREE.Vector3(st.tx||0,1,st.tz||0);cam.position.copy(t).add(new THREE.Vector3(...VIEWS[st.view]||VIEWS.iso).normalize().multiplyScalar(60));cam.lookAt(t);
   const wt=1.25*fH/H;if(TER.mat)TER.mat.uniforms.lw.value=fH/H*1.1;if(TER.water){TER.water.uniforms.lw.value=fH/H*1.2;TER.water.uniforms.t.value=st.motion?acc/9000:0}OUT.uniforms.t.value=wt;OUTF.uniforms.t.value=wt*.6;OUTG.uniforms.t.value=wt*2.3}
 function fit(){if(!st.items.length){st.zoom=1;st.tx=st.tz=0;return}

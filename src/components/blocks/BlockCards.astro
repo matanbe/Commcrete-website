@@ -2,14 +2,14 @@
 import SectionHead from '../ui/SectionHead.astro';
 import Icon from '../ui/Icon.astro';
 import type { IconName } from '../../data/products';
-interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
-const { eyebrow, title, text, columns = 3, numbered = false, items } = Astro.props;
+interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; divided?: boolean; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
+const { eyebrow, title, text, columns = 3, numbered = false, divided = false, items } = Astro.props;
 const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'public-safety';
 ---
 <section class="section">
   <div class="container-large">
     <SectionHead eyebrow={eyebrow} title={title} text={text} />
-    <ul class:list={['cards', `c${columns}`]}>
+    <ul class:list={['cards', `c${columns}`, { num: numbered, divided }]}>
       {items.map((c, i) => (
         <li>
           {numbered && <span class="n">{String(i + 1).padStart(2, '0')}</span>}
@@ -31,6 +31,8 @@ const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'pub
   .c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   li { display: flex; flex-direction: column; gap: 0.75rem; padding: 2rem; border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3); transition: background-color 0.3s; }
   li:hover { background: rgba(0, 0, 0, 0.18); }
+  .c2.num .n { margin-bottom: 100px; }
+  .c2.num h3 { margin-top: auto; }
   .n { color: var(--orange); font-size: 0.95rem; }
   .icon-wrap {
     display: flex; align-items: center; justify-content: center;
@@ -42,6 +44,34 @@ const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'pub
   .meta { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--gray4); color: var(--orange); font-size: 0.9rem; }
   .link { text-decoration: none; }
   .link:hover { text-decoration: underline; }
+  .divided { border: 0; }
+  .divided li {
+    --g: var(--gray3); --v: none; --h: none;
+    border-right: 0; border-bottom: 0;
+    background-image: var(--v), var(--h); background-repeat: no-repeat;
+    background-position: right top, left top; background-size: 1px 100%, 100% 1px;
+  }
+  .divided li:hover { background-color: transparent; }
+  .divided .icon-wrap { border-color: var(--gray3); }
+  @media (min-width: 992px) {
+    .divided.c3 li:not(:nth-child(3n)) { --v: linear-gradient(var(--g), var(--g)); }
+    .divided.c3 li:not(:nth-child(3n)):nth-child(-n + 3) { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
+    .divided.c3 li:not(:nth-child(3n)):nth-last-child(-n + 3) { --v: linear-gradient(to bottom, var(--g) 30%, transparent); }
+    .divided.c3 li:nth-child(n + 4) { --h: linear-gradient(var(--g), var(--g)); }
+    .divided.c3 li:nth-child(n + 4):nth-child(3n + 1) { --h: linear-gradient(to right, transparent, var(--g) 70%); }
+    .divided.c3 li:nth-child(n + 4):nth-child(3n) { --h: linear-gradient(to right, var(--g) 30%, transparent); }
+    .divided.c3 li { position: relative; }
+    .divided.c3 li:nth-child(3n + 1) { padding-left: 0; }
+    .divided.c3 li:not(:nth-child(3n)):not(:nth-last-child(-n + 3))::after {
+      content: ''; position: absolute; right: 0; bottom: 0; z-index: 1; width: 15px; height: 15px; transform: translate(50%, 50%);
+      background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
+    }
+  }
+  @media (max-width: 991px) {
+    .divided li + li { --h: linear-gradient(to right, transparent, var(--g) 20%, var(--g) 80%, transparent); }
+    .divided.c3 { grid-template-columns: 1fr; }
+    .divided li { padding-inline: 0; }
+  }
   @media (max-width: 991px) { .c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .c3, .c2 { grid-template-columns: 1fr; } }
 </style>

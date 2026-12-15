@@ -111,7 +111,7 @@ const path = Astro.url.pathname;
   .navbar {
     position: fixed; inset: 0 0 auto; z-index: 99;
     display: flex; justify-content: space-between; align-items: center;
-    width: 100%;
+    width: 100%; padding-inline: 1rem;
     backdrop-filter: blur(7px);
     -webkit-backdrop-filter: blur(7px);
   }
@@ -200,9 +200,6 @@ const path = Astro.url.pathname;
   .mobile-menu-contact :global(.mobile) { margin-left: 0; }
   .close-menu { position: absolute; inset: 0.75rem 0.75rem auto auto; width: 2rem; }
 
-  @media (max-width: 991px) {
-    .navbar { padding-inline: 1rem; }
-  }
   @media (max-width: 767px) {
     .nav-links { display: none; }
     .menu-trigger { display: block; }

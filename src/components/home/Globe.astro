@@ -1,0 +1,103 @@
+---
+/** Homepage globe (cobe) — replaces the Lottie world map. Drag to spin; auto-rotates while in view. */
+import { worldMap } from '../../data/home';
+// Decorative points only — not a customer list.
+const points = [
+  { id: 'il', label: 'Israel', location: [32.08, 34.78] },
+  { id: 'uk', label: 'United Kingdom', location: [51.5, -0.12] },
+  { id: 'fr', label: 'France', location: [48.86, 2.35] },
+  { id: 'de', label: 'Germany', location: [52.52, 13.4] },
+  { id: 'us', label: 'USA', location: [38.9, -77.04] },
+  { id: 'au', label: 'Australia', location: [-33.87, 151.21] },
+  { id: 'sg', label: 'Singapore', location: [1.35, 103.82] },
+  { id: 'jp', label: 'Japan', location: [35.68, 139.69] },
+  { id: 'br', label: 'Brazil', location: [-23.55, -46.63] },
+  { id: 'ae', label: 'UAE', location: [25.2, 55.27] },
+];
+---
+<section class="section">
+  <div class="container-large globe-wrap">
+    <h2 data-scramble="scroll" class="intro-text white">{worldMap.title}</h2>
+    <div class="globe">
+      <canvas data-globe data-points={JSON.stringify(points)}></canvas>
+      <svg class="rings" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring" cx="100" cy="100" r="78" />
+        <circle class="ring r2" cx="100" cy="100" r="92" />
+        <g class="orbit"><circle class="dot" cx="100" cy="22" r="0.9" /><circle class="dot" cx="100" cy="178" r="0.9" /></g>
+        <g class="orbit o2"><circle class="dot" cx="8" cy="100" r="0.9" /></g>
+      </svg>
+      {points.map((p) => (
+        <span class="label" style={`position-anchor:--cobe-${p.id};opacity:var(--cobe-visible-${p.id},0)`}>{p.label}</span>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .globe-wrap { display: flex; flex-direction: column; align-items: center; gap: 3rem; padding-block: 8rem; text-align: center; overflow-x: clip; }
+  .globe-wrap h2 { max-width: 30rem; }
+  .globe { position: relative; width: min(100%, 44rem); aspect-ratio: 1; }
+  .globe canvas { width: 100%; height: 100%; cursor: grab; contain: layout paint size; opacity: 0; transition: opacity 1s; }
+  .globe canvas.ready { opacity: 1; }
+  .rings { position: absolute; inset: -12%; width: 124%; height: 124%; pointer-events: none; overflow: visible; }
+  .ring { fill: none; stroke: var(--gray3); stroke-width: 1; stroke-dasharray: 4 6; vector-effect: non-scaling-stroke; transform-origin: 100px 100px; animation: ring-spin 120s linear infinite; }
+  .ring.r2 { animation-direction: reverse; animation-duration: 180s; }
+  .orbit { transform-origin: 100px 100px; animation: ring-spin 240s linear infinite; }
+  .orbit.o2 { animation-direction: reverse; animation-duration: 320s; }
+  .dot { fill: var(--orange); }
+  @keyframes ring-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ring, .orbit { animation: none; } }
+  .globe canvas:active { cursor: grabbing; }
+  .label {
+    position: absolute; z-index: 2; bottom: anchor(top); left: anchor(center); translate: -50% -0.6rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.4rem 0.75rem; border-radius: 0; background: var(--gray4); color: var(--white);
+    font-size: 0.9rem; white-space: nowrap;
+    pointer-events: none; transition: opacity 0.3s;
+  }
+  @media (max-width: 479px) { .globe-wrap { padding-block: 5rem; gap: 2rem; } }
+</style>
+
+<script>
+  import createGlobe from 'cobe';
+
+  const ORANGE: [number, number, number] = [0.937, 0.475, 0.275];
+
+  document.querySelectorAll<HTMLCanvasElement>('[data-globe]').forEach((canvas) => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let phi = 0, drag: number | null = null, dragPhi = 0, visible = false, raf = 0, globe: ReturnType<typeof createGlobe> | null = null;
+    const dpr = Math.min(devicePixelRatio, 2);
+    const points: { id: string; location: [number, number] }[] = JSON.parse(canvas.dataset.points!);
+
+    const make = () => {
+      const size = canvas.offsetWidth;
+      globe?.destroy();
+      globe = createGlobe(canvas, {
+        devicePixelRatio: dpr, width: size * dpr, height: size * dpr,
+        phi, theta: 0.25, dark: 1, diffuse: 0, mapSamples: 16000, mapBrightness: 2.5,
+        baseColor: [0.35, 0.35, 0.36], markerColor: ORANGE, glowColor: [0.094, 0.102, 0.125],
+        markers: points.map((p) => ({ id: p.id, location: p.location, size: 0.035 })), markerElevation: 0,
+      });
+      canvas.classList.add('ready');
+    };
+
+    const tick = () => {
+      if (drag === null && !reduced) phi += 0.0012;
+      globe?.update({ phi: phi + dragPhi });
+      raf = visible ? requestAnimationFrame(tick) : 0;
+    };
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !globe) make();
+      if (visible && !raf) raf = requestAnimationFrame(tick);
+    }).observe(canvas);
+
+    canvas.addEventListener('pointerdown', (e) => { drag = e.clientX - dragPhi * 200; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => { if (drag !== null) dragPhi = (e.clientX - drag) / 200; });
+    const end = () => { if (drag !== null) { phi += dragPhi; dragPhi = 0; drag = null; } };
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+    addEventListener('resize', () => { if (globe) make(); });
+  });
+</script>

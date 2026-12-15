@@ -234,7 +234,7 @@ export function createViewer(root, {
   function size() {
     S.W = root.clientWidth || 1; S.H = root.clientHeight || 1;
     renderer.setSize(S.W, S.H, false); lab.setSize(S.W, S.H);
-    const a = S.W / S.H, fh = Math.max(S.fh, S.fh * 1.05 / a) * (ui ? 1.03 : 1);
+    const a = S.W / S.H, fh = Math.max(S.fh, S.fh * 1.05 / a) * (ui ? 1.03 : 1) / 0.85;
     cam.top = fh / 2; cam.bottom = -fh / 2; cam.left = -fh * a / 2; cam.right = fh * a / 2;
     cam.position.y = ui ? -fh * .04 : 0; cam.updateProjectionMatrix();
     for (const m of mats) m.resolution.set(S.W, S.H);

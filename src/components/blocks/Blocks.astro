@@ -2,6 +2,7 @@
 /** Renders a Solutions page's block list. Each block type = one component. */
 import BlockTags from './BlockTags.astro';
 import BlockCards from './BlockCards.astro';
+import BlockAccordion from './BlockAccordion.astro';
 import BlockTimeline from './BlockTimeline.astro';
 import BlockBullets from './BlockBullets.astro';
 import BlockCompare from './BlockCompare.astro';
@@ -20,6 +21,7 @@ const { blocks } = Astro.props;
   switch (b.type) {
     case 'tags': return <BlockTags {...b} />;
     case 'cards': return <BlockCards {...b} />;
+    case 'accordion': return <BlockAccordion {...b} />;
     case 'timeline': return <BlockTimeline {...b} />;
     case 'bullets': return <BlockBullets {...b} />;
     case 'compare': return <BlockCompare {...b} />;

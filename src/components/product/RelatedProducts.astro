@@ -12,7 +12,7 @@ const single = items.length === 1 ? items[0] : null;
         <span class="label">Explore</span>
         <span class="name" data-scramble="scroll">{single.name}</span>
         <span class="arrow" aria-hidden="true">→</span>
-        <div class="devices">
+        <div class:list={['devices', { one: single.heroImages.length === 1 }]}>
           {single.heroImages.map((src) => <img class="device" src={src} alt="" loading="lazy" />)}
         </div>
       </a>
@@ -55,7 +55,7 @@ const single = items.length === 1 ? items[0] : null;
   .rel a:hover .arrow { transform: translateX(4px); }
 
   .explore {
-    position: relative; display: flex; align-items: baseline; gap: 0.75rem;
+    position: relative; display: flex; align-items: center; gap: 0.75rem;
     margin: 2rem 0 6rem; padding: 3.5rem 2.5rem; min-height: 11rem; border: 1px solid var(--gray3); border-radius: 4px;
     color: var(--white); text-decoration: none; overflow: visible;
     transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
@@ -63,7 +63,7 @@ const single = items.length === 1 ? items[0] : null;
   .explore:hover { background: rgb(24, 22, 22); }
   .explore .label { color: var(--white); font-size: 2.9rem; font-weight: 300; }
   .explore .name { font-size: 2.9rem; font-weight: 300; color: var(--tan-bg); }
-  .explore .arrow { margin-inline-start: auto; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
+  .explore .arrow { position: static; margin-inline-start: auto; margin-inline-end: 20px; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
   .explore:hover .arrow { transform: translateX(6px); }
   .explore .devices {
     position: absolute; right: calc(4rem + 120px); top: 50%; transform: translateY(-50%); height: 147%;
@@ -72,8 +72,10 @@ const single = items.length === 1 ? items[0] : null;
   .explore .device { height: 100%; width: auto; max-width: 15.5rem; object-fit: contain; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
   .explore .device:first-child { height: 120%; }
   .explore .device:last-child { margin-top: -20px; }
+  .explore .devices.one { right: calc(4rem + 220px); }
+  .explore .devices.one .device { height: 132%; max-width: 17rem; margin-top: 0; }
   @media (max-width: 767px) {
-    .explore { flex-direction: column; gap: 0.5rem; padding: 2rem 1.5rem; }
+    .explore { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 2rem 1.5rem; }
     .explore .label, .explore .name { font-size: 1.8rem; }
     .explore .arrow { margin-inline-start: 0; }
     .explore .devices { display: none; }
