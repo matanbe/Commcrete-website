@@ -17,6 +17,8 @@ const CSS = `
 .s3d-ui button:focus-visible{outline:2px solid #ef7946;outline-offset:2px}`;
 
 const VIEWS = [['3q', '3/4', -0.6, 0.28], ['front', 'Front', 0, 0], ['side', 'Side', -Math.PI / 2, 0], ['top', 'Top', 0, Math.PI / 2 - 0.001]];
+// Models exported upside down: rotate 180° around Z
+const FLIP = new Set(['ats-500', 'mts-400', 'vts-300']);
 const loader = new GLTFLoader();
 const cache = new Map();
 const load = (id) => {
@@ -75,8 +77,9 @@ function createViewer(mount, { fill = '#181a20' } = {}) {
   }
   new ResizeObserver(fit).observe(root);
 
-  function build(gltf) {
+  function build(gltf, id) {
     const m = gltf.scene.clone(true);
+    if (FLIP.has(id)) { m.rotation.z = Math.PI; m.updateMatrixWorld(true); }
     const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
     const g = new THREE.Group(); m.position.sub(c); g.add(m);
     const meshes = []; m.traverse((o) => { if (o.isMesh) meshes.push(o); });
@@ -94,7 +97,7 @@ function createViewer(mount, { fill = '#181a20' } = {}) {
     let gltf; try { gltf = await load(id); } catch (e) { console.error(e); return; }
     if (t !== token) return;
     if (current) spin.remove(current);
-    const b = build(gltf); current = b.g; size = b.size; spin.add(current); fit();
+    const b = build(gltf, id); current = b.g; size = b.size; spin.add(current); fit();
     btns[0].click();
     requestAnimationFrame(() => root.classList.add('ready'));
   }
