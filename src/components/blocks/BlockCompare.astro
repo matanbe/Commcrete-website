@@ -1,41 +1,95 @@
 ---
+// Compare block: today's tools vs Commcrete, scored 0–5 dots per practical criterion.
+// Line drawings: generic sketches for the legacy tools; a product outline (img) for Commcrete.
 import SectionHead from '../ui/SectionHead.astro';
-interface Props { eyebrow?: string; title: string; text?: string; columns: { name: string; sub: string; points: string[]; highlight?: boolean }[] }
-const { eyebrow, title, text, columns } = Astro.props;
+interface Col { name: string; art: 'radio' | 'satphone' | 'repeater' | string; highlight?: boolean }
+interface Props { eyebrow?: string; title: string; text?: string; columns: Col[]; criteria: { label: string; short?: string; v: number[]; t: string[] }[] }
+const { eyebrow, title, text, columns, criteria } = Astro.props;
+const radio = `<svg viewBox="0 0 200 150"><path d="M14 64 36 40h150l-22 24Z"/><path d="M164 64l22-24v58l-22 26"/><rect x="14" y="64" width="150" height="60" rx="2"/><path d="M80 50h64M76 54h64M72 58h64"/><circle cx="25" cy="80" r="5"/><circle cx="25" cy="104" r="7"/><circle cx="25" cy="104" r="2.5"/><rect x="38" y="72" width="34" height="30" rx="1.5"/><path d="M42 80h12M42 96l4-6 4 3 4-8 4 5 4-2 4 6"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${78+c*11}" y="${72+r*10}" width="8" height="6" rx="1"/>`).join('')).join('')}${[0,1,2,3,4].map(c=>`<rect x="${40+c*16}" y="110" width="11" height="5" rx="1"/>`).join('')}<circle cx="141" cy="94" r="17"/><circle cx="141" cy="94" r="6"/><circle cx="131" cy="72" r="2.5"/><circle cx="151" cy="72" r="2.5"/><path d="M24 124v8h20v-8M134 124v8h20v-8"/></svg>`;
+const satphone = `<svg viewBox="0 0 120 160"><rect x="66" y="6" width="14" height="50" rx="6"/><path d="M70 14h6M70 22h6"/><rect x="38" y="44" width="46" height="108" rx="10"/><rect x="45" y="54" width="32" height="26" rx="2"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${47+c*10}" y="${92+r*12}" width="7" height="7" rx="1.5"/>`).join('')).join('')}<path d="M54 146h14"/></svg>`;
+const repeater = `<svg viewBox="0 0 200 160"><path d="M120 108V18M120 18l-12 8M120 18l12 8M114 40h12M110 18V4M130 18V4"/><rect x="102" y="40" width="14" height="10" rx="1"/><path d="M20 108h150a6 6 0 0 1 6 6v14H14v-14a6 6 0 0 1 6-6Z"/><rect x="28" y="72" width="60" height="36" rx="3"/><path d="M36 82h44M36 90h44M36 98h44"/><path d="M98 108l6-30h32l6 30"/><path d="M176 122h16"/><circle cx="56" cy="134" r="12"/><circle cx="56" cy="134" r="5"/><circle cx="140" cy="134" r="12"/><circle cx="140" cy="134" r="5"/><path d="M12 138h-6M150 108v-6"/></svg>`;
+const ART: Record<string, string> = { radio, satphone, repeater };
 ---
 <section class="section">
   <div class="container-large">
     <SectionHead eyebrow={eyebrow} title={title} text={text} />
-    <div class="cmp">
+    <div class="sc-scroll">
+    <div class="sc" style={`--n:${columns.length}`}>
+      <div class="sc-corner"></div>
+      {/* one gradient behind the whole highlighted column: strong orange at the top, black at the bottom */}
+      {columns.map((c, i) => c.highlight && <div class="sc-hlbg" aria-hidden="true" style={`grid-column:${i + 2};grid-row:1 / span ${criteria.length + 1}`} />)}
       {columns.map((c) => (
-        <div class:list={['col', { hl: c.highlight }]}>
-          <p class="sub">{c.sub}</p>
+        <div class:list={['sc-h', { hl: c.highlight }]}>
+          <div class="sc-art">{ART[c.art] ? <Fragment set:html={ART[c.art]} /> : <img src={c.art} alt="" class:list={{ still: c.art.endsWith('.png') }} />}</div>
           <h3>{c.name}</h3>
-          <ul>{c.points.map((p) => <li>{p}</li>)}</ul>
         </div>
       ))}
+      {criteria.map((row) => (
+        <>
+          <div class="sc-l"><span class="lg">{row.label}</span>{row.short && <span class="sh">{row.short}</span>}</div>
+          {row.v.map((v, i) => (
+            <div class:list={['sc-c', { hl: columns[i].highlight }]} data-col={columns[i].name}>
+              <span class="dots" role="img" aria-label={`${v} of 5`}>{[1, 2, 3, 4, 5].map((d) => <i class:list={{ f: d <= v }} />)}</span>
+              <span class="sc-t">{row.t[i]}</span>
+            </div>
+          ))}
+        </>
+      ))}
+    </div>
     </div>
   </div>
 </section>
 
+<script>
+  // Match the pinned column to the page gradient (main: #181b20 → #423e3c over its full height) at this block's position
+  const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const paint = () => {
+    const main = document.querySelector('main');
+    if (!main) return;
+    const H = main.scrollHeight, top = main.getBoundingClientRect().top + scrollY;
+    document.querySelectorAll<HTMLElement>('.sc').forEach((el) => {
+      const r = el.getBoundingClientRect(), t = Math.min(1, Math.max(0, (r.top + scrollY - top + r.height / 2) / H));
+      el.style.setProperty('--sc-bg', `rgb(${mix([24, 27, 32], [66, 62, 60], t).join(',')})`);
+    });
+  };
+  paint();
+  addEventListener('load', paint);
+  addEventListener('resize', paint);
+</script>
+
 <style>
-  .cmp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 4rem; }
-  .col { display: flex; flex-direction: column; gap: 0.6rem; padding: 2rem 1.5rem; }
-  .col.hl { background: var(--orange); color: var(--black); }
-  .sub { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); }
-  .hl .sub { color: rgba(24, 26, 32, 0.75); }
-  h3 { font-size: 1.4rem; font-weight: 400; color: var(--tan-bg); line-height: 1.2; }
-  .hl h3 { color: var(--black); font-weight: 500; }
-  ul { margin: 1rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
-  li { color: var(--white); padding-top: 0.6rem; border-top: 1px solid var(--gray4); }
-  .hl li { color: var(--black); border-top-color: rgba(24, 26, 32, 0.2); }
+  .sc { display: grid; grid-template-columns: 11rem repeat(var(--n), minmax(0, 1fr)); margin-bottom: 8rem; }
+  .sc > * { border-bottom: 1px solid rgba(226, 220, 212, 0.25); }
+  .sc-h { padding: 1.5rem; text-align: center; }
+  .sc-h h3 { font-size: 1.15rem; }
+  .sc-art { height: 6rem; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 1rem; color: var(--tan-bg); }
+  .sc-art :global(svg) { height: 100%; width: auto; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+  .sc-art img { height: 130%; margin-bottom: -0.8rem; filter: invert(1); opacity: 0.85; }
+  .sc-art img.still { height: 100%; width: auto; max-width: 100%; object-fit: contain; margin: 0; filter: none; opacity: 1; } /* builder renders: real colours */
+  .sc { position: relative; isolation: isolate; }
+  .sc > .sc-hlbg { position: absolute; inset: 0; z-index: -1; border-bottom: 0; /* absolute = out of auto-placement, sized to its grid area */ background: linear-gradient(180deg, rgba(239, 121, 70, 0.7) 0%, var(--black) 100%); }
+  .sc-h.hl h3 { color: var(--white); font-weight: 500; }
+  .sc-l { padding: 1.2rem 1.5rem 1.2rem 0; display: flex; align-items: center; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); }
+  .sc-c { padding: 1.2rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+  .dots { display: flex; gap: 0.35rem; }
+  .dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 1px solid rgba(226, 220, 212, 0.4); }
+  .dots i.f { background: var(--tan-bg); border-color: var(--tan-bg); }
+  .hl .dots i { border-color: rgba(239, 121, 70, 0.6); }
+  .hl .dots i.f { background: var(--orange); border-color: var(--orange); }
+  .sc-l .sh { display: none; }
+  .sc-t { font-size: 0.8rem; color: var(--gray-2); line-height: 1.3; }
+  .hl .sc-t { color: var(--white); }
+  .sc-scroll { margin-bottom: 4rem; }
+  /* Narrow screens: same table, label column pinned, the rest scrolls sideways */
   @media (max-width: 991px) {
-    .cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .col:nth-child(n + 3) { border-top: 1px solid var(--gray3); }
-  }
-  @media (max-width: 560px) {
-    .cmp { grid-template-columns: 1fr; }
-    .col { border-top: 1px solid var(--gray3); }
-    .col:first-child { border-top: 0; }
+    .sc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-right: calc(-1 * var(--container-pad, 1.25rem)); }
+    .sc { grid-template-columns: min-content repeat(var(--n), 11rem); width: max-content; }
+    /* page background = noise over a tall gradient; --sc-bg is the gradient colour at this block (set by the script) */
+    .sc-corner, .sc-l { position: sticky; left: 0; z-index: 2; background: url('https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6789014d9ab8f563a4c2ce55_noise-strong.png'), var(--sc-bg, #2a2a2c); }
+    .sc-l { padding-right: 0.6rem; font-size: 0.65rem; letter-spacing: 0.08em; line-height: 1.3; }
+    .sc-l:has(.sh) .lg { display: none; }
+    .sc-l .sh { display: inline; }
+    .sc-h, .sc-c { padding-left: 1rem; padding-right: 1rem; }
+    .sc-art { height: 4.5rem; }
   }
 </style>

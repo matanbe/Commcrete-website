@@ -13,57 +13,49 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 
     </div>
   </section>
 
-  <section class="section">
-    <div class="container-large list">
+  <section class="section content-sec">
+    <!-- plain table: title · publisher · date, thin dividers, on the page background (no column headers) -->
+    <div class="container-large list" role="table" aria-label="News">
       {items.map((item) => (
-        <a href={item.data.externalUrl} target="_blank" rel="noopener" class="row">
-          <div class="tag-wrap">
-            <span class:list={['dot', { media: item.data.category === 'Media' }]}></span>
-            <span class="tag">{item.data.category}</span>
-          </div>
-          <div class="content">
-            <p class="title">{item.data.title}</p>
-            <div class="meta">
-              <span>{fmt(item.data.date)}</span>
-              {item.data.source && <><span class="sep"></span><span>{item.data.source}</span></>}
-              {item.data.author && <><span class="sep"></span><span>{item.data.author}</span></>}
-            </div>
-          </div>
+        <a href={item.data.externalUrl} target="_blank" rel="noopener" class="row" role="row">
+          <span class="title" role="cell" title={item.data.title}>{item.data.title}</span>
+          <span class="src" role="cell">{item.data.source ?? '—'}</span>
+          <span class="date" role="cell">{fmt(item.data.date)}</span>
         </a>
       ))}
     </div>
   </section>
 </BaseLayout>
 <style>
+  /* 80px less between the page subtitle and the content (desktop) */
+  @media (min-width: 768px) { .section.content-sec { margin-top: calc(5rem - 80px); } }
+  /* whole page sits 80px lower (desktop) */
+  @media (min-width: 768px) { .container-large.page-head { padding-top: calc(10rem + 80px); } }
   .list { display: flex; flex-direction: column; padding-bottom: 8rem; }
   .row {
-    display: flex; align-items: center; gap: 2rem;
-    padding: 1.5rem 1.5rem 1.5rem 0;
-    background: rgba(255, 255, 255, 0.1);
-    color: inherit; text-decoration: none;
-    transition: background-color 0.25s ease;
+    display: grid; grid-template-columns: minmax(0, 1fr) 14rem 8rem; gap: 2rem; align-items: baseline;
+    padding: 1.6rem 1rem; border-bottom: 1px solid rgba(24, 26, 32, 0.12);
+    color: inherit; text-decoration: none; position: relative; isolation: isolate;
   }
-  .row:hover { background: var(--black); }
-  .row:hover .tag { background: #fff; color: var(--black); }
-  .row:hover .title { color: #fff; }
-  .row:hover .meta { color: var(--gray-2); }
-
-  .tag-wrap { display: flex; align-items: center; gap: 1rem; width: 8rem; flex-shrink: 0; }
-  .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--black); flex-shrink: 0; }
-  .dot.media { background: var(--orange); }
-  .tag {
-    display: inline-block; background: #d7d3ce; color: var(--black);
-    border-radius: 10rem; padding: 0.25rem 0.5rem;
-    font-size: 1rem; font-weight: 500; line-height: 1.2;
-    transition: background-color 0.25s ease, color 0.25s ease;
-  }
-  .content { display: flex; flex-direction: column; gap: 0.25rem; }
-  .title { color: var(--black); font-size: 1.2rem; line-height: 1.5; transition: color 0.25s ease; }
-  .meta { display: flex; align-items: center; gap: 1rem; margin-top: 0.25rem; font-size: 0.9rem; text-transform: uppercase; color: var(--gray3); transition: color 0.25s ease; }
-  .sep { width: 3px; height: 3px; background: var(--orange); flex-shrink: 0; }
+  /* light fill (as on the blog list) grows from the edge the cursor came in by, and leaves by the edge it goes out of (origin set in the script below) */
+  a.row::before { content: ''; position: absolute; inset: 0 0 -1px; z-index: -1; background: rgb(235, 235, 235); transform: scaleY(0); transform-origin: 50% var(--from, 0%); transition: transform 0.3s cubic-bezier(.4, 0, .2, 1); }
+  a.row:hover::before { transform: scaleY(1); }
+  a.row:first-child { border-top: 1px solid rgba(24, 26, 32, 0.12); }
+  a.row:hover .src, a.row:hover .date { color: var(--black); }
+  .title { color: var(--black); font-size: 1.1rem; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line on desktop */
+  .src, .date { font-size: 0.95rem; color: var(--gray3); transition: color 0.25s ease; }
+  .date { text-align: right; white-space: nowrap; }
 
   @media (max-width: 767px) {
-    .row { gap: 1rem; flex-direction: column; align-items: flex-start; }
-    .tag-wrap { width: auto; }
-  }
+    .row { grid-template-columns: 1fr auto; gap: 0.5rem 1rem; }
+    .row .title { grid-column: 1 / -1; white-space: normal; } /* mobile: let it wrap */
+    }
 </style>
+<script>
+  // which edge (top / bottom) the pointer crossed decides where the fill grows from and shrinks to
+  document.querySelectorAll<HTMLElement>('a.row').forEach((row) => {
+    const edge = (e: PointerEvent) => { const r = row.getBoundingClientRect(); row.style.setProperty('--from', e.clientY < r.top + r.height / 2 ? '0%' : '100%'); };
+    row.addEventListener('pointerenter', edge);
+    row.addEventListener('pointerleave', edge);
+  });
+</script>

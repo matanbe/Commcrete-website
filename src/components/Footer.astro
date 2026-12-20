@@ -39,6 +39,7 @@ import { footer, site, media } from '../data/site';
       <div class="cell first short"><div class="copyrights">{footer.copyright}</div></div>
       <div class="cell short"></div>
       <div class="cell short"></div>
+      <div class="cell short"></div>
       <div class="cell short">
         <a href={footer.credit.href} target="_blank" rel="noopener" class="footer-link small">{footer.credit.label}</a>
       </div>
@@ -52,7 +53,7 @@ import { footer, site, media } from '../data/site';
     background-color: rgb(26, 26, 26);
     border-top: 1px solid rgba(255, 255, 255, 0.15);
   }
-  .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .footer-grid { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; } /* logo + Products, Company, Contact, Legal */
 
   .cell {
     position: relative;

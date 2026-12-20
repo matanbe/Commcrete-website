@@ -18,5 +18,5 @@ export default [
   {id: 'vts-301', name: 'VTS-301', views: 'views/vts-301.json'},
   {id: 'mts-400', name: 'MTS-400', views: 'views/mts-400.json'},
   {id: 'ats-500', name: 'ATS-500', views: 'views/ats-500.json'},
-  {id: 'ats-502', name: 'ATS-502', views: 'views/ats-502.json'},
+  {id: 'ats-502', name: 'FE-300', views: 'views/ats-502.json'},
 ];

@@ -81,7 +81,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ---------- Light-page header (Resources, Satlink Master, Contact) ---------- */
 .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: 10rem 0 4rem; }
-.page-title { color: var(--black); font-size: 4rem; font-weight: 700; line-height: 1.1; margin: 0; text-wrap: balance; }
+.page-title { color: var(--black); font-size: 4rem; font-weight: 300; line-height: 1.1; margin: 0; text-wrap: balance; }
 .page-subtitle { color: var(--gray4); font-size: 1.4rem; font-weight: 400; line-height: 1.4; margin: 0; max-width: 50rem; }
 @media (max-width: 767px) {
   .page-head { padding: 8rem 0 3rem; }
@@ -99,7 +99,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .h3.banner { color: var(--black); font-size: 3rem; font-weight: 400; }
 .h3.page-h1 { font-size: 4rem; line-height: 1.1; }
 .h4 { color: var(--white); font-weight: 500; }
-.subtitle { color: var(--gray-2); text-align: center; font-size: 1.25rem; line-height: 1.3; }
+/* Running text: every paragraph matches the section lead (.subtitle) */
+:root { --p-size: 17.6px; --p-lh: 1.3; } /* 1.1rem at a 16px rem (the site rem is fluid, so this is fixed in px) */
+.subtitle { color: var(--gray-2); text-align: center; font-size: var(--p-size); line-height: var(--p-lh); }
 .subtitle.align-left { text-align: left; }
 .subtitle.white { color: var(--white); }
 .gray { color: var(--gray-2); }
@@ -129,7 +131,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (max-width: 479px) {
   .h2 { font-size: 1.2rem; }
   .h3 { font-size: 1.9rem; } .h3._3rem { font-size: 2.3rem; } .h3.banner { font-size: 2rem; }
-  .subtitle { font-size: 1rem; line-height: 1.4; }
+  :root { --p-size: 16px; --p-lh: 1.4; }
   .intro-text { font-size: 1.4rem; }
   .p-20 { font-size: 1rem; }
   .p-32 { font-size: 1.5rem; }
@@ -145,3 +147,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* Vertical rhythm for product page sections */
 .py { padding-block: 4.5rem; }
 @media (max-width: 767px) { .py { padding-block: 3rem; } }
+
+/* text selection: brand orange */
+::selection { background: var(--orange); color: var(--black); }

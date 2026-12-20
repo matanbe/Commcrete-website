@@ -4,9 +4,10 @@ import VerticalHero from '../../components/blocks/VerticalHero.astro';
 import Blocks from '../../components/blocks/Blocks.astro';
 import ContactCta from '../../components/home/ContactCta.astro';
 import { verticals, type Vertical } from '../../data/verticals';
+import { HIDDEN_VERTICALS } from '../../data/site';
 
 export function getStaticPaths() {
-  return verticals.map((vertical) => ({ params: { slug: vertical.slug }, props: { vertical } }));
+  return verticals.filter((v) => !HIDDEN_VERTICALS.includes(v.slug)).map((vertical) => ({ params: { slug: vertical.slug }, props: { vertical } }));
 }
 const { vertical } = Astro.props as { vertical: Vertical };
 ---

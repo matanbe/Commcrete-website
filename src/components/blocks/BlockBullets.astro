@@ -1,12 +1,13 @@
 ---
 import Icon from '../ui/Icon.astro';
 import type { IconName } from '../../data/products';
-interface Props { eyebrow?: string; title: string; text?: string; items: { icon?: IconName; title: string; points: string[] }[] }
-const { title, text, items } = Astro.props;
+// layout 'row': heading on top, items side by side with fading vertical dividers (like the divided cards, without the crosses)
+interface Props { eyebrow?: string; title: string; text?: string; layout?: 'list' | 'row'; items: { icon?: IconName; title: string; points: string[] }[] }
+const { title, text, layout = 'list', items } = Astro.props;
 ---
 <section class="section">
   <div class="container-large">
-    <div class="bl-wrap">
+    <div class:list={['bl-wrap', { row: layout === 'row' }]}>
       <div class="bl-head">
         <h2 data-scramble="scroll" class="h3">{title}</h2>
         {text && <p class="subtitle align-left">{text}</p>}
@@ -14,7 +15,7 @@ const { title, text, items } = Astro.props;
       <ul class="bl">
         {items.map((e) => (
           <li>
-            {e.icon && <span class="icon-wrap"><Icon name={e.icon} size={26} /></span>}
+            {e.icon && <span class="icon-wrap"><Icon name={e.icon} size={layout === 'row' ? 24 : 26} /></span>}
             <div class="bl-content">
               <h3>{e.title}</h3>
               <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>
@@ -45,4 +46,23 @@ const { title, text, items } = Astro.props;
   .points li { color: var(--gray-2); padding-left: 0.9rem; position: relative; }
   .points li::before { content: ''; position: absolute; left: 0; top: 0.7em; width: 0.4rem; height: 1px; background: var(--gray-2); }
   @media (max-width: 860px) { .bl-wrap { grid-template-columns: 1fr; gap: 2rem; } }
+
+  /* row layout */
+  .row { grid-template-columns: 1fr; gap: 3rem; }
+  .row .bl-head { max-width: 50rem; }
+  .row .bl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row .bl > li {
+    --g: var(--gray3);
+    flex-direction: column; gap: 1.25rem; padding: 2.5rem 2rem; border-top: 0;
+    background: linear-gradient(to bottom, transparent, var(--g) 30%, var(--g) 70%, transparent) right top / 1px 100% no-repeat;
+  }
+  .row .bl > li:first-child { padding-left: 0; }
+  .row .bl > li:last-child { padding-right: 0; background: none; }
+  .row .icon-wrap { width: 2.5rem; height: 2.5rem; border-color: var(--gray3); }
+  .row h3 { font-size: 1.35rem; }
+  @media (max-width: 991px) {
+    .row .bl { grid-template-columns: 1fr; }
+    .row .bl > li { padding-inline: 0; background: none; }
+    .row .bl > li + li { background: linear-gradient(to right, transparent, var(--g) 20%, var(--g) 80%, transparent) left top / 100% 1px no-repeat; }
+  }
 </style>

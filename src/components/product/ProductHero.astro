@@ -6,7 +6,7 @@ const { product: p } = Astro.props;
 
 // Background wires: straight lines falling into the device, curves fanning out below it.
 // Some lines carry an orange pulse travelling along them.
-const TOP_N = 12, BOT_N = 14;
+const TOP_N = 12, BOT_N = TOP_N; // same count + spacing so each bottom curve continues a top line
 const top = Array.from({ length: TOP_N }, (_, i) => 150 + (i - (TOP_N - 1) / 2) * 15);
 const bottom = Array.from({ length: BOT_N }, (_, i) => i);
 const rand = (i: number) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -26,7 +26,9 @@ const hasPulse = (i: number) => rand(i + 100) < 0.4;
       </svg>
       <div class:list={['ghost', { multi: p.ghost.length > 1 }]} aria-hidden="true">{p.ghost.map((l) => <span>{l}</span>)}</div>
       {p.heroImages.length > 0
-        ? p.heroImages.map((src, i) => <img src={src} alt={`${p.name} device ${i + 1}`} class={`r${i}`} />)
+        ? p.heroImages.map((src, i) => p.heroModels?.[i]
+            ? <span class={`dev r${i}`} data-device3d={p.heroModels[i]}><img src={src} alt={`${p.name} device ${i + 1}`} /></span>
+            : <img src={src} alt={`${p.name} device ${i + 1}`} class={`r${i}`} />)
         : (
           <svg class="chip" viewBox="0 0 240 240" role="img" aria-label="HORNET chipset">
             <g stroke="var(--gray3)" stroke-width="2">
@@ -49,19 +51,29 @@ const hasPulse = (i: number) => rand(i + 100) < 0.4;
   </div>
 </section>
 
+{p.heroModels && <>
+  <script type="importmap" is:inline>{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module" src="/tools/bittel/hero.js" is:inline></script>
+</>}
+
 <style>
-  .p-hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 9rem 1rem 3rem; background-image: var(--noise); overflow-x: clip; }
+  .p-hero { position: relative; min-height: 100vh; display: flex; align-items: center; padding: 9rem 1rem 3rem; background-image: var(--noise); overflow-x: clip; isolation: isolate; }
   .inner { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
   .ghost {
-    position: absolute; inset: 0; z-index: 0;
+    position: absolute; inset: 0; z-index: -1;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     font-size: clamp(8rem, 24vw, 22rem); font-weight: 500; line-height: 0.92; letter-spacing: -0.02em;
     color: rgba(226, 220, 212, 0.05); white-space: nowrap; pointer-events: none; user-select: none;
   }
   .ghost.multi { font-size: clamp(7.5rem, 21vw, 18rem); }
-  .renders { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-start; min-height: 24rem; width: 100%; }
+  .renders { position: relative; z-index: auto; display: flex; justify-content: center; align-items: flex-start; min-height: 24rem; width: 100%; }
   .renders img { max-height: 23rem; max-width: min(100%, 29rem); width: auto; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
-  .renders.pair img.r1 { margin-left: -2.5rem; margin-top: 4rem; }
+  .renders.pair .r1 { margin-left: -2.5rem; margin-top: 4rem; }
+  .renders .dev { position: relative; z-index: 1; display: block; flex: none; }
+  .renders .dev img { display: block; transition: opacity 0.6s; }
+  .renders .dev :global(canvas.d3d) { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; max-width: none; max-height: none; pointer-events: none; opacity: 0; transition: opacity 0.8s; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
+  .renders .dev:global(.d3d-ready) img { opacity: 0; }
+  .renders .dev:global(.d3d-ready) :global(canvas.d3d) { opacity: 1; }
   .renders img, .chip { position: relative; z-index: 1; }
   .wires { position: absolute; left: 50%; transform: translateX(-50%); z-index: 0; pointer-events: none; overflow: visible; }
   .wires-top { bottom: 50%; width: 300px; height: 1000px; }
@@ -73,13 +85,16 @@ const hasPulse = (i: number) => rand(i + 100) < 0.4;
   .chip { width: min(22rem, 80vw); height: auto; }
   .caption { position: relative; z-index: 2; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 2rem; }
   .title { font-size: 1rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); width: 100%; }
-  .tagline { font-size: clamp(1.4rem, 2.6vw, 2.2rem); font-weight: 300; line-height: 1.15; color: var(--tan-bg); max-width: 36rem; }
+  /* same as the site's section heading (.h3 / "Discover more") */
+  .tagline { font-size: 2.6rem; font-weight: 300; line-height: 1.15; color: var(--tan-bg); max-width: 52rem; }
+  @media (max-width: 767px) { .tagline { font-size: 2.1rem; } }
+  @media (max-width: 479px) { .tagline { font-size: 1.9rem; } }
   .buttons { display: flex; flex-wrap: wrap; gap: 1rem; }
   @media (max-width: 767px) {
     .p-hero { padding-top: 8rem; }
     .renders { min-height: 0; }
     .renders img { max-height: 15rem; max-width: 80%; }
-    .renders.pair img.r1 { margin-left: -2rem; margin-top: 2.5rem; }
+    .renders.pair .r1 { margin-left: -2rem; margin-top: 2.5rem; }
   }
 </style>
 
@@ -88,25 +103,32 @@ const hasPulse = (i: number) => rand(i + 100) < 0.4;
   document.querySelectorAll<HTMLElement>('[data-p-hero]').forEach((hero) => {
     const svg = hero.querySelector<SVGSVGElement>('.wires-bot')!;
     const renders = hero.querySelector<HTMLElement>('.renders')!;
-    const box = hero.nextElementSibling?.querySelector<HTMLElement>('.box');
+    let next = hero.nextElementSibling;
+    while (next && next.tagName === 'SCRIPT') next = next.nextElementSibling;
+    const box = next?.querySelector<HTMLElement>('.box');
     const paths = [...svg.querySelectorAll<SVGPathElement>('path')];
     const n = svg.querySelectorAll('.w').length;
     const draw = () => {
       const h = hero.getBoundingClientRect(), r = renders.getBoundingClientRect();
       const b = box ? box.getBoundingClientRect() : { top: h.bottom, left: h.left + 16, right: h.right - 16 };
-      const y0 = r.top + r.height * 0.75 - h.top, y1 = b.top - h.top, cx = r.left + r.width / 2 - h.left;
+      const y0 = r.top + r.height * 0.5 - h.top, y1 = b.top - h.top, cx = r.left + r.width / 2 - h.left;
       const L = b.left - h.left + 0.5, R = b.right - h.left - 0.5, dy = y1 - y0;
       svg.style.height = `${y1}px`;
       svg.setAttribute('viewBox', `0 0 ${h.width} ${y1}`);
       paths.forEach((p) => {
         const i = +p.dataset.i!, k = i - (n - 1) / 2;
-        const x0 = cx + k * 13, x1 = L + (i / (n - 1)) * (R - L);
+        const x0 = cx + k * 15, x1 = L + (i / (n - 1)) * (R - L);
         p.setAttribute('d', `M${x0} ${y0}C${x0} ${y0 + dy * 0.45} ${x1} ${y1 - dy * 0.5} ${x1} ${y1}`);
       });
     };
     draw();
     const ro = new ResizeObserver(draw);
     ro.observe(hero); ro.observe(renders); if (box) ro.observe(box);
+    if (next) ro.observe(next);
     addEventListener('load', draw);
+    document.fonts?.ready.then(draw);
+    // the box can shift without resizing (scroll effects, late content) — keep the fan attached
+    let raf = 0;
+    addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }, { passive: true });
   });
 </script>

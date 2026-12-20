@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero motion — 5 options</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#181a20;color:#e2dcd4;font-family:'Space Grotesk',sans-serif}
+  h1{font-weight:400;font-size:22px;margin:24px 28px 4px}
+  p.note{margin:0 28px 20px;color:#9a958e;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1px;background:#2c2f36;border-top:1px solid #2c2f36}
+  .cell{background:#181a20;padding:18px 18px 26px;display:flex;flex-direction:column;align-items:center}
+  .cell h2{align-self:flex-start;margin:0;font-size:15px;font-weight:600}
+  .cell h2 b{color:#ef7946;margin-right:6px}
+  .cell .meta{align-self:flex-start;margin:4px 0 0;color:#9a958e;font-size:12px;line-height:1.5}
+  .pair{display:flex;align-items:flex-start;justify-content:center;margin-top:46px;height:300px}
+  .dev{position:relative;display:block;width:105px;height:230px}
+  .dev+.dev{margin-left:-6px;margin-top:40px;width:118px;height:218px}
+  .dev canvas{position:absolute;left:-22%;top:-22%;width:144%;height:144%;max-width:none;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<h1>Hero motion — 5 options</h1>
+<p class="note">All turn one way only; the version swaps (civilian ⇄ military) while the device is edge-on. Each option: slow arc (degrees / seconds) → fast rest of the half turn.</p>
+<div class="grid">
+  <div class="cell"><h2><b>A</b>Calm glide</h2><p class="meta">Slow 30° in 4 s, eases in and out · fast 150° in 0.9 s, smooth (cubic)</p>
+    <div class="pair"><span class="dev" data-device3d="stardust" data-slow="30" data-sway="4" data-turn="0.9" data-slowcurve="sine" data-fastcurve="cubic"></span><span class="dev" data-device3d="bittel-civ" data-slow="30" data-sway="4" data-turn="0.9" data-slowcurve="sine" data-fastcurve="cubic"></span></div></div>
+  <div class="cell"><h2><b>B</b>Snap</h2><p class="meta">Slow 40° in 3 s, steady · fast 140° in 0.45 s, launches hard and brakes (expo)</p>
+    <div class="pair"><span class="dev" data-device3d="stardust" data-slow="40" data-sway="3" data-turn="0.45" data-fastcurve="expo"></span><span class="dev" data-device3d="bittel-civ" data-slow="40" data-sway="3" data-turn="0.45" data-fastcurve="expo"></span></div></div>
+  <div class="cell"><h2><b>C</b>Overshoot</h2><p class="meta">Slow 35° in 3.5 s, eases · fast 145° in 0.75 s, swings a little past and settles (back)</p>
+    <div class="pair"><span class="dev" data-device3d="stardust" data-slow="35" data-sway="3.5" data-turn="0.75" data-slowcurve="sine" data-fastcurve="back"></span><span class="dev" data-device3d="bittel-civ" data-slow="35" data-sway="3.5" data-turn="0.75" data-slowcurve="sine" data-fastcurve="back"></span></div></div>
+  <div class="cell"><h2><b>D</b>Continuous</h2><p class="meta">Never stops: slow 90° in 2.5 s, then speeds up through 90° in 0.7 s and back down (joined)</p>
+    <div class="pair"><span class="dev" data-device3d="stardust" data-slow="90" data-sway="2.5" data-turn="0.7" data-fastcurve="join"></span><span class="dev" data-device3d="bittel-civ" data-slow="90" data-sway="2.5" data-turn="0.7" data-fastcurve="join"></span></div></div>
+  <div class="cell"><h2><b>E</b>Hold &amp; whip</h2><p class="meta">Almost still: 12° in 3 s · fast 168° in 0.6 s, strong ease (quart)</p>
+    <div class="pair"><span class="dev" data-device3d="stardust" data-slow="12" data-sway="3" data-turn="0.6" data-slowcurve="sine" data-fastcurve="quart"></span><span class="dev" data-device3d="bittel-civ" data-slow="12" data-sway="3" data-turn="0.6" data-slowcurve="sine" data-fastcurve="quart"></span></div></div>
+</div>
+<script type="module" src="./hero.js"></script>
+</body></html>

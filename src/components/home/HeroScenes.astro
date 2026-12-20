@@ -1,0 +1,105 @@
+---
+/** Homepage hero: three use-case infographics (exported from the infographic builder) with tabs that auto-advance.
+ * Fixed headline + buttons; each tab swaps the scene and a short line under it. */
+import Button from '../ui/Button.astro';
+import { hero, heroScenes } from '../../data/home';
+---
+<section class="hs" data-hs>
+  <div class="hs-stage" aria-hidden="true">
+    {heroScenes.map((s, i) => (
+      <iframe class:list={['hs-scene', { on: i === 0 }]} style={s.shift ? `transform: translateX(${s.shift}px)` : undefined} data-src={`/tools/${s.embed}`} src={i === 0 ? `/tools/${s.embed}` : undefined} title="" tabindex="-1"></iframe>
+    ))}
+  </div>
+  <div class="container-large hs-inner">
+    <div class="hs-text">
+      <h1 data-scramble="load" class="h1-hero">{hero.title}</h1>
+      <p class="subtitle align-left">{hero.text}</p>
+      <div class="buttons">
+        <Button href={hero.primary.href}>{hero.primary.label}</Button>
+        <Button href={hero.secondary.href} variant="light">{hero.secondary.label}</Button>
+      </div>
+    </div>
+    <div class="hs-tabs" role="tablist">
+      {heroScenes.map((s, i) => (
+        <button type="button" role="tab" class:list={['hs-tab', { on: i === 0 }]} aria-selected={i === 0 ? 'true' : 'false'} data-i={i}>
+          <span class="bar"><span class="fill"></span></span>
+          <span class="t">{s.name}</span>
+          <span class="d">{s.text}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const DUR = 10000;
+  document.querySelectorAll<HTMLElement>('[data-hs]').forEach((root) => {
+    const scenes = [...root.querySelectorAll<HTMLIFrameElement>('.hs-scene')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.hs-tab')];
+    root.style.setProperty('--dur', DUR + 'ms');
+    let cur = 0, timer = 0;
+    // load the other scenes once the first has had time to render
+    setTimeout(() => scenes.forEach((f) => { if (!f.src) f.src = f.dataset.src!; }), 1500);
+    const show = (i: number) => {
+      cur = i;
+      scenes.forEach((f, k) => { if (k === i && !f.src) f.src = f.dataset.src!; f.classList.toggle('on', k === i); });
+      tabs.forEach((t, k) => {
+        t.classList.remove('on'); t.setAttribute('aria-selected', String(k === i));
+        if (k === i) { void t.offsetWidth; t.classList.add('on'); }
+      });
+      clearTimeout(timer);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = window.setTimeout(() => show((cur + 1) % tabs.length), DUR);
+    };
+    tabs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+    show(0);
+  });
+</script>
+
+<style>
+  .hs {
+    padding-inline: 1rem; position: relative; width: 100%; height: 100vh; min-height: 44rem; overflow: hidden;
+    /* same dashed grid as the infographic stage, fixed behind all three scenes */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M43.5 0V44M0 43.5H44' fill='none' stroke='rgba(255,255,255,0.08)' stroke-dasharray='3 4'/%3E%3C/svg%3E"), var(--noise);
+    background-size: 44px 44px, auto; background-position: center, 0 0;
+  }
+  .hs-stage { position: absolute; inset: -100px -8% 100px 8%; }
+  .hs-scene { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity 0.9s ease; }
+  /* the scene's dark ground runs past the iframe's edges: fade every edge so no hard line shows against the page */
+  .hs-scene {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+    mask-image: linear-gradient(to right, transparent, #000 22%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+  }
+  .hs-scene.on { opacity: 1; }
+  /* keep the headline readable over the scene */
+  .hs::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background:
+      linear-gradient(to right, rgba(24, 26, 32, 0.95) 0%, rgba(24, 26, 32, 0.8) 25%, transparent 50%),
+      linear-gradient(to top, rgba(24, 26, 32, 0.95) 0%, rgba(24, 26, 32, 0.7) 18%, transparent 35%); }
+  .hs-inner { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 4rem; padding-top: 5rem; padding-bottom: 12rem; }
+  .hs-text { width: 36rem; display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; }
+  .hs-text .subtitle { max-width: 26rem; }
+  .h1-hero { width: 36rem; font-size: 2.8rem; font-weight: 300; line-height: 1; text-wrap: balance; }
+  .buttons { display: flex; gap: 1rem; }
+
+  .hs-tabs { position: absolute; left: 0; right: 0; bottom: 3rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; padding-inline: inherit; }
+  .hs-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; color: var(--gray-2); }
+  .bar { position: relative; width: 100%; height: 1px; margin-bottom: 0.75rem; background: var(--gray3); overflow: hidden; }
+  .fill { position: absolute; inset: 0; background: var(--orange); transform: scaleX(0); transform-origin: left; }
+  .hs-tab.on .fill { animation: hs-fill var(--dur, 10000ms) linear forwards; }
+  @keyframes hs-fill { to { transform: scaleX(1); } }
+  .t { font-size: 1.2rem; color: var(--gray-2); transition: color 0.3s; }
+  .d { font-size: 0.9rem; line-height: 1.4; max-width: 22rem; opacity: 0.6; transition: opacity 0.3s; }
+  .hs-tab.on .t, .hs-tab:hover .t { color: var(--tan-bg); }
+  .hs-tab.on .d { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .hs-tab.on .fill { animation: none; transform: scaleX(1); } }
+
+  @media (max-width: 991px) {
+    .hs { height: auto; min-height: 0; }
+    .hs-stage { position: relative; inset: auto; aspect-ratio: 1; order: 2; }
+    .hs::before { display: none; }
+    .hs-inner { padding-top: 8rem; gap: 2rem; }
+    .hs-text, .h1-hero { width: 100%; }
+    .hs-tabs { position: static; grid-template-columns: 1fr; gap: 1.25rem; }
+    .hs-tab .d { display: none; }
+  }
+</style>

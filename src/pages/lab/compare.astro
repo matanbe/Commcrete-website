@@ -1,0 +1,279 @@
+---
+// Lab page: alternative layout for the public-safety "Today's tools" compare block.
+// Rows get headings (Dependencies, Coverage…) so the columns read side by side.
+// Texts marked * are new/rephrased drafts — not approved copy.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionHead from '../../components/ui/SectionHead.astro';
+
+// Line drawings above each column: generic sketches for the three legacy tools, the real Stardust outline for Commcrete
+const radio = `<svg viewBox="0 0 200 150"><path d="M14 64 36 40h150l-22 24Z"/><path d="M164 64l22-24v58l-22 26"/><rect x="14" y="64" width="150" height="60" rx="2"/><path d="M80 50h64M76 54h64M72 58h64"/><circle cx="25" cy="80" r="5"/><circle cx="25" cy="104" r="7"/><circle cx="25" cy="104" r="2.5"/><rect x="38" y="72" width="34" height="30" rx="1.5"/><path d="M42 80h12M42 96l4-6 4 3 4-8 4 5 4-2 4 6"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${78+c*11}" y="${72+r*10}" width="8" height="6" rx="1"/>`).join('')).join('')}${[0,1,2,3,4].map(c=>`<rect x="${40+c*16}" y="110" width="11" height="5" rx="1"/>`).join('')}<circle cx="141" cy="94" r="17"/><circle cx="141" cy="94" r="6"/><circle cx="131" cy="72" r="2.5"/><circle cx="151" cy="72" r="2.5"/><path d="M24 124v8h20v-8M134 124v8h20v-8"/></svg>`;
+const satphone = `<svg viewBox="0 0 120 160"><rect x="66" y="6" width="14" height="50" rx="6"/><path d="M70 14h6M70 22h6"/><rect x="38" y="44" width="46" height="108" rx="10"/><rect x="45" y="54" width="32" height="26" rx="2"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${47+c*10}" y="${92+r*12}" width="7" height="7" rx="1.5"/>`).join('')).join('')}<path d="M54 146h14"/></svg>`;
+const repeater = `<svg viewBox="0 0 200 160"><path d="M120 108V18M120 18l-12 8M120 18l12 8M114 40h12M110 18V4M130 18V4"/><rect x="102" y="40" width="14" height="10" rx="1"/><path d="M20 108h150a6 6 0 0 1 6 6v14H14v-14a6 6 0 0 1 6-6Z"/><rect x="28" y="72" width="60" height="36" rx="3"/><path d="M36 82h44M36 90h44M36 98h44"/><path d="M98 108l6-30h32l6 30"/><path d="M176 122h16"/><circle cx="56" cy="134" r="12"/><circle cx="56" cy="134" r="5"/><circle cx="140" cy="134" r="12"/><circle cx="140" cy="134" r="5"/><path d="M12 138h-6M150 108v-6"/></svg>`;
+const cols = [
+  { name: 'Land mobile radio', sub: 'UHF / VHF · P25 · TETRA', svg: radio },
+  { name: 'Satellite phones', sub: 'Handheld SATCOM', svg: satphone },
+  { name: 'Mobile repeaters', sub: 'Vehicle / trailer stations', svg: repeater },
+  { name: 'Commcrete', sub: 'L-band SATCOM on the move', hl: true, img: '/media/sd-100-outline.svg' },
+];
+// Variant D: 0–5 per criterion, phrased so more dots = better (draft judgement)
+const scores = [
+  { label: 'Independence', v: [1, 2, 1, 5] },
+  { label: 'Coverage', v: [2, 3, 2, 5] },
+  { label: 'Capabilities', v: [3, 2, 2, 5] },
+  { label: 'Interoperability', v: [2, 1, 2, 4] },
+  { label: 'Speed to deploy', v: [3, 4, 1, 5] },
+];
+// Variant E: practical criteria, a short word per cell + 0–5 dots (all draft)
+const crit = [
+  { label: 'Size & weight', v: [4, 4, 1, 5], t: ['Handheld or desk unit', 'Handheld', 'Vehicle or trailer', 'Pocket-sized'] },
+  { label: 'Mobility', v: [4, 2, 1, 5], t: ['Moves within tower range', 'Stop and point at the sky', 'At the halt only', 'Works on the move'] },
+  { label: 'Reach', v: [2, 4, 2, 5], t: ['Tower range', 'Global, open sky', 'Local area', 'Global, even under cover'] },
+  { label: 'Communication', v: [3, 2, 3, 5], t: ['Group voice, PTT', 'One-to-one voice', 'Relays local voice', 'PTT, text, files, SOS, tracking'] },
+  { label: 'Setup time', v: [3, 4, 1, 5], t: ['Needs a working network', 'Minutes', 'Hours', 'Minutes'] },
+  { label: 'Infrastructure', v: [1, 4, 2, 5], t: ['Towers, power, backhaul', 'Satellite network', 'Generators and masts', 'None on the ground'] },
+];
+const rows = [
+  { label: 'Dependencies', cells: ['Towers, power and backhaul', 'A clear view of the sky', 'Large equipment, vehicles and power', 'Works under cover, up to 32 dB link budget'] },
+  { label: 'Coverage', cells: ['Gaps in rugged or remote terrain', 'Open sky only *', 'Works at the halt, not on the move', 'Anywhere, including on the move *'] },
+  { label: 'Capabilities', cells: ['Voice over local networks *', 'Mostly one-to-one voice, little data', 'Extends local radio range *', 'Tracking, SOS, text, files and PTT'] },
+  { label: 'Interoperability', cells: ['Agency systems often don’t interoperate', 'Not linked to radio networks or dispatch', 'Tied to one agency’s radio system *', 'Bridges agency radios over one satellite net *'] },
+  { label: 'Deployment', cells: ['Fixed infrastructure *', 'Handheld, per user *', 'Hours to deploy and configure', 'Pocket-sized, ready in minutes'] },
+];
+---
+<BaseLayout title="Lab · Compare table" description="Layout test">
+  <section class="section">
+    <div class="container-large">
+      <SectionHead eyebrow="Today’s tools" title="Every tool depends on towers, sky or heavy gear" text="None of the three tools responders rely on delivers lightweight, reliable SATCOM on the move." />
+
+      <div class="mx" style={`--n:${cols.length};grid-template-rows:repeat(${rows.length + 1},auto)`}>
+        <div class="corner"></div>
+        {cols.map((c) => (
+          <div class:list={['head', { hl: c.hl }]}>
+            <div class="art">{c.img ? <img src={c.img} alt="" /> : <Fragment set:html={c.svg} />}</div>
+            <h3>{c.name}</h3>
+            <p class="sub">{c.sub}</p>
+          </div>
+        ))}
+        {rows.map((r, ri) => (
+          <>
+            <div class="rl">{r.label}</div>
+            {r.cells.map((t, i) => (
+              <div class:list={['cell', { hl: cols[i].hl, last: ri === rows.length - 1 }]} data-col={cols[i].name}>
+                {t.replace(' *', '')}{t.endsWith('*') && <sup title="Draft copy">*</sup>}
+              </div>
+            ))}
+          </>
+        ))}
+        <div class="hlcol" style={`grid-column:${cols.findIndex((c) => c.hl) + 2};grid-row:1 / -1`}></div>
+      </div>
+      <p class="note">* new or rephrased draft copy — needs client approval</p>
+
+      <!-- Variant B: one row per problem — the three legacy tools side by side as muted notes, Commcrete's answer on the right -->
+      <p class="vlabel">Variant B · rows by problem</p>
+      <div class="pb">
+        <div class="pb-head">
+          <span></span>
+          <span class="pb-h">Today’s tools</span>
+          <span class="pb-h cc">Commcrete</span>
+        </div>
+        {rows.map((r) => {
+          const ci = cols.findIndex((c) => c.hl);
+          return (
+            <div class="pb-row">
+              <h4>{r.label}</h4>
+              <ul class="old">
+                {r.cells.map((t, i) => i !== ci && (
+                  <li><span class="tag">{cols[i].name}</span><span>{t.replace(' *', '')}{t.endsWith('*') && <sup>*</sup>}</span></li>
+                ))}
+              </ul>
+              <p class="ans">{r.cells[ci].replace(' *', '')}{r.cells[ci].endsWith('*') && <sup>*</sup>}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- Variant C: pick one of today's tools; it is compared head-to-head with Commcrete, row by row -->
+      <p class="vlabel">Variant C · head-to-head</p>
+      <div class="hh" data-hh>
+        <div class="hh-tabs" role="tablist">
+          {cols.filter((c) => !c.hl).map((c, i) => (
+            <button type="button" role="tab" class:list={['hh-tab', { on: i === 0 }]} data-i={i}>{c.name}</button>
+          ))}
+        </div>
+        <div class="hh-grid">
+          <div class="hh-side legacy">
+            {cols.filter((c) => !c.hl).map((c, i) => (
+              <div class:list={['hh-pane', { on: i === 0 }]} data-i={i}>
+                <div class="hh-art"><Fragment set:html={c.svg} /></div>
+                <h3>{c.name}</h3>
+                <p class="sub">{c.sub}</p>
+                <dl>{rows.map((r) => <div><dt>{r.label}</dt><dd>{r.cells[cols.indexOf(c)].replace(' *', '')}{r.cells[cols.indexOf(c)].endsWith('*') && <sup>*</sup>}</dd></div>)}</dl>
+              </div>
+            ))}
+          </div>
+          <div class="hh-vs">vs</div>
+          <div class="hh-side cc">
+            <div class="hh-art"><img src="/media/sd-100-outline.svg" alt="" /></div>
+            <h3>Commcrete</h3>
+            <p class="sub">L-band SATCOM on the move</p>
+            <dl>{rows.map((r) => { const t = r.cells[cols.findIndex((c) => c.hl)]; return <div><dt>{r.label}</dt><dd>{t.replace(' *', '')}{t.endsWith('*') && <sup>*</sup>}</dd></div>; })}</dl>
+          </div>
+        </div>
+      </div>
+
+      <!-- Variant D: dot scores per criterion (0–5). Scores are a draft judgement from the copy above — need client sign-off -->
+      <p class="vlabel">Variant D · dots & score (draft scores)</p>
+      <div class="sc" style={`--n:${cols.length}`}>
+        <div></div>
+        {cols.map((c) => <div class:list={['sc-h', { hl: c.hl }]}><div class="sc-art">{c.img ? <img src={c.img} alt="" /> : <Fragment set:html={c.svg} />}</div><h3>{c.name}</h3></div>)}
+        {scores.map((row, ri) => (
+          <>
+            <div class="sc-l">{row.label}</div>
+            {row.v.map((v, i) => (
+              <div class:list={['sc-c', { hl: cols[i].hl }]} title={rows[ri].cells[i].replace(' *', '')}>
+                <span class="dots" aria-label={`${v} of 5`}>{[1, 2, 3, 4, 5].map((d) => <i class:list={{ f: d <= v }} />)}</span>
+                <span class="sc-t">{rows[ri].cells[i].replace(' *', '')}</span>
+              </div>
+            ))}
+          </>
+        ))}
+        <div class="sc-l tot">Score</div>
+        {cols.map((c, i) => <div class:list={['sc-c', 'tot', { hl: c.hl }]}><b>{scores.reduce((a, r) => a + r.v[i], 0)}</b><span>/ {scores.length * 5}</span></div>)}
+      </div>
+
+      <!-- Variant E: dots with practical criteria (size, mobility, communication…). Words and scores are drafts -->
+      <p class="vlabel">Variant E · dots, practical criteria (draft)</p>
+      <div class="sc" style={`--n:${cols.length}`}>
+        <div></div>
+        {cols.map((c) => <div class:list={['sc-h', { hl: c.hl }]}><div class="sc-art">{c.img ? <img src={c.img} alt="" /> : <Fragment set:html={c.svg} />}</div><h3>{c.name}</h3></div>)}
+        {crit.map((row) => (
+          <>
+            <div class="sc-l">{row.label}</div>
+            {row.v.map((v, i) => (
+              <div class:list={['sc-c', { hl: cols[i].hl }]}>
+                <span class="dots" aria-label={`${v} of 5`}>{[1, 2, 3, 4, 5].map((d) => <i class:list={{ f: d <= v }} />)}</span>
+                <span class="sc-t">{row.t[i]}</span>
+              </div>
+            ))}
+          </>
+        ))}
+        <div class="sc-l tot">Score</div>
+        {cols.map((c, i) => <div class:list={['sc-c', 'tot', { hl: c.hl }]}><b>{crit.reduce((a, r) => a + r.v[i], 0)}</b><span>/ {crit.length * 5}</span></div>)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hh]').forEach((root) => {
+    root.querySelectorAll<HTMLButtonElement>('.hh-tab').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.querySelectorAll('[data-i]').forEach((el) => el.classList.toggle('on', (el as HTMLElement).dataset.i === b.dataset.i));
+      })
+    );
+  });
+</script>
+
+<style>
+  .mx { position: relative; display: grid; grid-template-columns: 11rem repeat(var(--n), minmax(0, 1fr)); margin: 3rem 0 1rem; }
+  .corner { border-bottom: 1px solid rgba(226, 220, 212, 0.25); }
+  .head { padding: 2rem 1.5rem 1.5rem; border-bottom: 1px solid rgba(226, 220, 212, 0.25); display: flex; flex-direction: column; justify-content: flex-start; gap: 0.6rem; }
+  .art { height: 10rem; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 1.2rem; color: var(--tan-bg); }
+  .art :global(svg) { height: 100%; width: auto; max-width: 100%; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+  .art img { height: 125%; width: auto; margin: 0 0 -1rem; }
+  .sub { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); }
+  h3 { font-size: 1.4rem; font-weight: 400; color: var(--tan-bg); line-height: 1.2; }
+  .rl { padding: 1.1rem 1.5rem 1.1rem 0; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); border-bottom: 1px solid rgba(226, 220, 212, 0.25); }
+  .cell { padding: 1.1rem 1.5rem; color: var(--white); border-bottom: 1px solid rgba(226, 220, 212, 0.25); line-height: 1.35; }
+  /* Commcrete column: black panel with an orange glow from the top, one layer behind the whole column */
+  .hlcol { position: absolute; inset: 0; z-index: 0; /* absolute grid child: covers its grid area without taking part in auto-placement */ background: linear-gradient(180deg, rgba(239, 121, 70, 0.55) 0%, rgba(239, 121, 70, 0.18) 45%, rgba(239, 121, 70, 0) 100%), #111216; }
+  .hl { position: relative; z-index: 1; color: var(--white); }
+  .head.hl { border-bottom-color: rgba(239, 121, 70, 0.35); }
+  .head.hl .sub { color: var(--orange); }
+  .head.hl .art img { filter: invert(1); opacity: 0.85; }
+  .head.hl h3 { color: var(--white); font-weight: 500; }
+  .cell.hl { border-bottom-color: rgba(239, 121, 70, 0.35); font-weight: 500; }
+  .cell.last { border-bottom: 0; padding-bottom: 2rem; }
+  .rl:nth-last-child(5) { border-bottom: 0; }
+  sup { color: var(--orange); margin-left: 0.15em; }
+  .hl sup { color: var(--orange); }
+  .vlabel { margin: 6rem 0 1.5rem; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); }
+  .pb { margin-bottom: 6rem; }
+  .pb-head, .pb-row { display: grid; grid-template-columns: 11rem minmax(0, 2.2fr) minmax(0, 1fr); gap: 2rem; }
+  .pb-head { padding-bottom: 1rem; border-bottom: 1px solid rgba(226, 220, 212, 0.25); }
+  .pb-h { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); }
+  .pb-h.cc { color: var(--orange); }
+  .pb-row { padding: 1.6rem 0; border-bottom: 1px solid rgba(226, 220, 212, 0.25); align-items: center; }
+  .pb-row h4 { font-size: 1.15rem; font-weight: 400; color: var(--tan-bg); }
+  .old { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+  .old li { display: flex; flex-direction: column; gap: 0.4rem; color: var(--gray-2); font-size: 0.95rem; line-height: 1.35; }
+  .tag { align-self: flex-start; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.5rem; border: 1px solid rgba(226, 220, 212, 0.2); border-radius: 3px; color: var(--gray-2); }
+  .ans { margin: 0; padding: 1rem 1.2rem; color: var(--white); font-weight: 500; line-height: 1.35; background: linear-gradient(90deg, rgba(239, 121, 70, 0.35), rgba(239, 121, 70, 0.06)), #111216; border-left: 2px solid var(--orange); }
+  .hh { margin-bottom: 8rem; }
+  .hh-tabs { display: flex; gap: 0.5rem; margin-bottom: 2rem; }
+  .hh-tab { font: inherit; font-size: 0.95rem; padding: 0.6rem 1.1rem; border-radius: 999px; border: 1px solid rgba(226, 220, 212, 0.25); background: none; color: var(--gray-2); cursor: pointer; transition: all 0.25s; }
+  .hh-tab:hover { color: var(--tan-bg); }
+  .hh-tab.on { background: var(--tan-bg); color: var(--black); border-color: var(--tan-bg); }
+  .hh-grid { display: grid; grid-template-columns: minmax(0, 1fr) 4rem minmax(0, 1fr); align-items: stretch; }
+  .hh-side { padding: 2.5rem; }
+  .hh-side.legacy { border: 1px solid rgba(226, 220, 212, 0.25); }
+  .hh-side.cc { background: linear-gradient(180deg, rgba(239, 121, 70, 0.55), rgba(239, 121, 70, 0.12) 50%, rgba(239, 121, 70, 0)), #111216; }
+  .hh-pane { display: none; }
+  .hh-pane.on { display: block; animation: hhIn 0.4s ease; }
+  @keyframes hhIn { from { opacity: 0; transform: translateY(6px); } }
+  .hh-vs { align-self: center; text-align: center; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); }
+  .hh-art { height: 9rem; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 1.5rem; color: var(--tan-bg); }
+  .hh-art :global(svg) { height: 100%; width: auto; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+  .hh-art img { height: 125%; margin-bottom: -1rem; filter: invert(1); opacity: 0.85; }
+  .hh-side h3 { margin-bottom: 0.5rem; }
+  .hh-side.cc h3 { color: var(--white); font-weight: 500; }
+  .hh-side.cc .sub { color: var(--orange); }
+  .hh-side dl { margin: 2rem 0 0; }
+  .hh-side dl > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid rgba(226, 220, 212, 0.25); }
+  .hh-side.cc dl > div { border-top-color: rgba(239, 121, 70, 0.35); }
+  .hh-side dt { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); padding-top: 0.2rem; }
+  .hh-side dd { margin: 0; color: var(--gray-2); line-height: 1.35; }
+  .hh-side.cc dd { color: var(--white); font-weight: 500; }
+  .sc { display: grid; grid-template-columns: 11rem repeat(var(--n), minmax(0, 1fr)); margin-bottom: 8rem; }
+  .sc > * { border-bottom: 1px solid rgba(226, 220, 212, 0.25); }
+  .sc-h { padding: 1.5rem; text-align: center; }
+  .sc-h h3 { font-size: 1.15rem; }
+  .sc-art { height: 6rem; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 1rem; color: var(--tan-bg); }
+  .sc-art :global(svg) { height: 100%; width: auto; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; opacity: 0.85; }
+  .sc-art img { height: 130%; margin-bottom: -0.8rem; filter: invert(1); opacity: 0.85; }
+  .sc .hl { background: rgba(239, 121, 70, 0.1); }
+  .sc-h.hl { background: linear-gradient(180deg, rgba(239, 121, 70, 0.5), rgba(239, 121, 70, 0.1)); }
+  .sc-h.hl h3 { color: var(--white); font-weight: 500; }
+  .sc-l { padding: 1.2rem 1.5rem 1.2rem 0; display: flex; align-items: center; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray-2); }
+  .sc-c { padding: 1.2rem 1.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+  .dots { display: flex; gap: 0.35rem; }
+  .dots i { width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 1px solid rgba(226, 220, 212, 0.4); }
+  .dots i.f { background: var(--tan-bg); border-color: var(--tan-bg); }
+  .hl .dots i { border-color: rgba(239, 121, 70, 0.6); }
+  .hl .dots i.f { background: var(--orange); border-color: var(--orange); }
+  .sc-t { font-size: 0.8rem; color: var(--gray-2); line-height: 1.3; }
+  .hl .sc-t { color: var(--white); }
+  .sc .tot { border-bottom: 0; padding-top: 1.6rem; }
+  .sc-c.tot { flex-direction: row; justify-content: center; align-items: baseline; gap: 0.3rem; }
+  .sc-c.tot b { font-size: 2rem; font-weight: 400; color: var(--tan-bg); }
+  .sc-c.tot.hl b { color: var(--orange); font-weight: 500; }
+  .sc-c.tot span { color: var(--gray-2); font-size: 0.85rem; }
+  .note { font-size: 0.8rem; color: var(--gray-2); margin-bottom: 4rem; }
+  @media (max-width: 991px) {
+    .hh-grid { grid-template-columns: 1fr; }
+    .hh-vs { padding: 1rem 0; }
+    .hh-tabs { flex-wrap: wrap; }
+    .pb-head { display: none; }
+    .pb-row { grid-template-columns: 1fr; gap: 1rem; }
+    .old { grid-template-columns: 1fr; gap: 0.8rem; }
+    .mx { grid-template-columns: 1fr; }
+    .corner, .head { display: none; }
+    .rl { padding: 2rem 0 0.6rem; border-bottom: 0; color: var(--orange); }
+    .cell { padding: 0.8rem 1rem; display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+    .cell::before { content: attr(data-col); color: var(--gray-2); font-size: 0.85rem; }
+    .cell.hl::before { color: var(--orange); }
+    .hlcol { display: none; }
+    .cell.hl { background: linear-gradient(90deg, rgba(239, 121, 70, 0.3), rgba(239, 121, 70, 0.05)), #111216; }
+    .cell.last { padding-bottom: 0.8rem; }
+  }
+</style>

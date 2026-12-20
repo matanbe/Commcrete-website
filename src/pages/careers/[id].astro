@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/ui/Button.astro';
+
+export async function getStaticPaths() {
+  const jobs = await getCollection('careers');
+  return jobs.map((job) => ({ params: { id: job.id }, props: { job } }));
+}
+const { job } = Astro.props;
+const { Content } = await render(job);
+const d = job.data;
+---
+<BaseLayout title={`${d.title} — Careers`} description={`${d.title} · ${d.department} · ${d.location}`}>
+  <!-- as commcrete.com/careers/<job>: narrow centred column on the dark page -->
+  <article class="section job">
+    <div class="post">
+      <a href="/careers" class="back">Back to careers</a>
+      <h1 class="h2 white job-title">{d.title}</h1>
+      <p class="meta"><span>{d.location}</span><span class="dot" aria-hidden="true"></span><span>{d.type}</span></p>
+      <div class="rich"><Content /></div>
+      <div class="apply"><Button href={`mailto:${d.applyEmail}?subject=${encodeURIComponent('CV — ' + d.title)}`}>Submit your CV</Button></div>
+    </div>
+  </article>
+</BaseLayout>
+<style>
+  .job { padding: 7rem 1rem 6rem; }
+  .post { max-width: 48rem; margin: 0 auto; }
+  .back { display: inline-block; color: var(--orange); text-decoration: underline; font-size: 1rem; margin-bottom: 3rem; }
+  .job-title { margin: 0; line-height: 1.2; }
+  .meta { display: flex; align-items: center; gap: 1.5rem; color: var(--tan); font-size: 1rem; margin: 1rem 0 0; }
+  .dot { width: 4px; height: 4px; background: var(--tan); }
+  .rich { color: var(--tan); font-size: 1rem; line-height: 1.5; margin-top: 4rem; }
+  .rich :global(h2) { color: var(--tan); font-size: 1.25rem; font-weight: 700; margin: 3rem 0 1.5rem; }
+  .rich :global(h2:first-child) { margin-top: 0; }
+  .rich :global(p + p) { margin-top: 1em; }
+  .rich :global(ul) { list-style: none; padding: 0; margin: 1rem 0 0; }
+  .rich :global(li::before) { content: '• '; }
+  .rich :global(strong) { font-weight: 400; }
+  .apply { margin-top: 4rem; }
+</style>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireframe ⇄ 3D morph</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#1b1c21;color:#e2dcd4;font-family:'Space Grotesk',sans-serif}
+  .stage{position:relative;height:100vh;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:84px 84px;background-position:center}
+  canvas{position:absolute;inset:0;width:100%;height:100%}
+  .ui{position:absolute;left:24px;bottom:24px;display:flex;gap:6px}
+  .ui button{font:500 13px 'Space Grotesk';color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);height:34px;padding:0 14px;cursor:pointer}
+  .ui button[aria-pressed=true]{background:#ef7946;color:#181a20;border-color:#ef7946}
+  h1{position:absolute;left:24px;top:18px;margin:0;font-weight:400;font-size:15px;color:#9a958e}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div class="stage"><canvas></canvas>
+  <h1>Wireframe ⇄ 3D — half turn with a scan sweep</h1>
+  <div class="ui"></div>
+</div>
+<script type="module">
+// Loop: hold as a line drawing → half turn while a vertical scan line sweeps across, turning it into the real
+// model → hold → half turn back, sweeping it back into lines.
+import * as THREE from 'three';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { buildDevice, lightScene } from './devices.js';
+
+const cv = document.querySelector('canvas'), stage = document.querySelector('.stage');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.localClippingEnabled = true;
+const scene = new THREE.Scene(); lightScene(R, scene);
+const cam = new THREE.PerspectiveCamera(16, 1, 1, 1e5);
+const pivot = new THREE.Group(), spin = new THREE.Group(); pivot.add(spin); scene.add(pivot);
+pivot.rotation.x = 0.18;
+
+// sweep planes in world space: real model where x < s, lines where x > s
+const realClip = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), wireClip = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+const line = new LineMaterial({ color: 0xffffff, linewidth: 1.4, transparent: true, opacity: 0.95, clippingPlanes: [wireClip] });
+const fill = new THREE.MeshBasicMaterial({ color: 0x1b1c21, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, clippingPlanes: [wireClip] });
+const scan = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0xef7946, transparent: true, opacity: 0.9, depthTest: false }));
+scene.add(scan);
+
+let cur = null, size = 100, half = 50;
+async function load(id) {
+  const [a, b] = await Promise.all([buildDevice(id), buildDevice(id)]);
+  // real copy: every material clipped by the sweep (cloned so other pages' materials stay untouched)
+  a.group.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.clippingPlanes = [realClip]; } });
+  // line copy: dark fill for hidden lines + crease edges; printed decals dropped
+  const ms = []; b.group.traverse((o) => { if (o.isMesh) ms.push(o); });
+  ms.forEach((o) => {
+    if (o.material.map) { o.visible = false; return; }
+    o.material = fill;
+    const pos = new THREE.EdgesGeometry(o.geometry, 14).attributes.position.array;
+    o.add(new LineSegments2(new LineSegmentsGeometry().setPositions(pos), line));
+  });
+  if (cur) spin.remove(cur);
+  cur = new THREE.Group(); cur.add(a.group, b.group); spin.add(cur);
+  const s = a.box.getSize(new THREE.Vector3()); size = Math.max(s.x, s.y); half = Math.hypot(s.x, s.z) / 2 + 2;
+  scan.scale.set(0.6, s.y * 1.25, 1); fit(); t0 = performance.now();
+}
+function fit() {
+  const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); line.resolution.set(w, h);
+  cam.aspect = w / h; const d = size * 0.75 / Math.tan(THREE.MathUtils.degToRad(8)) / Math.min(1, cam.aspect);
+  cam.position.set(0, 0, d); cam.near = d / 10; cam.far = d * 10; cam.updateProjectionMatrix();
+}
+addEventListener('resize', fit);
+
+// timeline (s)
+const HOLD = 1.6, TURN = 1.8, CYC = 2 * (HOLD + TURN);
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+let t0 = performance.now();
+const BASE = -0.45; // the 3/4 angle of the reference drawing
+function frame(now) {
+  requestAnimationFrame(frame);
+  const t = ((now - t0) / 1000) % CYC;
+  // phase: 0 lines hold, 1 turn→real, 2 real hold, 3 turn→lines
+  let yaw, mix; // mix 0 = all lines, 1 = all real
+  if (t < HOLD) { yaw = BASE; mix = 0; }
+  else if (t < HOLD + TURN) { const p = ease((t - HOLD) / TURN); yaw = BASE + p * Math.PI; mix = p; }
+  else if (t < 2 * HOLD + TURN) { yaw = BASE + Math.PI; mix = 1; }
+  else { const p = ease((t - 2 * HOLD - TURN) / TURN); yaw = BASE + Math.PI + p * Math.PI; mix = 1 - p; }
+  spin.rotation.y = yaw;
+  // sweep left→right to reveal the real model, right→left to go back to lines
+  const x = THREE.MathUtils.lerp(-half, half, mix);
+  realClip.constant = x; wireClip.constant = -x;
+  scan.position.set(x, 0, half);
+  scan.material.opacity = mix > 0.002 && mix < 0.998 ? 0.9 : 0;
+  R.render(scene, cam);
+}
+requestAnimationFrame(frame);
+
+const ui = document.querySelector('.ui');
+[['bittel-civ', 'Bittel'], ['stardust', 'Stardust'], ['flipper', 'Flipper']].forEach(([id, label], i) => {
+  const b = document.createElement('button'); b.textContent = label; b.setAttribute('aria-pressed', String(i === 0));
+  b.onclick = () => { ui.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); load(id); };
+  ui.append(b);
+});
+load('bittel-civ');
+</script>
+</body></html>

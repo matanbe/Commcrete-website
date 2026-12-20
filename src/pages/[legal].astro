@@ -1,0 +1,113 @@
+---
+/**
+ * Legal pages — /privacy-policy, /terms-and-conditions, /accessibility-statement (same URLs as commcrete.com).
+ * Content: src/content/legal/*.md. Each `## ` heading becomes a numbered section, listed in the sticky side menu.
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const pages = (await getCollection('legal')).sort((a, b) => a.data.order - b.data.order);
+  return pages.map((page) => ({ params: { legal: page.id }, props: { page, pages } }));
+}
+const { page, pages } = Astro.props;
+const { Content, headings } = await render(page);
+const sections = headings.filter((h) => h.depth === 2);
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+---
+<BaseLayout title={page.data.title} description={page.data.description}>
+  <section class="legal">
+    <header class="head">
+      <p class="eyebrow"><span class="sq" aria-hidden="true"></span>Legal</p>
+      <h1 class="title">{page.data.title}</h1>
+      {page.data.updated && <p class="updated">Last updated · {page.data.updated}</p>}
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <nav class="side-in" aria-label="Legal">
+          <ul class:list={["docs", { "has-toc": sections.length > 0 }]}>
+            {pages.map((p) => (
+              <li><a href={`/${p.id}`} class:list={['doc', { on: p.id === page.id }]} aria-current={p.id === page.id ? 'page' : undefined}>{p.data.title}</a></li>
+            ))}
+          </ul>
+          {sections.length > 0 && (
+            <ol class="toc">
+              {sections.map((h, i) => (
+                <li><a href={`#${h.slug}`} data-toc={h.slug}><span class="n">{nn(i)}</span>{h.text}</a></li>
+              ))}
+            </ol>
+          )}
+        </nav>
+      </aside>
+
+      <article class="rich"><Content /></article>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* dark page, white text — structure after the reference: head, then a sticky numbered side menu beside the text */
+  .legal { --line: rgba(255, 255, 255, 0.12); padding: 9rem 1rem 0; }
+  .head { padding: 0 0 3.5rem; border-bottom: 1px solid var(--line); }
+  .eyebrow, .updated, .toc, .docs { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.75rem; font-weight: 500; }
+  .eyebrow { display: flex; align-items: center; gap: 0.6rem; color: rgba(255, 255, 255, 0.7); margin: 0; }
+  .sq { width: 0.5rem; height: 0.5rem; background: var(--orange); }
+  .title { color: #fff; font-size: 4rem; font-weight: 300; line-height: 1.1; margin: 1.25rem 0 0; }
+  .updated { color: rgba(255, 255, 255, 0.45); margin: 1.5rem 0 0; }
+
+  .body { display: grid; grid-template-columns: 20rem minmax(0, 1fr); }
+  .side { border-right: 1px solid var(--line); }
+  .side-in { position: sticky; top: 6rem; padding: 3rem 2rem 4rem 0; display: flex; flex-direction: column; gap: 2.5rem; }
+  .docs, .toc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .docs { gap: 0.25rem; }
+  .docs.has-toc { padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+  .doc { display: block; padding: 0.4rem 0; color: rgba(255, 255, 255, 0.5); text-decoration: none; transition: color 0.2s; }
+  .doc:hover, .doc.on { color: #fff; }
+  .doc.on::before { content: ''; display: inline-block; width: 0.4rem; height: 0.4rem; margin-right: 0.6rem; vertical-align: middle; background: var(--orange); }
+  .toc { gap: 0.15rem; }
+  .toc a { display: flex; gap: 1rem; padding: 0.45rem 0; color: rgba(255, 255, 255, 0.45); text-decoration: none; line-height: 1.4; transition: color 0.2s; }
+  .toc a:hover, .toc a.on { color: #fff; }
+  .toc .n { color: var(--orange); flex: none; }
+
+  /* text: numbered h2 sections divided by thin lines */
+  .rich { counter-reset: sec; max-width: 46rem; padding: 3rem 0 8rem 4rem; color: rgba(255, 255, 255, 0.82); font-size: 1.05rem; line-height: 1.65; }
+  .rich :global(h2) { counter-increment: sec; display: flex; align-items: baseline; gap: 1rem; color: #fff; font-size: 1.6rem; font-weight: 400; line-height: 1.25; margin: 3rem 0 1.25rem; padding-top: 3rem; border-top: 1px solid var(--line); scroll-margin-top: 6rem; }
+  .rich :global(h2)::before { content: counter(sec, decimal-leading-zero); color: var(--orange); font-size: 0.75rem; letter-spacing: 0.08em; font-weight: 500; }
+  .rich :global(h2:first-child) { margin-top: 0; padding-top: 0; border-top: 0; }
+  .rich :global(p + p), .rich :global(p + ul), .rich :global(ul + p) { margin-top: 1em; }
+  .rich :global(ul) { padding-left: 1.2em; }
+  .rich :global(strong) { color: #fff; font-weight: 600; }
+  .rich :global(a) { color: #fff; text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+
+  @media (max-width: 991px) {
+    .body { grid-template-columns: 1fr; }
+    .side { border-right: 0; border-bottom: 1px solid var(--line); }
+    .side-in { position: static; padding: 2rem 0; }
+    .toc { display: none; }
+    .rich { padding: 2.5rem 0 6rem; }
+  }
+  @media (max-width: 767px) {
+    .legal { padding-top: 7rem; }
+    .title { font-size: 2.6rem; }
+    .rich :global(h2) { font-size: 1.35rem; }
+  }
+</style>
+
+<script>
+  // highlight the section being read: the last heading that has passed 35% of the viewport
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const heads = links.map((a) => document.getElementById(a.dataset.toc!)).filter(Boolean) as HTMLElement[];
+  if (heads.length) {
+    let raf = 0;
+    const pick = () => {
+      raf = 0;
+      const line = innerHeight * 0.35;
+      let i = 0;
+      heads.forEach((h, k) => { if (h.getBoundingClientRect().top < line) i = k; });
+      links.forEach((a, k) => a.classList.toggle('on', k === i));
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(pick); }, { passive: true });
+    pick();
+  }
+</script>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commcrete — 3D models</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--black:#181a20;--tan:#e2dcd4;--orange:#ef7946;--line:rgba(255,255,255,.12)}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--black);color:var(--tan);font-family:'Space Grotesk',sans-serif}
+  header{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:24px;padding:18px 28px;background:rgba(24,26,32,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  h1{margin:0;font-weight:300;font-size:26px;flex:1}
+  .seg{display:flex}
+  .seg button{font:500 13px 'Space Grotesk';color:rgba(255,255,255,.65);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);height:36px;padding:0 18px;cursor:pointer}
+  .seg button+button{margin-left:-1px}
+  .seg button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:var(--black)}
+  .hint{font-size:12px;color:rgba(226,220,212,.5)}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0;border-left:1px solid var(--line)}
+  .card{position:relative;aspect-ratio:1/1.05;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:grab;user-select:none}
+  .card:active{cursor:grabbing}
+  .card .meta{position:absolute;left:18px;top:16px;pointer-events:none}
+  .card b{display:block;font-weight:500;font-size:18px}
+  .card span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(226,220,212,.55)}
+  .card .mode{position:absolute;right:14px;top:14px;font:500 11px 'Space Grotesk';letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55);background:none;border:1px solid rgba(255,255,255,.16);padding:5px 9px;cursor:pointer}
+  .card .mode:hover{color:var(--orange);border-color:var(--orange)}
+  .card .load{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:rgba(226,220,212,.4)}
+  #panel{position:fixed;right:16px;top:84px;z-index:4;width:290px;max-height:calc(100vh - 100px);overflow:auto;background:rgba(20,22,27,.94);border:1px solid var(--line);padding:14px 16px;font-size:12px;backdrop-filter:blur(8px)}
+  #panel.closed>*:not(.ph){display:none}
+  #panel .ph{display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:13px;cursor:pointer;margin:-2px 0 4px}
+  #panel h3{margin:14px 0 6px;font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+  #panel label{display:grid;grid-template-columns:96px 1fr 40px;gap:8px;align-items:center;margin:5px 0;color:rgba(226,220,212,.75)}
+  #panel input[type=range]{width:100%;accent-color:var(--orange)}
+  #panel output{text-align:right;font-variant-numeric:tabular-nums;color:rgba(226,220,212,.5)}
+  #panel select{width:100%;background:#0f1014;color:var(--tan);border:1px solid var(--line);padding:5px;font:inherit}
+  #panel input[type=color]{width:100%;height:22px;border:0;background:none;padding:0}
+  #panel button{margin-top:12px;width:100%;height:32px;background:var(--orange);color:var(--black);border:0;font:500 12px 'Space Grotesk';cursor:pointer}
+  canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<header>
+  <h1>3D models</h1>
+  <span class="hint">Drag a card to turn it · the corner button switches one card</span>
+  <div class="seg" id="seg"><button data-m="full" aria-pressed="true">Full</button><button data-m="wire" aria-pressed="false">Wireframe</button></div>
+</header>
+<main id="grid"></main>
+<div id="panel"><div class="ph">Light &amp; material <span>–</span></div></div>
+<canvas id="gl"></canvas>
+<script type="module">
+// One WebGL renderer for the whole page: each card is drawn into its own scissor rectangle.
+import * as THREE from 'three';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { lightScene } from '../bittel/devices.js';
+import { MODELS, buildModel, toWire, MATERIALS, grain } from './catalog.js';
+
+const cv = document.getElementById('gl');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setScissorTest(true);
+const lit = new THREE.Scene(); const { key, rim } = lightScene(R, lit); // shared environment + lights
+const fillLight = new THREE.HemisphereLight(0xdfe6ff, 0x2a2622, 0); lit.add(fillLight);
+const cam = new THREE.PerspectiveCamera(16, 1, 50, 5000);
+const D = 100 * 0.78 / Math.tan(THREE.MathUtils.degToRad(8)); cam.position.set(0, 0, D);
+const line = new LineMaterial({ color: 0xe2dcd4, linewidth: 1, transparent: true, opacity: 0.9 });
+const fill = new THREE.MeshBasicMaterial({ color: 0x181a20, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+
+// silhouette pass for the line drawings (rounded bodies have no crease edges)
+const rt = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) });
+const outMat = new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, depthWrite: false,
+  uniforms: { tDepth: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, res: { value: new THREE.Vector2(1, 1) }, near: { value: cam.near }, far: { value: cam.far }, col: { value: new THREE.Color(0xe2dcd4) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `uniform sampler2D tDepth; uniform vec2 px, res; uniform float near, far; uniform vec3 col; varying vec2 vUv;
+    float lin(vec2 uv){ float z = texture2D(tDepth, uv).x * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
+    void main(){
+      vec2 q = gl_FragCoord.xy / res;
+      float c = lin(q), l = lin(q - vec2(px.x, 0.0)), r = lin(q + vec2(px.x, 0.0)), d = lin(q - vec2(0.0, px.y)), u = lin(q + vec2(0.0, px.y));
+      float e = max(abs(l + r - 2.0 * c), abs(u + d - 2.0 * c)) / min(c, far * 0.5);
+      float a = smoothstep(0.004, 0.012, e); if (a < 0.01) discard;
+      gl_FragColor = vec4(col, a * 0.9);
+    }`,
+});
+const outScene = new THREE.Scene(), outCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+outScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), outMat));
+
+let globalMode = 'full';
+const cards = [];
+const grid = document.getElementById('grid');
+const F = new URLSearchParams(location.search).has('front');
+for (const m of MODELS) {
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = `<div class="meta"><b>${m.name}</b><span>${m.sub}</span></div><button class="mode">Wire</button><div class="load">loading…</div>`;
+  grid.append(el);
+  const Y0 = F ? 0 : -0.55, P0 = F ? 0 : 0.22;
+  const C = { el, m, mode: null, yaw: Y0, ty: Y0, pitch: P0, tp: P0, spin: new THREE.Group(), full: null, wire: null, t: Math.random() * 6 };
+  C.spin.rotation.order = 'YXZ'; lit.add(C.spin); C.spin.visible = false;
+  el.querySelector('.mode').onclick = (e) => { e.stopPropagation(); setMode(C, (C.mode ?? globalMode) === 'full' ? 'wire' : 'full'); };
+  let drag = null;
+  el.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, y0: C.ty, p0: C.tp }; el.setPointerCapture(e.pointerId); C.held = true; });
+  el.addEventListener('pointermove', (e) => { if (!drag) return; C.ty = drag.y0 + (e.clientX - drag.x) * 0.01; C.tp = Math.max(-1.2, Math.min(1.2, drag.p0 + (e.clientY - drag.y) * 0.008)); });
+  el.addEventListener('pointerup', () => { drag = null; C.held = false; C.idle = 0; });
+  cards.push(C);
+  buildModel(m.id).then(({ group }) => {
+    C.full = group; C.wire = toWire(group, line, fill);
+    C.spin.add(C.full, C.wire); setMode(C, C.mode); el.querySelector('.load').remove();
+  }).catch((e) => { console.error(m.id, e); el.querySelector('.load').textContent = 'failed: ' + e.message; });
+}
+function setMode(C, mode) {
+  C.mode = mode; const m = mode ?? globalMode;
+  if (C.full) { C.full.visible = m === 'full'; C.wire.visible = m === 'wire'; }
+  C.el.querySelector('.mode').textContent = m === 'full' ? 'Wire' : 'Full';
+}
+document.getElementById('seg').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return; globalMode = b.dataset.m;
+  document.querySelectorAll('#seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  cards.forEach((C) => setMode(C, null));
+};
+
+function size() {
+  const w = innerWidth, h = innerHeight; R.setSize(w, h, false); line.resolution.set(w, h);
+  const pr = R.getPixelRatio(); rt.setSize(w * pr, h * pr); outMat.uniforms.res.value.set(w * pr, h * pr); outMat.uniforms.px.value.set(0.9 / w, 0.9 / h);
+}
+addEventListener('resize', size); size();
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const H = innerHeight;
+  R.setScissor(0, 0, innerWidth, H); R.setViewport(0, 0, innerWidth, H); R.setClearColor(0, 0); R.clear();
+  R.setRenderTarget(rt); R.clear(); R.setRenderTarget(null);
+  const vis = [];
+  for (const C of cards) {
+    const r = C.el.getBoundingClientRect();
+    if (r.bottom < 60 || r.top > H || !C.full) continue;
+    if (!C.held) { C.t += dt; C.idle = (C.idle || 0) + dt; if (C.idle > 2 && !F) C.ty += dt * 0.25; }
+    C.yaw += (C.ty - C.yaw) * 0.12; C.pitch += (C.tp - C.pitch) * 0.12;
+    C.spin.rotation.set(C.pitch, C.yaw, 0);
+    vis.push([C, r]);
+  }
+  for (const [C, r] of vis) {
+    cards.forEach((o) => (o.spin.visible = o === C));
+    const top = Math.max(r.top, 61); // keep clear of the sticky header
+    cam.aspect = r.width / r.height; cam.updateProjectionMatrix();
+    R.setViewport(r.left, H - r.bottom, r.width, r.height); R.setScissor(r.left, H - r.bottom, r.width, Math.max(0, r.bottom - top));
+    const isWire = C.wire.visible;
+    if (isWire) { // depth of the line copy (no lines) → silhouette overlay
+      const ls = []; C.wire.traverse((o) => { if (o.isLineSegments2 || o.type === 'LineSegments2') { ls.push(o); o.visible = false; } });
+      R.setRenderTarget(rt); R.setViewport(r.left, H - r.bottom, r.width, r.height); R.setScissor(r.left, H - r.bottom, r.width, Math.max(0, r.bottom - top));
+      R.render(lit, cam); R.setRenderTarget(null); ls.forEach((o) => (o.visible = true));
+    }
+    R.render(lit, cam);
+    if (isWire) { R.autoClear = false; R.render(outScene, outCam); R.autoClear = true; }
+  }
+  cards.forEach((o) => (o.spin.visible = false));
+}
+R.autoClear = true;
+requestAnimationFrame(frame);
+
+// ---------- tuning panel ----------
+const GRAINED = ['tan', 'navy', 'graphite', 'black', 'alu', 'rack', 'rackCover', 'hand.body', 'hand.black', 'hand.orange', 'hand.silverCover', 'hand.tan', 'hand.gunGray', 'hand.bittelBody', 'hand.bittelSide'];
+const polar = (L, az, el, r) => L.position.set(r * Math.cos(el) * Math.sin(az), r * Math.sin(el), r * Math.cos(el) * Math.cos(az));
+const S = { exposure: 0.7, env: 0.25, key: 2.95, keyAz: -31, keyEl: 55, rim: 0.25, rimAz: 21, rimEl: -3, fill: 1, grain: 0.5, grainScale: 1.5 }; // Matan's settings
+const apply = () => {
+  R.toneMappingExposure = S.exposure; lit.environmentIntensity = S.env;
+  key.intensity = S.key; polar(key, THREE.MathUtils.degToRad(S.keyAz), THREE.MathUtils.degToRad(S.keyEl), 350);
+  rim.intensity = S.rim; polar(rim, THREE.MathUtils.degToRad(S.rimAz), THREE.MathUtils.degToRad(S.rimEl), 350);
+  fillLight.intensity = S.fill;
+  grain.repeat.set(S.grainScale, S.grainScale);
+  GRAINED.forEach((k) => { const m = MATERIALS[k]; if (!m) return; const on = S.grain > 0; if (!!m.bumpMap !== on) { m.bumpMap = on ? grain : null; m.needsUpdate = true; } m.bumpScale = S.grain; });
+};
+const panel = document.getElementById('panel');
+panel.querySelector('.ph').onclick = () => { panel.classList.toggle('closed'); panel.querySelector('.ph span').textContent = panel.classList.contains('closed') ? '+' : '–'; };
+const h = (t) => { const e = document.createElement('h3'); e.textContent = t; panel.append(e); };
+const slider = (label, get, set, min, max, step) => {
+  const l = document.createElement('label'); l.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
+  const i = l.querySelector('input'), o = l.querySelector('output'); const sync = () => { i.value = get(); o.textContent = (+get()).toFixed(step < 1 ? 2 : 0); };
+  i.oninput = () => { set(+i.value); sync(); }; sync(); panel.append(l); return sync;
+};
+h('Lighting');
+[['Exposure', 'exposure', 0.3, 2.5, 0.01], ['Environment', 'env', 0, 2.5, 0.01], ['Key light', 'key', 0, 5, 0.05], ['Key angle', 'keyAz', -180, 180, 1], ['Key height', 'keyEl', -10, 89, 1],
+ ['Rim light', 'rim', 0, 5, 0.05], ['Rim angle', 'rimAz', -180, 180, 1], ['Rim height', 'rimEl', -30, 89, 1], ['Fill (sky)', 'fill', 0, 3, 0.05]]
+  .forEach(([l, k, a, b, st]) => slider(l, () => S[k], (v) => { S[k] = v; apply(); }, a, b, st));
+h('Surface grain');
+slider('Strength', () => S.grain, (v) => { S.grain = v; apply(); }, 0, 2, 0.01);
+slider('Scale', () => S.grainScale, (v) => { S.grainScale = v; apply(); }, 0.2, 4, 0.05);
+h('Material');
+const sel = document.createElement('select'); Object.keys(MATERIALS).forEach((k) => sel.append(new Option(k, k))); sel.value = 'nickel'; panel.append(sel);
+const box = document.createElement('div'); panel.append(box);
+const matUI = () => {
+  box.innerHTML = ''; const m = MATERIALS[sel.value], keep = panel; 
+  const cl = document.createElement('label'); cl.innerHTML = '<span>Colour</span><input type="color"><output></output>';
+  const ci = cl.querySelector('input'); ci.value = '#' + m.color.getHexString(); ci.oninput = () => m.color.set(ci.value); box.append(cl);
+  const add = (lab, prop, a, b, st) => { if (!(prop in m)) return; const s2 = slider(lab, () => m[prop], (v) => { m[prop] = v; }, a, b, st); box.append(panel.lastChild); };
+  add('Roughness', 'roughness', 0, 1, 0.01); add('Metalness', 'metalness', 0, 1, 0.01); add('Reflections', 'envMapIntensity', 0, 4, 0.05);
+  add('Clearcoat', 'clearcoat', 0, 1, 0.01); add('Coat rough.', 'clearcoatRoughness', 0, 1, 0.01);
+};
+sel.onchange = matUI; matUI();
+const copy = document.createElement('button'); copy.textContent = 'Copy settings';
+copy.onclick = async () => {
+  const mats = Object.fromEntries(Object.entries(MATERIALS).map(([k, m]) => [k, { color: '#' + m.color.getHexString(), roughness: +m.roughness.toFixed(2), metalness: +m.metalness.toFixed(2), env: +(m.envMapIntensity ?? 1).toFixed(2), ...(m.clearcoat !== undefined ? { clearcoat: +m.clearcoat.toFixed(2) } : {}) }]));
+  const txt = JSON.stringify({ light: S, materials: mats }, null, 1);
+  try { await navigator.clipboard.writeText(txt); copy.textContent = 'Copied ✓'; } catch { console.log(txt); copy.textContent = 'Printed to console'; }
+  setTimeout(() => (copy.textContent = 'Copy settings'), 1500);
+};
+panel.append(copy);
+apply();
+</script>
+</body></html>

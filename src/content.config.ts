@@ -41,4 +41,28 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { blog, news, faq };
+// Open positions (Webflow "Careers"). Body = the job description in markdown.
+const careers = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/careers' }),
+  schema: z.object({
+    title: z.string(),
+    department: z.string(),
+    type: z.string().default('Full Time'),
+    location: z.string(),
+    order: z.number().default(0),
+    applyEmail: z.string().default('info@commcrete.com'),
+  }),
+});
+
+// Legal pages (privacy, terms, accessibility). Each `## ` heading becomes a numbered section in the side menu.
+const legal = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/legal' }),
+  schema: z.object({
+    title: z.string(),
+    order: z.number().default(0),
+    updated: z.string().optional(), // as written on commcrete.com (DD/MM/YYYY)
+    description: z.string().optional(),
+  }),
+});
+
+export const collections = { blog, news, faq, careers, legal };

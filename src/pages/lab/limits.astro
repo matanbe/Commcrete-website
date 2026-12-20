@@ -1,0 +1,406 @@
+---
+// Lab page: alternatives for the homepage "Removing the limits of traditional SATCOM" section (today: globe + 8 tags).
+// The 8 limits are grouped into 3 problems. Lines marked DRAFT are new copy, not approved by the client.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const groups = [
+  { key: 'sky', name: 'The sky', items: ['Clear sky dependencies', 'Bad weather', 'Fragile links'], fix: 'Works under cover, in any weather, on the move.' /* DRAFT */ },
+  { key: 'infra', name: 'The setup', items: ['Never-ending installs', 'Complex infrastructure', 'Heavy deployments'], fix: 'Pocket-sized. On in minutes, no install crew.' /* DRAFT */ },
+  { key: 'deps', name: 'The backend', items: ['Server dependencies', 'Termination protocol dependencies'], fix: 'Device to device, no servers or gateways in between.' /* DRAFT */ },
+];
+const all = groups.flatMap((g) => g.items.map((t) => ({ t, g: g.key })));
+
+// Legacy SATCOM setup as a line drawing; each problem group is its own <g> so it can be highlighted and erased.
+const legacy = `
+<path class="ground" d="M20 430H780"/>
+<g data-g="sky">
+  <path d="M470 120a28 28 0 0 1 54-10 22 22 0 0 1 40 14 18 18 0 0 1-6 35H478a24 24 0 0 1-8-39Z"/>
+  <path d="M600 80a22 22 0 0 1 42-8 18 18 0 0 1 32 11 14 14 0 0 1-5 27H607a19 19 0 0 1-7-30Z"/>
+  <path d="M492 172l-8 18M516 172l-8 18M540 172l-8 18M564 172l-8 18"/>
+  <path class="dash" d="M255 245 L700 40"/>
+  <path d="M430 150l18 18M448 150l-18 18"/>
+  <g transform="translate(700 40) rotate(-20)"><rect x="-12" y="-8" width="24" height="16"/><rect x="-46" y="-6" width="28" height="12"/><rect x="18" y="-6" width="28" height="12"/></g>
+</g>
+<g data-g="infra">
+  <path d="M170 300a95 95 0 0 1 150-120Z"/>
+  <path d="M245 240l22-30M262 212l8-8"/>
+  <path d="M235 285l-25 145M235 285l35 145M235 285v145M200 430h80"/>
+  <rect x="520" y="345" width="150" height="70" rx="3"/><path d="M670 365h40l25 28v22h-65"/><path d="M680 372h22l14 18h-36Z"/>
+  <circle cx="555" cy="418" r="12"/><circle cx="640" cy="418" r="12"/><circle cx="712" cy="418" r="12"/>
+  <rect x="300" y="395" width="44" height="35"/><rect x="348" y="405" width="34" height="25"/><rect x="310" y="367" width="30" height="28"/>
+  <path class="dash" d="M260 430c40 0 60-12 100-12s70 12 120 12"/>
+</g>
+<g data-g="deps">
+  <rect x="60" y="300" width="70" height="130" rx="2"/>
+  <path d="M68 318h54M68 340h54M68 362h54M68 384h54M68 406h54"/>
+  <circle class="led" cx="114" cy="329" r="2.5"/><circle class="led" cx="114" cy="351" r="2.5"/><circle class="led" cx="114" cy="373" r="2.5"/>
+  <path class="dash" d="M130 330c20-60 60-80 100-70"/>
+  <path d="M30 230h60v70M60 230v-30M50 200h20"/>
+  <path class="dash" d="M60 200C60 140 120 100 170 110"/>
+</g>`;
+// What's left at the end: one small device with an operator's hand-held link to the satellite.
+const device = `
+<g class="dev">
+  <rect x="380" y="340" width="40" height="66" rx="6"/><rect x="388" y="350" width="24" height="18" rx="2"/>
+  <path d="M410 340v-30"/><circle cx="410" cy="306" r="3"/>
+  <path class="link" d="M410 300 Q 560 150 700 40"/>
+  <path d="M390 380h20M390 390h20"/>
+</g>`;
+// Same device, placed on the right half for the before/after split
+const deviceR = `
+<g class="dev on">
+  <rect x="560" y="340" width="40" height="66" rx="6"/><rect x="568" y="350" width="24" height="18" rx="2"/>
+  <path d="M590 340v-30"/><circle cx="590" cy="306" r="3"/>
+  <path class="link" d="M590 300 Q 650 160 700 40"/>
+  <path d="M570 380h20M570 390h20"/>
+</g>`;
+const sat = `<g transform="translate(700 40) rotate(-20)" class="sat"><rect x="-12" y="-8" width="24" height="16"/><rect x="-46" y="-6" width="28" height="12"/><rect x="18" y="-6" width="28" height="12"/></g>`;
+---
+<BaseLayout title="Lab · Limits section" description="Layout test">
+  <script type="importmap" is:inline>{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module" src="/tools/models/view3d.js" is:inline></script>
+  <nav class="lab-nav">
+    <a href="#vb">B · Triangle</a><a href="#va">A · Builder scene</a><a href="#v1">1 · Drawing + struck list</a><a href="#v2">2 · Struck list</a><a href="#v3">3 · Before / after</a><a href="#v4">4 · Three columns</a>
+  </nav>
+
+  <!-- B: centered title, builder scene with three problem areas (clouds top, trailer left, racks right).
+       Each area has one sentence; on scroll each area sinks away and its sentence is struck, then the devices appear. -->
+  <section id="vb" class="v1 vb" data-vb>
+    <div class="v1-pin vb-pin">
+      <h2 class="lim-title vb-title"><span class="o">Removing</span> the limits of traditional SATCOM</h2>
+      <div class="vb-stage">
+        <iframe src="/tools/limits-triangle.html" title="" tabindex="-1" aria-hidden="true"></iframe>
+        <p class="vb-t" data-g="sky" style="left:56%;top:22%">Clear sky dependencies, bad weather and fragile links</p>
+        <p class="vb-t" data-g="infra" style="left:6%;top:66%">Never-ending installs, complex infrastructure and heavy deployments</p>
+        <p class="vb-t" data-g="deps" style="left:80%;top:64%">Server dependencies and termination protocol dependencies</p>
+        <div class="vb-final" aria-hidden="true">
+          <svg class="vb-links"><path /><path /><path /></svg>
+          <div class="vb-devs">
+            <div class="vb-dev" data-model3d="flipper" data-fit="0.9" data-pad="0.3"></div>
+            <div class="vb-dev big" data-model3d="stardust" data-fit="0.9" data-pad="0.3"></div>
+            <div class="vb-dev" data-model3d="bittel-civ" data-fit="0.9" data-pad="0.3"></div>
+          </div>
+        </div>
+        <p class="vb-end">One device. No dish, no crew, no servers. <em>(DRAFT)</em></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- A: the same pinned layout, but the picture is a builder scene (public/tools/limits-legacy.html).
+       Each stage tells the iframe which items to sink into the ground; the device appears at the end. -->
+  <section id="va" class="v1 va" data-va>
+    <div class="v1-pin">
+      <div class="container-large v1-grid">
+        <div class="v1-side">
+          <p class="lab-tag">Option A</p>
+          <h2 class="lim-title"><span class="o">Removing</span> the limits of traditional SATCOM</h2>
+          <ol class="v1-list">
+            {groups.map((g) => (
+              <li data-g={g.key}><span class="gname">{g.name}</span>{g.items.map((t) => <span class="it">{t}</span>)}</li>
+            ))}
+          </ol>
+          <p class="v1-end">One device. No dish, no crew, no servers. <em>(DRAFT)</em></p>
+        </div>
+        <div class="va-scene"><iframe src="/tools/limits-legacy.html" title="" tabindex="-1" aria-hidden="true"></iframe></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1: sticky line drawing, each problem highlighted then erased; the list on the side gets struck in sync -->
+  <section id="v1" class="v1" data-v1>
+    <div class="v1-pin">
+      <div class="container-large v1-grid">
+        <div class="v1-side">
+          <p class="lab-tag">Option 1</p>
+          <h2 class="lim-title"><span class="o">Removing</span> the limits of traditional SATCOM</h2>
+          <ol class="v1-list">
+            {groups.map((g) => (
+              <li data-g={g.key}><span class="gname">{g.name}</span>{g.items.map((t) => <span class="it">{t}</span>)}</li>
+            ))}
+          </ol>
+          <p class="v1-end">One device. No dish, no crew, no servers. <em>(DRAFT)</em></p>
+        </div>
+        <svg class="art" viewBox="0 0 800 460" fill="none" aria-hidden="true"><Fragment set:html={legacy + sat + device} /></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2: typographic list, each limit struck through as it crosses the middle of the screen -->
+  <section id="v2" class="section v2">
+    <div class="container-large">
+      <p class="lab-tag">Option 2</p>
+      <h2 class="lim-title"><span class="o">Removing</span> the limits of traditional SATCOM</h2>
+      <ul class="v2-list">
+        {all.map((x) => <li data-strike><span>{x.t}</span></li>)}
+      </ul>
+      <p class="v2-end">Just connect. <em>(DRAFT)</em></p>
+    </div>
+  </section>
+
+  <!-- 3: before / after with a drag handle -->
+  <section id="v3" class="section v3">
+    <div class="container-large">
+      <p class="lab-tag">Option 3</p>
+      <h2 class="lim-title"><span class="o">Removing</span> the limits of traditional SATCOM</h2>
+      <div class="ba" data-ba style="--x:50%">
+        <div class="ba-side before">
+          <svg viewBox="0 0 800 460" fill="none" aria-hidden="true"><Fragment set:html={legacy} /></svg>
+          <ul class="ba-tags">{all.map((x) => <li>{x.t}</li>)}</ul>
+          <span class="ba-cap">Traditional SATCOM</span>
+        </div>
+        <div class="ba-side after">
+          <svg viewBox="0 0 800 460" fill="none" aria-hidden="true"><Fragment set:html={'<path class="ground" d="M20 430H780"/>' + sat + deviceR} /></svg>
+          <span class="ba-cap r">Commcrete</span>
+        </div>
+        <div class="ba-handle"><span></span></div>
+        <input type="range" min="0" max="100" value="50" aria-label="Compare before and after" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 4: three problems, an animated line icon each, with the fix under it -->
+  <section id="v4" class="section v4">
+    <div class="container-large">
+      <p class="lab-tag">Option 4</p>
+      <h2 class="lim-title"><span class="o">Removing</span> the limits of traditional SATCOM</h2>
+      <ul class="v4-cols">
+        {groups.map((g) => (
+          <li>
+            <svg class={`ic ic-${g.key}`} viewBox="0 0 120 90" fill="none" aria-hidden="true">
+              {g.key === 'sky' && <Fragment set:html={`<path class="cl" d="M30 40a14 14 0 0 1 27-5 11 11 0 0 1 20 7 9 9 0 0 1-3 17H34a12 12 0 0 1-4-19Z"/><path d="M40 85a30 30 0 0 1 40-34Z"/><path class="rn" d="M40 64l-4 8M52 64l-4 8M64 64l-4 8"/>`} />}
+              {g.key === 'infra' && <Fragment set:html={`<rect class="b1" x="30" y="66" width="24" height="20"/><rect class="b2" x="58" y="66" width="24" height="20"/><rect class="b3" x="44" y="44" width="24" height="20"/><rect class="b4" x="72" y="44" width="20" height="20"/>`} />}
+              {g.key === 'deps' && <Fragment set:html={`<rect x="20" y="25" width="34" height="56" rx="2"/><path d="M26 38h22M26 50h22M26 62h22"/><path class="cut" d="M54 50h20"/><path class="cut2" d="M80 50h18"/><circle cx="104" cy="50" r="6"/>`} />}
+            </svg>
+            <h3>{g.name}</h3>
+            <ul class="v4-items">{g.items.map((t) => <li>{t}</li>)}</ul>
+            <p class="v4-fix">{g.fix} <em>(DRAFT)</em></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 1: scroll progress through the pinned section -> stage 0..3
+  document.querySelectorAll<HTMLElement>('[data-v1]').forEach((sec) => {
+    const keys = ['sky', 'infra', 'deps'];
+    const tick = () => {
+      const r = sec.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      const stage = Math.min(3, Math.floor(p * 4.2));
+      keys.forEach((k, i) => sec.querySelectorAll(`[data-g="${k}"]`).forEach((el) => {
+        el.classList.toggle('hot', i === stage); el.classList.toggle('gone', i < stage);
+      }));
+      sec.classList.toggle('done', stage === 3);
+    };
+    addEventListener('scroll', tick, { passive: true }); tick();
+  });
+  // B: stages drive the triangle scene
+  document.querySelectorAll<HTMLElement>('[data-vb]').forEach((sec) => {
+    const keys = ['sky', 'infra', 'deps'];
+    const ids: Record<string, string[]> = { sky: ['cloud1', 'cloud2', 'cloud3', 'cloud4'], infra: ['trailer'], deps: ['racks'] };
+    const frame = sec.querySelector('iframe')!;
+    const stageEl = sec.querySelector<HTMLElement>('.vb-stage')!;
+    const devs = [...sec.querySelectorAll<HTMLElement>('.vb-dev')];
+    const paths = [...sec.querySelectorAll<SVGPathElement>('.vb-links path')];
+    let sat = { x: 0.5, y: 0.2 };
+    addEventListener('message', (e) => { if (e.source === frame.contentWindow && e.data?.cc === 'pos') sat = e.data; });
+    // links from each device to the satellite, redrawn every frame while the end stage is on screen
+    const draw = () => {
+      const R = stageEl.getBoundingClientRect(), sx = sat.x * R.width, sy = sat.y * R.height;
+      devs.forEach((d, i) => {
+        const b = d.getBoundingClientRect(), x = b.left - R.left + b.width / 2, y = b.top - R.top + b.height * 0.2;
+        paths[i].setAttribute('d', `M${x} ${y} Q ${(x + sx) / 2 + (i - 1) * 40} ${Math.min(y, sy) + (y - sy) * 0.25} ${sx} ${sy}`);
+      });
+    };
+    // drag on the stage turns the scene (the iframe itself ignores the pointer so page scroll keeps working)
+    let dragX: number | null = null;
+    stageEl.addEventListener('pointerdown', (e) => { dragX = e.clientX; stageEl.setPointerCapture(e.pointerId); });
+    stageEl.addEventListener('pointermove', (e) => { if (dragX === null) return; frame.contentWindow?.postMessage({ cc: 'spin', d: (e.clientX - dragX) * 0.006 }, '*'); dragX = e.clientX; });
+    const endDrag = () => { dragX = null; };
+    stageEl.addEventListener('pointerup', endDrag); stageEl.addEventListener('pointercancel', endDrag);
+    let raf = 0;
+    const loop = () => { frame.contentWindow?.postMessage({ cc: 'where', id: 'sat' }, '*'); draw(); raf = sec.classList.contains('done') ? requestAnimationFrame(loop) : 0; };
+    let last = -1;
+    const tick = () => {
+      const r = sec.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      const stage = Math.min(3, Math.floor(p * 4.2));
+      // devices start small and grow through the last part of the scroll
+      const g = Math.min(1, Math.max(0, (p - 0.72) / 0.28));
+      sec.style.setProperty('--grow', String(0.45 + 0.55 * g * g * (3 - 2 * g)));
+      keys.forEach((k, i) => sec.querySelectorAll(`.vb-t[data-g="${k}"]`).forEach((el) => {
+        el.classList.toggle('hot', i === stage); el.classList.toggle('gone', i < stage);
+      }));
+      sec.classList.toggle('done', stage === 3);
+      if (stage !== last) {
+        last = stage;
+        const hide = keys.slice(0, stage).flatMap((k) => ids[k]);
+        frame.contentWindow?.postMessage({ cc: 'hide', ids: hide, ground: stage < 3 }, '*');
+        if (stage === 3 && !raf) raf = requestAnimationFrame(loop);
+      }
+    };
+    addEventListener('scroll', tick, { passive: true });
+    frame.addEventListener('load', () => { last = -1; tick(); });
+    tick();
+  });
+  // A: same stages, sent to the builder scene
+  document.querySelectorAll<HTMLElement>('[data-va]').forEach((sec) => {
+    const keys = ['sky', 'infra', 'deps'];
+    const ids: Record<string, string[]> = { sky: ['dish1', 'dish2'], infra: ['tr1', 'tr2', 'crew', 'box1', 'box2', 'pk'], deps: ['gw', 'srv'] };
+    const frame = sec.querySelector('iframe')!;
+    let last = -1;
+    const tick = () => {
+      const r = sec.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      const stage = Math.min(3, Math.floor(p * 4.2));
+      keys.forEach((k, i) => sec.querySelectorAll(`li[data-g="${k}"]`).forEach((el) => {
+        el.classList.toggle('hot', i === stage); el.classList.toggle('gone', i < stage);
+      }));
+      sec.classList.toggle('done', stage === 3);
+      if (stage !== last) {
+        last = stage;
+        const hide = keys.slice(0, stage).flatMap((k) => ids[k]);
+        if (stage < 3) hide.push('dev');
+        frame.contentWindow?.postMessage({ cc: 'hide', ids: hide }, '*');
+      }
+    };
+    addEventListener('scroll', tick, { passive: true });
+    frame.addEventListener('load', () => { last = -1; tick(); });
+    tick();
+  });
+  // 2: strike when the line crosses the middle of the viewport
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) e.target.classList.add('struck'); }), { rootMargin: '0px 0px -45% 0px' });
+  document.querySelectorAll('[data-strike]').forEach((el) => (reduce ? el.classList.add('struck') : io.observe(el)));
+  // 3: range input drives the split
+  document.querySelectorAll<HTMLElement>('[data-ba]').forEach((ba) => {
+    const r = ba.querySelector('input')!;
+    r.addEventListener('input', () => ba.style.setProperty('--x', r.value + '%'));
+  });
+</script>
+
+<style>
+  /* main has overflow:hidden, which breaks position:sticky; clip keeps the same look */
+  :global(main.main-wrapper.dark) { overflow: clip !important; }
+  .lab-nav { position: sticky; top: 5rem; z-index: 5; display: flex; gap: 1.5rem; justify-content: center; padding: 0.6rem 1rem; margin-top: 6rem; background: rgba(24, 26, 32, 0.85); font-size: 0.85rem; }
+  .lab-nav a { color: var(--gray-2); text-decoration: none; }
+  .lab-nav a:hover { color: var(--orange); }
+  .lab-tag { color: var(--orange); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 1rem; }
+  .lim-title { font-size: 2.6rem; font-weight: 300; line-height: 1.1; color: var(--tan-bg); margin: 0 0 2.5rem; max-width: 36rem; }
+  .lim-title .o { color: var(--orange); }
+  em { font-style: normal; color: var(--gray3); font-size: 0.75em; }
+  section { border-top: 1px solid var(--gray4); }
+  .section { padding-block: 7rem; }
+
+  /* drawings */
+  .art, .ba svg { stroke: var(--tan-bg); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  :global(.art .dash), :global(.ba .dash) { stroke-dasharray: 4 6; }
+  :global(.art .ground), :global(.ba .ground) { stroke: var(--gray3); }
+  :global(.art [data-g]) { transition: opacity 0.8s ease, stroke 0.4s ease, transform 0.8s ease; transform-box: fill-box; }
+  :global(.art [data-g].hot) { stroke: var(--orange); }
+  :global(.art [data-g].gone) { opacity: 0; transform: translateY(12px); }
+  :global(.art .sat) { stroke: var(--tan-bg); }
+  :global(.art .dev) { opacity: 0; transition: opacity 0.8s ease 0.3s; }
+  .v1.done :global(.art .dev) { opacity: 1; }
+  :global(.dev rect:first-child) { stroke: var(--orange); }
+  :global(.ba .dev) { stroke: var(--tan-bg); }
+  :global(.dev .link) { stroke: var(--orange); stroke-dasharray: 3 6; animation: flow 1.2s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -18; } }
+  :global(.led) { fill: var(--orange); stroke: none; animation: blink 1.4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+
+  /* 1 */
+  .v1 { height: 420vh; padding-inline: 1rem; }
+  .vb { height: 560vh; padding-inline: 1rem; }
+  .v1-pin { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+  .v1-grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 3rem; align-items: center; }
+  .v1-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+  .v1-list li { display: flex; flex-direction: column; gap: 0.2rem; color: var(--gray-2); transition: color 0.4s; }
+  .gname { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray3); margin-bottom: 0.2rem; }
+  .it { position: relative; width: fit-content; font-size: 1.15rem; }
+  .it::after { content: ''; position: absolute; left: 0; right: 0; top: 55%; height: 1px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform 0.6s ease; }
+  .v1-list li.hot .it { color: var(--tan-bg); }
+  .v1-list li.hot .gname { color: var(--orange); }
+  .v1-list li.gone .it { color: var(--gray3); }
+  .v1-list li.gone .it::after { transform: scaleX(1); }
+  .v1-end { margin-top: 2rem; font-size: 1.3rem; color: var(--tan-bg); opacity: 0; transition: opacity 0.6s; }
+  .v1.done .v1-end { opacity: 1; }
+
+  /* B */
+  .vb-pin { flex-direction: column; justify-content: flex-start; padding-top: 7rem; }
+  .vb-title { text-align: center; margin: 0 auto 0; max-width: 40rem; }
+  .vb-stage { cursor: grab; touch-action: pan-y; user-select: none; position: relative; width: 100%; max-width: 80rem; flex: 1; margin-top: -2rem; }
+  .vb-stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none;
+    -webkit-mask-image: radial-gradient(farthest-side, #000 70%, transparent); mask-image: radial-gradient(farthest-side, #000 70%, transparent); }
+  .vb-t { position: absolute; z-index: 1; width: 15rem; margin: 0; font-size: 1.1rem; line-height: 1.35; color: var(--gray-2); transition: color 0.5s, opacity 0.6s; }
+  .vb-t.hot { color: var(--tan-bg); }
+  .vb-t.hot::before { content: ''; display: block; width: 1.5rem; height: 2px; margin-bottom: 0.6rem; background: var(--orange); }
+  .vb-t.gone { color: var(--gray3); text-decoration: line-through; text-decoration-color: var(--orange); opacity: 0.6; }
+  .vb.done .vb-t { opacity: 0; transition-delay: 0.2s; }
+  .vb-final { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease 0.3s; }
+  .vb.done .vb-final { opacity: 1; }
+  .vb-links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .vb-links path { fill: none; stroke: var(--orange); stroke-width: 1.2; stroke-dasharray: 3 7; animation: flow 1.1s linear infinite; }
+  .vb-devs { position: absolute; left: 50%; top: 58%; display: flex; align-items: flex-end; gap: 1.5rem; transform: translate(-50%, -50%) scale(var(--grow, 0.45)); transform-origin: 50% 100%; }
+  .vb-dev { width: 11rem; height: 14rem; }
+  .vb-dev.big { width: 13rem; height: 17rem; }
+  .vb-end { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); margin: 0; font-size: 1.4rem; color: var(--tan-bg); white-space: nowrap; opacity: 0; transition: opacity 0.6s 0.4s; }
+  .vb.done .vb-end { opacity: 1; }
+
+  /* A */
+  .va-scene { position: relative; height: 80vh; margin-right: -6rem;
+    -webkit-mask-image: radial-gradient(farthest-side, #000 70%, transparent); mask-image: radial-gradient(farthest-side, #000 70%, transparent); }
+  .va-scene iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .va.done .v1-end { opacity: 1; }
+
+  /* 2 */
+  .v2-list { list-style: none; margin: 0; padding: 0; }
+  .v2-list li { padding: 0.35rem 0; font-size: clamp(2rem, 4.2vw, 4rem); font-weight: 300; line-height: 1.1; color: var(--tan-bg); transition: color 0.6s ease 0.3s; }
+  .v2-list span { position: relative; }
+  .v2-list span::after { content: ''; position: absolute; left: -0.1em; right: -0.1em; top: 55%; height: 2px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform 0.7s cubic-bezier(0.65, 0, 0.25, 1); }
+  .v2-list li.struck { color: var(--gray3); }
+  .v2-list li.struck span::after { transform: scaleX(1); }
+  .v2-end { margin-top: 3rem; font-size: clamp(2.4rem, 5vw, 4.6rem); font-weight: 300; color: var(--orange); }
+
+  /* 3 */
+  .ba { max-width: 60rem; margin-inline: auto; position: relative; aspect-ratio: 800 / 460; border: 1px solid var(--gray4); overflow: hidden; user-select: none; }
+  .ba-side { position: absolute; inset: 0; }
+  .ba-side svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .after { clip-path: inset(0 0 0 var(--x)); background: #1c1e24; }
+  .before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+  .ba-tags { position: absolute; left: 1rem; top: 1rem; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; max-width: 70%; }
+  .ba-tags li { font-size: 0.75rem; padding: 0.25rem 0.6rem; background: rgba(88, 86, 84, 0.55); color: var(--tan-bg); }
+  .ba-cap { position: absolute; left: 1rem; bottom: 1rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray-2); }
+  .ba-cap.r { left: auto; right: 1rem; color: var(--orange); }
+  .ba-handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 1px; background: var(--orange); pointer-events: none; }
+  .ba-handle span { position: absolute; top: 50%; left: 50%; width: 2.2rem; height: 2.2rem; transform: translate(-50%, -50%); border: 1px solid var(--orange); border-radius: 50%; background: var(--black); }
+  .ba input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+
+  /* 4 */
+  .v4-cols { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v4-cols > li { --g: var(--gray3); display: flex; flex-direction: column; gap: 1rem; padding: 2rem; background: linear-gradient(to bottom, transparent, var(--g) 30%, var(--g) 70%, transparent) right top / 1px 100% no-repeat; }
+  .v4-cols > li:first-child { padding-left: 0; }
+  .v4-cols > li:last-child { padding-right: 0; background: none; }
+  .ic { width: 7.5rem; height: 5.6rem; stroke: var(--tan-bg); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ic :global(.cl) { animation: drift 5s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-6px); } to { transform: translateX(14px); } }
+  .ic :global(.rn) { stroke: var(--orange); stroke-dasharray: 4 6; animation: rain 0.8s linear infinite; }
+  @keyframes rain { to { stroke-dashoffset: -10; } }
+  .ic :global(rect[class^='b']) { animation: drop 3.2s ease-in-out infinite; }
+  .ic :global(.b2) { animation-delay: 0.2s; } .ic :global(.b3) { animation-delay: 0.4s; } .ic :global(.b4) { animation-delay: 0.6s; stroke: var(--orange); }
+  @keyframes drop { 0% { transform: translateY(-40px); opacity: 0; } 25%, 80% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+  .ic :global(.cut) { animation: cut 2.4s ease-in-out infinite; }
+  .ic :global(.cut2) { stroke: var(--orange); animation: cut 2.4s ease-in-out infinite reverse; }
+  @keyframes cut { 0%, 40% { opacity: 1; } 50%, 90% { opacity: 0.1; } }
+  .v4-cols h3 { font-size: 1.35rem; font-weight: 400; color: var(--tan-bg); margin: 0.5rem 0 0; }
+  .v4-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+  .v4-items li { color: var(--gray-2); opacity: 0.7; text-decoration: line-through; text-decoration-color: var(--orange); }
+  .v4-fix { margin-top: auto; padding-top: 1rem; color: var(--tan-bg); }
+  @media (prefers-reduced-motion: reduce) { .ic * { animation: none !important; } }
+
+  @media (max-width: 991px) {
+    .v1-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .v1-side .lim-title { font-size: 1.8rem; margin-bottom: 1rem; }
+    .v4-cols { grid-template-columns: 1fr; }
+    .v4-cols > li { padding-inline: 0; background: none; }
+  }
+</style>

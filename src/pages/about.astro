@@ -6,8 +6,8 @@ import { about } from '../data/about';
 <BaseLayout title="About" description={about.lead}>
   <section class="section">
     <div class="container-large page-head">
-      <h1 data-scramble="load" class="h3 page-h1 title">{about.title}</h1>
-      <p class="subtitle align-left lead">{about.lead}</p>
+      <h1 data-scramble="load" class="page-title">{about.title}</h1>
+      <p class="page-subtitle">{about.lead}</p>
     </div>
   </section>
 
@@ -17,11 +17,14 @@ import { about } from '../data/about';
       <ul class="team">
         {about.team.map((person, i) => (
           <li class="person">
+            <span class="fill" aria-hidden="true" style={`background-image:url('${person.photo}')`}></span>
             <button type="button" class="avatar-btn" data-member={i} aria-haspopup="dialog">
               <img src={person.photo} alt={person.name} class="avatar" loading="lazy" />
             </button>
-            <p class="name">{person.name}</p>
-            <p class="role gray">{person.role}</p>
+            <div class="meta">
+              <p class="name">{person.name}</p>
+              <p class="role gray">{person.role}</p>
+            </div>
           </li>
         ))}
       </ul>
@@ -32,9 +35,16 @@ import { about } from '../data/about';
     <div class="container-large partners">
       <h2 data-scramble="scroll" class="h3 _3rem">{about.partners.title}</h2>
       <ul class="logos">
-        {about.partners.logos.map((p) => (
-          <li class="logo-wrap"><img src={p.src} alt={p.name} loading="lazy" /></li>
-        ))}
+        {about.partners.logos.map((p, i, all) => {
+          // divider flags for the 4-column desktop grid (last row may be partial)
+          const C = 4, n = all.length, r = Math.floor(i / C), c = i % C, has = (rr: number, cc: number) => cc < C && rr * C + cc < n;
+          const v = has(r, c + 1), h = r > 0;
+          return (
+            <li class:list={['logo-wrap', { v, vt: v && r === 0, vb: v && !has(r + 1, c + 1), h, hl: h && c === 0, hr: h && !has(r, c + 1), x: v && has(r + 1, c) && has(r + 1, c + 1) }]}>
+              <img src={p.src} alt={p.name} loading="lazy" />
+            </li>
+          );
+        })}
       </ul>
     </div>
   </section>
@@ -42,8 +52,9 @@ import { about } from '../data/about';
   <ContactCta />
 
   <div class="modal" id="member-modal" role="dialog" aria-modal="true" hidden>
+    <div class="sweep" aria-hidden="true"><div class="glow"></div></div>
     <div class="modal-inner">
-      <button type="button" class="modal-close" aria-label="Close">Close</button>
+      <button type="button" class="modal-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
       <img class="modal-photo" src="" alt="" />
       <div class="modal-text">
         <p class="modal-name"></p>
@@ -62,7 +73,25 @@ import { about } from '../data/about';
   const roleEl = modal.querySelector('.modal-role') as HTMLElement;
   const bioEl = modal.querySelector('.modal-bio') as HTMLElement;
 
-  const open = (i: number) => {
+  // Open/close transition: the dark panel fades in while its orange corner glow (bottom-right) slowly blooms,
+  // the clicked photo flies from the grid into place (FLIP), then name / role / bio slide in beside it. Reversed on close.
+  const sweep = modal.querySelector('.sweep') as HTMLElement;
+  const glow = modal.querySelector('.glow') as HTMLElement;
+  const inner = modal.querySelector('.modal-inner') as HTMLElement;
+  const close_ = modal.querySelector('.modal-close') as HTMLElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = 'cubic-bezier(0.7, 0, 0.2, 1)', OUT = 'cubic-bezier(0.2, 0, 0, 1)';
+  let busy = false, from: HTMLElement | null = null;
+
+  // transform that puts the modal photo exactly over the grid photo
+  const flip = (el: HTMLElement) => {
+    const a = el.getBoundingClientRect(), b = photo.getBoundingClientRect();
+    return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+  };
+  const texts = () => [nameEl, roleEl, bioEl, close_].filter((el) => !el.hidden);
+
+  const open = (i: number, btn: HTMLElement) => {
+    if (busy) return;
     const person = TEAM[i];
     photo.src = person.photo;
     photo.alt = person.name;
@@ -71,22 +100,65 @@ import { about } from '../data/about';
     bioEl.textContent = person.bio;
     bioEl.hidden = !person.bio;
     modal.hidden = false;
+    if (still) return;
+    busy = true;
+    from = btn;
+    btn.style.visibility = 'hidden';
+    inner.style.overflow = 'visible'; // let the photo fly in from outside the panel box
+    [photo, sweep, glow, ...texts()].forEach((el) => el.getAnimations().forEach((a) => a.cancel())); // drop the previous open/close fills
+    sweep.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-out', fill: 'both' });
+    glow.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'none' }], { duration: 1800, delay: 300, easing: OUT, fill: 'both' });
+    Promise.all([photo.animate([{ transform: flip(btn) }, { transform: 'none' }], { duration: 1000, easing: EASE, fill: 'both' }).finished])
+      .then(() => { busy = false; inner.style.overflow = ''; });
+    texts().forEach((el, k) =>
+      el.animate([{ opacity: 0, transform: 'translateX(3rem)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 600 + k * 90, easing: OUT, fill: 'both' })
+    );
   };
-  const close = () => { modal.hidden = true; };
+  const close = () => {
+    if (modal.hidden || busy) return;
+    const done = () => { modal.hidden = true; busy = false; inner.style.overflow = ''; if (from) from.style.visibility = ''; };
+    if (still || !from) { done(); return; }
+    busy = true;
+    inner.style.overflow = 'visible';
+    texts().forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(2rem)' }], { duration: 300, easing: EASE, fill: 'both' }));
+    photo.animate([{ transform: 'none' }, { transform: flip(from) }], { duration: 900, delay: 150, easing: EASE, fill: 'both' });
+    glow.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-in', fill: 'both' });
+    sweep.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, delay: 450, easing: 'ease-in', fill: 'both' })
+      .finished.then(done);
+  };
+
+  // Hover fill (desktop): each cell's .fill starts clipped to the photo's box and opens to the whole cell.
+  // The photo box is measured here (its height follows the column width, which CSS % insets can't express).
+  const measure = () => document.querySelectorAll<HTMLElement>('.person').forEach((li) => {
+    const c = li.getBoundingClientRect(), a = li.querySelector('.avatar-btn')!.getBoundingClientRect();
+    li.style.setProperty('--ct', `${a.top - c.top}px`);
+    li.style.setProperty('--cr', `${c.right - a.right}px`);
+    li.style.setProperty('--cb', `${c.bottom - a.bottom}px`);
+    li.style.setProperty('--cl', `${a.left - c.left}px`);
+  });
+  measure();
+  addEventListener('resize', measure);
+  addEventListener('load', measure);
+  // the whole cell opens the member, not just the photo
+  document.querySelectorAll<HTMLElement>('.person').forEach((li) => li.addEventListener('click', (e) => {
+    const btn = li.querySelector<HTMLButtonElement>('[data-member]')!;
+    if (!btn.contains(e.target as Node)) btn.click();
+  }));
 
   document.querySelectorAll<HTMLButtonElement>('[data-member]').forEach((btn) => {
-    btn.addEventListener('click', () => open(Number(btn.dataset.member)));
+    btn.addEventListener('click', () => open(Number(btn.dataset.member), btn));
   });
   modal.querySelector('.modal-close')?.addEventListener('click', close);
-  modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+  modal.addEventListener('click', (e) => { if (e.target === modal || e.target === sweep || e.target === glow) close(); });
   document.addEventListener('keydown', (e) => e.key === 'Escape' && close());
 </script>
 <script type="application/json" id="team-data" set:html={JSON.stringify(about.team)} />
 
 <style>
-  .page-head { display: flex; flex-direction: column; align-items: flex-start; gap: 1.5rem; padding: 12rem 0 6rem; }
-  .title { font-weight: 600; }
-  .lead { max-width: 50rem; }
+  /* same head as the light pages (global .page-head / .page-title / .page-subtitle), in dark-page colours */
+  .page-head .page-title { color: var(--tan-bg); }
+  .page-head .page-subtitle { color: var(--gray-2); }
+  @media (min-width: 768px) { .container-large.page-head { padding-top: calc(10rem + 80px); } }
 
   .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin: 2rem 0 6rem; padding: 0; list-style: none; }
   .person { display: flex; flex-direction: column; gap: 0.25rem; }
@@ -96,7 +168,62 @@ import { about } from '../data/about';
     background: var(--gray4); cursor: pointer;
   }
   .avatar { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+  /* photo fades out at the bottom */
+  .avatar-btn { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+  /* desktop: same divided grid as the solution pages (fading dividers, orange crosses where they meet) */
+  @media (min-width: 992px) {
+    /* same photo width everywhere AND the same gap (--g2) on both sides of every divider: the middle column is 2 gaps wider */
+    .team { gap: 0; --g2: 2.5rem; grid-template-columns: minmax(0, 1fr) calc((100% - 4 * var(--g2)) / 3 + 2 * var(--g2)) minmax(0, 1fr); }
+    .person {
+      --g: var(--gray3); --v: none; --h: none;
+      position: relative; padding: 2.5rem 2rem;
+      background-image: var(--v), var(--h); background-repeat: no-repeat;
+      background-position: right top, left top; background-size: 1px 100%, 100% 1px;
+    }
+    .person:nth-child(3n + 1) { padding-left: 0; padding-right: var(--g2); }
+    .person:nth-child(3n + 2) { padding-inline: var(--g2); }
+    .person:nth-child(3n) { padding-left: var(--g2); padding-right: 0; }
+    .person:not(:nth-child(3n)) { --v: linear-gradient(var(--g), var(--g)); }
+    .person:not(:nth-child(3n)):nth-child(-n + 3) { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
+    .person:not(:nth-child(3n)):nth-last-child(-n + 3) { --v: linear-gradient(to bottom, var(--g) 30%, transparent); }
+    .person:nth-child(n + 4) { --h: linear-gradient(var(--g), var(--g)); }
+    .person:nth-child(n + 4):nth-child(3n + 1) { --h: linear-gradient(to right, transparent, var(--g) 70%); }
+    .person:nth-child(n + 4):nth-child(3n) { --h: linear-gradient(to right, var(--g) 30%, transparent); }
+    .person:not(:nth-child(3n)):not(:nth-last-child(-n + 3))::after {
+      content: ''; position: absolute; right: 0; bottom: 0; z-index: 1; width: 15px; height: 15px; transform: translate(50%, 50%);
+      background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
+    }
+  }
   .avatar-btn:hover .avatar { transform: scale(1.03); }
+  .fill { display: none; }
+  .meta { display: flex; flex-direction: column; gap: 0.25rem; }
+  /* desktop hover: the photo grows to fill the cell up to its dividers; name + role sit on a block of the page colour */
+  @media (min-width: 992px) and (hover: hover) {
+    .person { cursor: pointer; }
+    /* the fill is a real box sitting exactly on the grid photo (same crop + same bottom fade), so hover starts with no jump;
+       it then grows to the cell edges while the fade's mask stretches away below */
+    .fill {
+      display: block; position: absolute; z-index: 1; pointer-events: none;
+      top: var(--ct, 2.5rem); right: var(--cr, 0px); bottom: var(--cb, 6rem); left: var(--cl, 0px);
+      background-size: cover; background-position: 50% 50%;
+      -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+      transition-property: top, right, bottom, left, -webkit-mask-size, mask-size;
+      transition-duration: 0.7s; transition-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+    }
+    .person:hover .fill { top: 0; right: 0; bottom: 0; left: 0; -webkit-mask-size: 100% 260%; mask-size: 100% 260%; }
+    .avatar-btn:hover .avatar { transform: none; }
+    /* name + role: a page-coloured tab slides in from the cell's left edge, just wide enough to cover the text */
+    .meta { position: relative; z-index: 2; align-self: flex-start; }
+    .meta::before {
+      content: ''; position: absolute; z-index: -1; top: -0.9rem; bottom: -0.9rem;
+      left: calc(-1 * var(--cl, 0px)); right: -1.2rem;
+      background: rgba(30, 31, 35, 0.92);
+      clip-path: inset(0 100% 0 0); transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+    }
+    .person:hover .meta::before { clip-path: inset(0); transition-delay: 0.25s; }
+  }
   .name { color: var(--white); font-weight: 500; }
   .role { font-size: 0.9rem; }
 
@@ -111,41 +238,63 @@ import { about } from '../data/about';
     height: 9rem; padding: 2rem;
     border-right: 1px solid var(--gray3); border-bottom: 1px solid var(--gray3);
   }
-  .logo-wrap img { max-height: 100%; max-width: 75%; width: auto; object-fit: contain; }
+  .logo-wrap img { max-height: 100%; max-width: 94%; width: auto; object-fit: contain; }
+  /* desktop: divided grid like the solution pages (fading dividers, orange crosses where they meet) */
+  @media (min-width: 861px) {
+    .logos { border: 0; }
+    .logo-wrap {
+      --g: var(--gray3); --v: none; --h: none;
+      position: relative; height: 10rem; padding: 1.5rem; border: 0;
+      background-image: var(--v), var(--h); background-repeat: no-repeat;
+      background-position: right top, left top; background-size: 1px 100%, 100% 1px;
+    }
+    .logo-wrap img { height: 100%; max-height: none; max-width: 100%; } /* logo files share one canvas ratio: fill the height so all scale alike (~40% larger than before) */
+    .logo-wrap.v { --v: linear-gradient(var(--g), var(--g)); }
+    .logo-wrap.vt { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
+    .logo-wrap.vb { --v: linear-gradient(to bottom, var(--g) 30%, transparent); }
+    .logo-wrap.h { --h: linear-gradient(var(--g), var(--g)); }
+    .logo-wrap.hl { --h: linear-gradient(to right, transparent, var(--g) 70%); }
+    .logo-wrap.hr { --h: linear-gradient(to right, var(--g) 30%, transparent); }
+    .logo-wrap.x::after {
+      content: ''; position: absolute; right: 0; bottom: 0; z-index: 1; width: 15px; height: 15px; transform: translate(50%, 50%);
+      background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
+    }
+  }
   @media (max-width: 860px) { .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .logo-wrap { height: 7rem; } }
   @media (max-width: 479px) { .logos { grid-template-columns: 1fr; } }
 
   .modal {
-    position: fixed; inset: 0; z-index: 200;
+    position: fixed; inset: 0; z-index: 200; overflow: hidden;
     display: flex; align-items: center; justify-content: center;
     padding: 2rem;
-    background:
-      radial-gradient(120% 140% at 100% 100%, rgba(239, 121, 70, 0.55) 0%, rgba(239, 121, 70, 0) 55%),
-      linear-gradient(135deg, #3a3a3c 0%, #28282b 60%);
   }
   .modal[hidden] { display: none; }
+  /* panel background: dark gradient + an orange glow in the bottom-right corner (own layer so it can bloom in) */
+  .sweep { position: absolute; inset: 0; background: linear-gradient(135deg, #3a3a3c 0%, #28282b 60%); }
+  .glow { position: absolute; inset: 0; transform-origin: 100% 100%; background: radial-gradient(120% 140% at 100% 100%, rgba(239, 121, 70, 0.55) 0%, rgba(239, 121, 70, 0) 55%); }
   .modal-inner {
-    position: relative; display: flex; gap: 2rem;
+    position: relative; z-index: 1; display: flex; gap: 2rem;
     width: 100%; max-width: 50rem; max-height: 85vh; overflow-y: auto;
     padding: 2rem;
   }
-  .modal-photo { width: 12rem; height: 16rem; object-fit: cover; border-radius: 2px; flex-shrink: 0; }
+  .modal-photo { width: 12rem; height: 16rem; object-fit: cover; border-radius: 2px; flex-shrink: 0; transform-origin: 0 0; }
   .modal-text { display: flex; flex-direction: column; gap: 0.5rem; }
   .modal-name { color: var(--white); font-weight: 500; font-size: 1.3rem; }
   .modal-role { font-size: 0.95rem; }
   .modal-bio { margin-top: 0.75rem; color: var(--gray-2); line-height: 1.6; white-space: pre-line; }
   .modal-close {
     position: absolute; top: 0; right: 0;
-    padding: 0.5rem 1rem; color: var(--gray-2); background: none; border: none;
-    text-decoration: underline; cursor: pointer; font-size: 0.9rem;
+    width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+    color: var(--gray-2); background: none; border: none; cursor: pointer;
   }
+  .modal-close svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: transform 0.5s cubic-bezier(0.65, 0, 0.25, 1); }
   .modal-close:hover { color: var(--white); }
+  .modal-close:hover svg { transform: rotate(180deg); }
 
   @media (max-width: 991px) {
     .team { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 767px) {
-    .page-head { padding: 9rem 0 4rem; }
     .team { grid-template-columns: 1fr; gap: 1.5rem; max-width: 20rem; margin-inline: auto; }
     .modal-inner { flex-direction: column; max-height: 90vh; }
     .modal-photo { width: 100%; height: 14rem; }

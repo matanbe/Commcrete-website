@@ -3,7 +3,7 @@ interface Props { eyebrow?: string; title: string; text?: string; center?: boole
 const { eyebrow, title, text, center = false, id } = Astro.props;
 ---
 <div class:list={['section-head', { center }]}>
-  <h2 id={id} data-scramble="scroll" class="h3">{title}</h2>
+  <h2 id={id} data-scramble="scroll" class="h3">{title.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
   {text && <p class="subtitle align-left lead">{text}</p>}
 </div>
 

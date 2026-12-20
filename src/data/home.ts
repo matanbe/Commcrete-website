@@ -7,6 +7,14 @@ export const hero = {
   secondary: { label: 'View products', href: '/products' },
 };
 
+// Homepage hero scenes — exported from the infographic builder (presets "Homepage – …").
+// DRAFT copy, not approved by the client.
+export const heroScenes = [
+  { name: 'Defense', embed: 'homepage-defense.html', shift: 100, text: 'From the dismounted soldier to HQ, every echelon on one encrypted satellite net.' },
+  { name: 'Public safety', embed: 'homepage-public-safety.html', shift: 100, text: 'When towers and power go down, every responder stays on one channel.' },
+  { name: 'Search & rescue', embed: 'homepage-search-and-rescue.html', text: 'Air and ground teams search remote terrain as one network, far from any coverage.' },
+];
+
 export const showreel = {
   video: 'https://storage.googleapis.com/commcrete_media/Commcrete_NOT%20TITLES.mp4',
   poster: media('6982f95f2f6064196beafe7d_1%202.jpg'),
@@ -14,6 +22,15 @@ export const showreel = {
 };
 
 export const problem = {
+  // 3D scene of the traditional setup (builder preset "Limits – triangle"); one sentence placed by each problem area
+  scene: '/tools/limits-triangle.html',
+  // ids = scene items that sink away when this line is struck; devices = scene items shown at the end
+  devices: ['bit', 'sd', 'flip'],
+  lines: [
+    { key: 'sky', ids: ['cloud1', 'cloud2', 'cloud3', 'cloud4', 'ubem9y', 'cjgm9y'], text: 'Clear sky dependencies, bad weather and fragile links', pos: { left: '61%', top: '33%' } },
+    { key: 'infra', ids: ['ucjrm8'], text: 'Never-ending installs, complex infrastructure and heavy deployments', pos: { left: '3%', top: '56%' } },
+    { key: 'deps', ids: ['racks'], text: 'Server dependencies and termination protocol dependencies', pos: { left: '77%', top: '58%' } },
+  ],
   video: 'https://storage.googleapis.com/commcrete_media/Globe-main_1.mp4',
   highlight: 'Removing',
   title: 'the limits of traditional SATCOM',
@@ -43,12 +60,16 @@ export const intro = {
 
 export const products = {
   title: 'Our Products',
-  text: 'Our flagship products - Flipper, Bittel, and Stardust - are transforming critical satellite communications. From converting traditional radio systems into real-time, satellite-connected networks to enabling fully independent satellite-based C4I systems in a compact form factor. Each solution ensures seamless voice and data connectivity, even in the most remote or hostile environments, eliminating dependency on ground-based infrastructure.',
+  // the live site's paragraph, split in two for the 50-50 layout
+  text: [
+    'Our flagship products - Flipper, Bittel, and Stardust - are transforming critical satellite communications. From converting traditional radio systems into real-time, satellite-connected networks to enabling fully independent satellite-based C4I systems in a compact form factor.',
+    'Each solution ensures seamless voice and data connectivity, even in the most remote or hostile environments, eliminating dependency on ground-based infrastructure.',
+  ],
   cta: { label: 'View all products', href: '/products' },
   items: [
-    { name: 'Flipper', tagline: 'Universal Radio-to-SATCOM Converter', href: '/products/flipper', video: 'https://streetlight.s3.eu-north-1.amazonaws.com/01.+Flipper.mp4' },
-    { name: 'Bittel', tagline: 'All-in-one SATCOM C4I-Multipurpose', href: '/products/stardust-bittel', video: 'https://streetlight.s3.eu-north-1.amazonaws.com/Bittle1.mp4' },
-    { name: 'Stardust', tagline: 'All-in-one SATCOM C4I-Tactical Edition', href: '/products/stardust-bittel', video: 'https://streetlight.s3.eu-north-1.amazonaws.com/02.+Stardust_1.mp4' },
+    { name: 'Flipper', tagline: 'Universal Radio-to-SATCOM Converter', href: '/products/flipper', model: 'flipper-mil', image: '/media/flipper-hero.png', video: 'https://streetlight.s3.eu-north-1.amazonaws.com/01.+Flipper.mp4' },
+    { name: 'Bittel', tagline: 'All-in-one SATCOM C4I-Multipurpose', href: '/products/stardust-bittel', model: 'bittel-mil', image: '/media/bittel-civilian-alpha.png', video: 'https://streetlight.s3.eu-north-1.amazonaws.com/Bittle1.mp4' },
+    { name: 'Stardust', tagline: 'All-in-one SATCOM C4I-Tactical Edition', href: '/products/stardust-bittel', model: 'stardust-mil', image: '/media/stardust-sd100-civilian-alpha.png', video: 'https://streetlight.s3.eu-north-1.amazonaws.com/02.+Stardust_1.mp4' },
   ],
 };
 
@@ -78,12 +99,13 @@ export const whoWeServe = {
 export const appTabs = {
   title: 'Stardust & Bittel app',
   subtitle: 'For PC and Android',
+  // text: DRAFT copy, to confirm with the client
   tabs: [
-    { label: 'SOS - Emergency Signal', image: '697b7460239e6c1fc3107507_21ff2f1a0fcdb7b46a3710e89c7b91e5_SOS1.jpg' },
-    { label: 'Blue Force Tracking', image: '697b745fc4394f9c89da99d5_edbc9b2ae1ed91de54d9eeabe52c4cc6_05%20Periodic%20Tracking.jpg' },
-    { label: 'Text Messages', image: '697b7460dde51a5af033ed69_bd74805d2210f2747873f9a80c834ed6_Chat.jpg' },
-    { label: 'Voice PTT', image: '697b745f60e5ab73b75a8ca6_dd777d6d9de952484445e5c4e8c9a2d4_PTT.jpg' },
-    { label: 'File Transfer', image: '697b7460315ed8b02d1155cf_7926df1e3488bc6aa888a3ec52244817_File.jpg' },
+    { label: 'SOS - Emergency Signal', icon: 'sos' as const, text: 'One press sends an emergency alert with position to every team and to command.', image: '697b7460239e6c1fc3107507_21ff2f1a0fcdb7b46a3710e89c7b91e5_SOS1.jpg' },
+    { label: 'Blue Force Tracking', icon: 'pin' as const, text: 'See every unit on the map, updated over satellite as they move.', image: '697b745fc4394f9c89da99d5_edbc9b2ae1ed91de54d9eeabe52c4cc6_05%20Periodic%20Tracking.jpg' },
+    { label: 'Text Messages', icon: 'chat' as const, text: 'Send and receive messages between teams and command, beyond line of sight.', image: '697b7460dde51a5af033ed69_bd74805d2210f2747873f9a80c834ed6_Chat.jpg' },
+    { label: 'Voice PTT', icon: 'radio' as const, text: 'Push-to-talk voice across the whole network, like a radio with global reach.', image: '697b745f60e5ab73b75a8ca6_dd777d6d9de952484445e5c4e8c9a2d4_PTT.jpg' },
+    { label: 'File Transfer', icon: 'file' as const, text: 'Share files, images and reports from the field over the same link.', image: '697b7460315ed8b02d1155cf_7926df1e3488bc6aa888a3ec52244817_File.jpg' },
   ].map((t) => ({ ...t, image: media(t.image) })),
 };
 

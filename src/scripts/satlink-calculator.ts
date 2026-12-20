@@ -1,4 +1,4 @@
-import { WAVEFORMS, getQuality, type Waveform } from '../data/satlink';
+import { WAVEFORMS, QUALITY, getQuality, type Waveform } from '../data/satlink';
 
 /** DOM logic for the Satlink Master calculator, ported from Matan's reference HTML. */
 export function initSatlinkCalculator() {
@@ -77,13 +77,14 @@ export function initSatlinkCalculator() {
 
     $('sqn').textContent = q.n;
     $('sqn').style.color = q.c;
-    $('sm').textContent = avg.toFixed(2) + ' dB';
+    $('sm').textContent = avg.toFixed(1) + ' dB';
     $('sm').style.color = q.c;
-    $('sf').style.width = q.fill + '%';
-    $('sf').style.background = `linear-gradient(90deg,${q.c}88,${q.c})`;
-    $('lab').textContent = ab.toFixed(2);
+    // seven blocks, No Link → Superior; lit up to this quality, in its colour
+    const tier = QUALITY.length - 1 - QUALITY.indexOf(q);
+    $('sbar').innerHTML = QUALITY.map((_, i) => `<div class="sseg"${i <= tier ? ` style="background:${q.c};border-color:${q.c}"` : ''}></div>`).join('');
+    $('lab').textContent = ab.toFixed(1);
     $('lab').style.color = getQuality(ab).c;
-    $('lba').textContent = ba.toFixed(2);
+    $('lba').textContent = ba.toFixed(1);
     $('lba').style.color = getQuality(ba).c;
 
     buildTable(wf, rows, mA, mB);
@@ -118,7 +119,7 @@ export function initSatlinkCalculator() {
     populateModels();
     updWFInfo();
     updInfo();
-    syncPickerToWF();
+    updViews();
     $('re').style.display = '';
     $('rg').classList.remove('show');
     $('rp').classList.remove('on');
@@ -126,105 +127,77 @@ export function initSatlinkCalculator() {
     calc();
   }
 
-  // ---- custom model picker (wireframe-to-photo hover cards) ----
-  function positionDrop(u: 'A' | 'B') {
-    const trig = $('pickerTrigger' + u);
-    const drop = $('pickerDrop' + u);
-    const rect = trig.getBoundingClientRect();
-    const dropW = drop.offsetWidth || 450;
-    const centerX = rect.left + rect.width / 2;
-    drop.style.top = rect.bottom + 8 + 'px';
-    drop.style.left = Math.max(8, centerX - dropW / 2) + 'px';
-  }
-
-  function closeAllPickers() {
-    (['A', 'B'] as const).forEach((x) => {
-      $('pickerDrop' + x).classList.remove('open');
-      $('pickerTrigger' + x).classList.remove('open');
+  // realistic 3D model where one exists (spin-drag.js picks up data-spin3d), else the product photo
+  const MODEL3D: Record<string, string> = { 'HTS-100': 'flipper', 'SD-100': 'stardust' };
+  function updViews() {
+    (['A', 'B'] as const).forEach((u) => {
+      const m = $<HTMLSelectElement>('user' + u).value;
+      const img = $<HTMLImageElement>('view' + u);
+      if (m) { img.src = `/media/satlink/${m.toLowerCase()}.png`; img.alt = m; } else img.removeAttribute('src');
+      const box = $('box' + u), id = m ? MODEL3D[m] ?? m.toLowerCase() : '';
+      if (box.dataset.spin3d !== id) box.dataset.spin3d = id;
     });
   }
 
-  function togglePicker(u: 'A' | 'B') {
-    const drop = $('pickerDrop' + u);
-    const trig = $('pickerTrigger' + u);
-    const isOpen = drop.classList.contains('open');
-    closeAllPickers();
-    if (!isOpen) {
-      positionDrop(u);
-      drop.classList.add('open');
-      trig.classList.add('open');
+  // custom dropdowns over the native selects (the selects stay the source of truth)
+  const chev = '<svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const openDDs = new Set<() => void>();
+  function enhance(sel: HTMLSelectElement, thumbs: boolean) {
+    const dd = document.createElement('div'); dd.className = 'dd';
+    dd.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false">${thumbs ? '<img class="dd-thumb" alt="">' : ''}<span class="dd-txt"><span class="dd-lbl">${sel.labels?.[0]?.textContent ?? ''}</span><span class="dd-val"></span></span><span class="dd-chev">${chev}</span></button><div class="dd-list" role="listbox" data-lenis-prevent></div>`;
+    sel.after(dd);
+    const btn = dd.querySelector<HTMLButtonElement>('.dd-btn')!, list = dd.querySelector<HTMLElement>('.dd-list')!;
+    const val = dd.querySelector<HTMLElement>('.dd-val')!, th = dd.querySelector<HTMLImageElement>('.dd-thumb');
+    const photo = (v: string) => `/media/satlink/${v.toLowerCase()}.png`;
+    let hl = -1;
+    const opts = () => [...list.querySelectorAll<HTMLButtonElement>('.dd-opt')];
+    function render() {
+      const opt = (o: HTMLOptionElement) => `<button type="button" role="option" class="dd-opt${o.value === sel.value ? ' sel' : ''}" data-v="${o.value}">${thumbs ? `<img class="dd-thumb" src="${photo(o.value)}" alt="">` : ''}${o.textContent}</button>`;
+      list.innerHTML = [...sel.children].map((c) => c instanceof HTMLOptGroupElement
+        ? `<div class="dd-group">${c.label}</div>${[...c.children].map((o) => opt(o as HTMLOptionElement)).join('')}`
+        : opt(c as HTMLOptionElement)).join('');
+      const cur = sel.selectedOptions[0];
+      val.textContent = cur?.textContent ?? '';
+      if (th) { if (cur) th.src = photo(cur.value); th.style.visibility = cur ? '' : 'hidden'; }
     }
+    const close = () => { dd.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); openDDs.delete(close); };
+    function open() {
+      openDDs.forEach((c) => c()); render();
+      dd.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); openDDs.add(close);
+      hl = opts().findIndex((o) => o.classList.contains('sel')); mark();
+      opts()[hl]?.scrollIntoView({ block: 'nearest' });
+    }
+    const mark = () => opts().forEach((o, i) => o.classList.toggle('hl', i === hl));
+    function pick(v: string) { close(); if (v !== sel.value) { sel.value = v; sel.dispatchEvent(new Event('change')); } render(); btn.focus(); }
+    btn.addEventListener('click', () => (dd.classList.contains('open') ? close() : open()));
+    list.addEventListener('click', (e) => { const o = (e.target as HTMLElement).closest<HTMLButtonElement>('.dd-opt'); if (o) pick(o.dataset.v!); });
+    dd.addEventListener('keydown', (e) => {
+      const n = opts().length;
+      if (!dd.classList.contains('open')) { if (['ArrowDown', 'ArrowUp'].includes(e.key)) { e.preventDefault(); open(); } return; }
+      if (e.key === 'Escape') { e.preventDefault(); close(); btn.focus(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); hl = (hl + 1) % n; mark(); opts()[hl].scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); hl = (hl - 1 + n) % n; mark(); opts()[hl].scrollIntoView({ block: 'nearest' }); }
+      else if (e.key === 'Enter' && hl >= 0) { e.preventDefault(); pick(opts()[hl].dataset.v!); }
+    });
+    // the logic refills / sets the selects directly; keep the face in sync
+    new MutationObserver(render).observe(sel, { childList: true, subtree: true });
+    sel.addEventListener('change', render);
+    render();
+    return render;
   }
-
-  function selectModel(u: 'A' | 'B', model: string) {
-    const sel = $<HTMLSelectElement>('user' + u);
-    sel.value = model;
-    $('pickerLabel' + u).textContent = model;
-    [$('pickerGrid' + u), root.querySelector('#pickerGrid' + u + '_sd')].forEach((g) => {
-      g?.querySelectorAll('.model-card').forEach((c) => c.classList.toggle('selected', (c as HTMLElement).dataset.model === model));
-    });
-    closeAllPickers();
-    updInfo();
-    calc();
-  }
-
-  function syncPickerToWF() {
-    const wf = currentWF();
-    const isSD = wf.group === 'Stardust';
-    (['A', 'B'] as const).forEach((u) => {
-      const flipGrid = root.querySelector<HTMLElement>('#pickerGrid' + u);
-      const sdGrid = root.querySelector<HTMLElement>('#pickerGrid' + u + '_sd');
-      if (!flipGrid || !sdGrid) return;
-      flipGrid.style.display = isSD ? 'none' : '';
-      sdGrid.style.display = isSD ? '' : 'none';
-
-      const sel = $<HTMLSelectElement>('user' + u);
-      const models = Object.keys(wf.models);
-      if (!models.includes(sel.value)) {
-        selectModel(u, u === 'B' && models.length > 1 ? models[1] : models[0]);
-      } else {
-        $('pickerLabel' + u).textContent = sel.value;
-      }
-    });
-  }
-
-  root.querySelectorAll<HTMLElement>('.model-picker-trigger').forEach((trig) => {
-    const u = trig.dataset.user as 'A' | 'B';
-    trig.addEventListener('click', () => togglePicker(u));
-    trig.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePicker(u); }
-      if (e.key === 'Escape') closeAllPickers();
-    });
-  });
-  root.querySelectorAll<HTMLElement>('.model-card').forEach((card) => {
-    const u = card.closest<HTMLElement>('.model-picker-wrap')!.dataset.user as 'A' | 'B';
-    card.addEventListener('click', () => selectModel(u, card.dataset.model!));
-  });
-  document.addEventListener('click', (e) => {
-    (['A', 'B'] as const).forEach((u) => {
-      const wrap = root.querySelector('.model-picker-wrap[data-user="' + u + '"]');
-      if (wrap && !wrap.contains(e.target as Node)) {
-        $('pickerDrop' + u).classList.remove('open');
-        $('pickerTrigger' + u).classList.remove('open');
-      }
-    });
-  });
-  window.addEventListener('scroll', () => {
-    (['A', 'B'] as const).forEach((u) => { if ($('pickerDrop' + u).classList.contains('open')) positionDrop(u); });
-  }, true);
-  window.addEventListener('resize', () => {
-    (['A', 'B'] as const).forEach((u) => { if ($('pickerDrop' + u).classList.contains('open')) positionDrop(u); });
-  });
+  document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.satlink .dd')) openDDs.forEach((c) => c()); });
 
   $('waveform').addEventListener('change', onWFChange);
-  $('userA').addEventListener('change', () => { updInfo(); calc(); });
-  $('userB').addEventListener('change', () => { updInfo(); calc(); });
+  $('userA').addEventListener('change', () => { updInfo(); updViews(); calc(); });
+  $('userB').addEventListener('change', () => { updInfo(); updViews(); calc(); });
   $('fth').addEventListener('click', toggleTable);
 
   buildWFDropdown();
   populateModels();
   updWFInfo();
   updInfo();
-  syncPickerToWF();
+  updViews();
+  const faces = [enhance($('waveform'), false), enhance($('userA'), false), enhance($('userB'), false)];
+  root.addEventListener('change', () => faces.forEach((f) => f()));
   calc();
 }

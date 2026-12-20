@@ -4,7 +4,7 @@ import Icon from '../ui/Icon.astro';
 import type { IconName } from '../../data/products';
 interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; divided?: boolean; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
 const { eyebrow, title, text, columns = 3, numbered = false, divided = false, items } = Astro.props;
-const isLink = (m?: string) => m === 'unmanned' || m === 'defense' || m === 'public-safety';
+const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
 ---
 <section class="section">
   <div class="container-large">

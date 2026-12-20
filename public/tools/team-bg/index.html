@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team photo – dark background tests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --black: #181a20; --tan: #e2dcd4; --orange: #ef7946; --gray: #8a8d93; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--black); color: var(--tan); font-family: 'Space Grotesk', sans-serif; padding: 48px; }
+  h1 { font-weight: 400; font-size: 28px; margin-bottom: 8px; }
+  .sub { color: var(--gray); margin-bottom: 40px; }
+  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 32px; }
+  figure { display: flex; flex-direction: column; gap: 12px; }
+  .ph { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 2px; }
+  .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fade .ph { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+  figcaption b { display: block; font-weight: 500; color: #fff; }
+  figcaption span { color: var(--gray); font-size: 14px; }
+  .orig .ph { background: url(/media/about/team/itzik-daniel-michaeli.jpg) center / cover; }
+  .orig .ph img { display: none; }
+
+  /* 1 – flat charcoal */
+  .b1 .ph { background: #23252b; }
+  /* 2 – studio: soft lighter spot behind the head */
+  .b2 .ph { background: radial-gradient(60% 45% at 50% 32%, #3a3c42 0%, #23252b 60%, #181a20 100%); }
+  /* 3 – warm: orange glow low right (like the bio modal) */
+  .b3 .ph { background: radial-gradient(90% 70% at 100% 100%, rgba(239,121,70,.45) 0%, rgba(239,121,70,0) 60%), linear-gradient(160deg, #303034 0%, #1d1e23 70%); }
+  /* 4 – grid: the site's blueprint grid */
+  .b4 .ph {
+    background:
+      radial-gradient(60% 45% at 50% 32%, rgba(255,255,255,.07), transparent 70%),
+      linear-gradient(rgba(226,220,212,.06) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(90deg, rgba(226,220,212,.06) 1px, transparent 1px) 0 0 / 24px 24px,
+      #1d1f25;
+  }
+  /* 5 – near-black, rim light: subject gets a faint tan edge */
+  .b5 .ph { background: #121318; }
+  .b5 .ph img { filter: drop-shadow(0 0 14px rgba(226,220,212,.18)); }
+  /* 6 – mono: subject desaturated on charcoal (calmer team grid) */
+  .b6 .ph { background: radial-gradient(60% 45% at 50% 32%, #34363c 0%, #1e2025 70%); }
+  .b6 .ph img { filter: grayscale(1) contrast(1.05); }
+  /* 7 – mono + orange glow */
+  .b7 .ph { background: radial-gradient(80% 60% at 50% 100%, rgba(239,121,70,.35), transparent 65%), #1d1f25; }
+  .b7 .ph img { filter: grayscale(1) contrast(1.05); }
+</style>
+</head>
+<body>
+  <h1>Itzik – black shirt</h1>
+  <p class="sub">Shirt recoloured, folds and buttons kept. Black and charcoal shirt on three of the backgrounds.</p>
+  <div class="grid fade" style="margin-bottom:64px">
+    <figure class="b2"><div class="ph"><img src="itzik-black.png" alt=""></div><figcaption><b>A · Black · studio spot</b><span>Black shirt on background 2</span></figcaption></figure>
+    <figure class="b2"><div class="ph"><img src="itzik-charcoal.png" alt=""></div><figcaption><b>B · Charcoal · studio spot</b><span>Slightly lighter shirt, more fold detail</span></figcaption></figure>
+    <figure class="b3"><div class="ph"><img src="itzik-black.png" alt=""></div><figcaption><b>C · Black · warm glow</b><span>Black shirt on background 3</span></figcaption></figure>
+    <figure class="b6"><div class="ph"><img src="itzik-black.png" alt=""></div><figcaption><b>D · Black · mono</b><span>Black shirt, black &amp; white</span></figcaption></figure>
+  </div>
+  <h1>Itzik – dark background tests</h1>
+  <p class="sub">Background removed with macOS person segmentation, then placed on each background. Same 3:4 crop and bottom fade as the About page.</p>
+  <div class="grid fade">
+    <figure class="orig"><div class="ph"><img alt=""></div><figcaption><b>0 · Original</b><span>Current photo, for comparison</span></figcaption></figure>
+    <figure class="b1"><div class="ph"><img src="itzik-cutout.png" alt=""></div><figcaption><b>1 · Flat charcoal</b><span>#23252b, one tone</span></figcaption></figure>
+    <figure class="b2"><div class="ph"><img src="itzik-cutout.png" alt=""></div><figcaption><b>2 · Studio spot</b><span>Soft lighter glow behind the head</span></figcaption></figure>
+    <figure class="b3"><div class="ph"><img src="itzik-cutout.png" alt=""></div><figcaption><b>3 · Warm glow</b><span>Orange light low right, like the bio modal</span></figcaption></figure>
+    <figure class="b4"><div class="ph"><img src="itzik-cutout.png" alt=""></div><figcaption><b>4 · Blueprint grid</b><span>The site's grid lines behind him</span></figcaption></figure>
+    <figure class="b5"><div class="ph"><img src="itzik-cutout.png" alt=""></div><figcaption><b>5 · Near-black + rim</b><span>Very dark, faint light edge around him</span></figcaption></figure>
+    <figure class="b6"><div class="ph"><img src="itzik-cutout.png" alt=""></div><figcaption><b>6 · Mono studio</b><span>Black &amp; white subject on charcoal</span></figcaption></figure>
+    <figure class="b7"><div class="ph"><img src="itzik-cutout.png" alt=""></div><figcaption><b>7 · Mono + orange</b><span>Black &amp; white with orange glow from below</span></figcaption></figure>
+  </div>
+</body>
+</html>

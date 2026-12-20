@@ -3,6 +3,8 @@
 // touching the components.
 
 /** Webflow CDN base — replace with '/media' once assets are moved into /public/media */
+/** Hidden for now (Matan): the Unmanned Systems page is not part of the current site — nav links removed, page not built. */
+export const HIDDEN_VERTICALS = ['unmanned'];
 export const CDN = 'https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d';
 export const media = (file: string) => `${CDN}/${file}`;
 
@@ -29,7 +31,6 @@ export const mainNav: (NavLink | { label: string; children: NavLink[] })[] = [
     children: [
       { label: 'Defense', href: '/solutions/defense', note: 'Tactical SATCOM for every echelon' },
       { label: 'Public Safety', href: '/solutions/public-safety', note: 'Responders connected when towers go down' },
-      { label: 'Unmanned Systems', href: '/solutions/unmanned', note: 'Resilient C2 for UAVs, UGVs and USVs' },
     ],
   },
   { label: 'About', href: '/about' },
@@ -53,7 +54,6 @@ export const mobileNav: { title?: string; links: NavLink[] }[] = [
   { title: 'Solutions', links: [
     { label: 'Defense', href: '/solutions/defense' },
     { label: 'Public Safety', href: '/solutions/public-safety' },
-    { label: 'Unmanned Systems', href: '/solutions/unmanned' },
   ] },
   { title: 'Resources', links: [
     { label: 'Satlink Master', href: '/satlink-master' },
@@ -63,30 +63,31 @@ export const mobileNav: { title?: string; links: NavLink[] }[] = [
   ] },
 ];
 
+// Footer link columns follow the main nav: Products (+ Solutions), Company (+ Resources).
+// Links come from mainNav so the two never drift apart.
+const navGroup = (label: string) =>
+  (mainNav.find((n) => n.label === label && 'children' in n) as { children: NavLink[] }).children.map(({ label, href }) => ({ label, href }));
+
 export const footer = {
   columns: [
     {
-      title: 'GENERAL',
+      title: 'PRODUCTS',
+      groups: [
+        { links: navGroup('Products') },
+        { title: 'Solutions', links: navGroup('Solutions') },
+      ],
+    },
+    {
+      title: 'COMPANY',
       groups: [
         {
           links: [
             { label: 'About', href: '/about' },
-            { label: 'Stardust & Bittel', href: '/products/stardust-bittel' },
-            { label: 'Flipper', href: '/products/flipper' },
-            { label: 'Hornet', href: '/products/hornet' },
             { label: 'Careers', href: '/careers' },
-            { label: 'News', href: '/resources/news' },
-            { label: 'Blog', href: '/resources/blog' },
+            { label: 'Contact', href: '/contact' },
           ],
         },
-        {
-          title: 'Solutions',
-          links: [
-            { label: 'Defense', href: '/solutions/defense' },
-            { label: 'Public Safety', href: '/solutions/public-safety' },
-            { label: 'Unmanned Systems', href: '/solutions/unmanned' },
-          ],
-        },
+        { title: 'Resources', links: navGroup('Resources') },
       ],
     },
     {

@@ -16,6 +16,9 @@ export type Model = {
   description?: string;
   image?: string;
   drawing?: string;
+  /** 3D model id (public/tools/models/catalog.js): replaces drawing/image with a live line drawing that turns real on hover */
+  model3d?: string;
+  spec3d?: string; // 3D model in the spec-table header only (cards keep their drawing)
   specs: Spec[];
   datasheet?: string;
   /** Shown on its own, larger row below the main model grid */
@@ -30,14 +33,22 @@ export type Product = {
   series: string;
   tagline: string;
   heroImages: string[];
+  /** Line drawings matching heroImages one-to-one (Explore banner hover swap) */
+  heroWires?: string[];
+  /** Realistic 3D-render stills for the Explore banner (match heroWires one-to-one) */
+  exploreImages?: string[];
+  /** 3D device ids (public/tools/bittel/devices.js) replacing heroImages one-to-one in the hero */
+  heroModels?: string[];
   intro: [string, string];
   capabilities: { label: string; icon: IconName }[];
   stats?: { value: string; label: string }[];
   how?: {
     title: string;
     text: string;
-    kind: 'channels' | 'flow' | 'steps';
+    kind: 'channels' | 'flow' | 'steps' | 'embed';
     items: { label: string; note?: string }[];
+    /** kind 'embed': exported infographic-builder scene under public/tools/ (it carries its own title/text) */
+    embed?: string;
   };
   useCases?: { title: string; text: string; image: string; vertical?: string }[];
   modelsTitle?: string;
@@ -51,9 +62,9 @@ export type IconName =
   | 'file' | 'mic' | 'pin' | 'sos' | 'chat' | 'radio' | 'link' | 'shield' | 'chip' | 'api' | 'drone' | 'globe'
   | 'flame' | 'droplet' | 'quake' | 'search' | 'medical';
 
-const FLIPPER_DS = media('6796aaa8401c4b4e835f6986_29ed522d8d54d4da2de9167787bda40d_Flipper_Datasheet.pdf');
-const STARDUST_DS = media('6971d3b533e490e434384c40_eb7dd2e771bcb79984ae081624715e77_Stardust%20datasheet%20new%20Jan2026_c.pdf');
-const BITTEL_DS = media('69fb2fbb7e1d0376bfeb4eb7_Bittel%20Datasheet%202026.pdf');
+const FLIPPER_DS = '/media/flipper-datasheet.pdf';
+const STARDUST_DS = '/media/stardust-datasheet.pdf';
+const BITTEL_DS = '/media/bittel-datasheet.pdf';
 
 const IMG = {
   snow: media('69158d4fefbd44da7d5be5a9_snow.webp'),
@@ -72,6 +83,9 @@ export const products: Product[] = [
     series: 'Stardust SD Series & Bittel',
     tagline: 'All-in-one SATCOM C4I. Multi‑channel satellite radio.',
     heroImages: ['/media/stardust-sd100-civilian-alpha.png', '/media/bittel-civilian-alpha.png'],
+    heroWires: ['/media/wire/sd-100.svg', '/media/wire/bt-100.svg'],
+    exploreImages: ['/media/explore-stardust.webp', '/media/explore-bittel.webp'],
+    heroModels: ['stardust', 'bittel-civ'],
     intro: [
       'The first-ever stand-alone, multi-channel satellite radio. This compact, low-SWaP C4I device integrates every C4I function and runs them simultaneously over a single satellite channel, with an exceptional link budget of 22–32 dB.',
       'Stardust covers every echelon: handheld for the dismounted operator, mobile for vehicles and an HQ version for command posts. Bittel is its on-body sibling: a multipurpose L-band communicator for tactical and premium mobile users, driven from an Android or iOS app.',
@@ -86,7 +100,7 @@ export const products: Product[] = [
     stats: [
       { value: '22–32 dB', label: 'Link budget' },
       { value: '3', label: 'Channels in one 25 kHz carrier' },
-      { value: '134.8 g', label: 'SD-100 device weight' },
+      { value: '160 g', label: 'SD-100 device weight' },
       { value: '×22', label: 'Lighter than a typical high-SWaP setup' },
     ],
     how: {
@@ -107,60 +121,60 @@ export const products: Product[] = [
     modelsTitle: 'Stardust SD Series & Bittel',
     models: [
       {
-        id: 'bt-100', name: 'Bittel BT-100', type: 'Handheld (On-body)',
+        id: 'bt-100', model3d: 'bittel-civ', name: 'Bittel BT-100', type: 'Handheld (On-body)',
         description: 'Multipurpose L-band communicator for SOS, asset tracking, text and voice PTT. Easy to carry and run from an Android or iOS app.',
         image: media('69d4241415621ec80adf2a4e_Bittel%203.1%20with%20alpha.png'),
         drawing: '/media/bt-100-outline.svg',
         datasheet: BITTEL_DS,
         specs: [
           ['Op. temperature', '−20°C – 60°C'], ['Power', 'Internal'], ['Antenna', 'Internal'], ['Wireless interface', 'BLE + ATAK'],
-          ['Type', 'Handheld'], ['Dimensions', '65 × 65 × 19 mm'],
+          ['Type', 'Handheld'], ['IP rating', 'IP67'], ['Dimensions', '99 × 60 × 21 mm'], ['Weight', '200 g'],
         ],
       },
       {
-        id: 'sd-100', name: 'SD-100', type: 'Handheld (On-body)',
+        id: 'sd-100', model3d: 'stardust', name: 'SD-100', type: 'Handheld (On-body)',
         description: 'Fully autonomous 2-way radio in L-band. SOS, BFT, text, voice PTT and file transfer. Omni-directional antenna for comms-on-the-walk.',
         image: media('689b585367ce6e2096a43d1d_3b4a5414c0703a964e1a358cbb88d288_sd_100%20with%20alpha.png'),
         drawing: '/media/sd-100-outline.svg',
         datasheet: STARDUST_DS,
         specs: [
           ['Op. temperature', '−30°C – 60°C'], ['Power', 'Internal'], ['Antenna', 'Passive'], ['Wireless interface', 'BLE + ATAK'],
-          ['Type', 'Handheld'], ['IP rating', 'IP67'], ['Dimensions', '95 × 57 × 14 mm'], ['Weight', '134.8 g device + 130.8 g antenna'],
+          ['Type', 'Handheld'], ['IP rating', 'IP67'], ['Dimensions', '96 × 59 × 15 mm'], ['Weight', '160 g device + 100 g antenna'],
           ['Interface', 'BLE + serial cable + tactical'], ['Applications', 'ATAK plugin, Commcrete C4I apps for PC & Android'],
         ],
       },
       {
-        id: 'sd-200', name: 'SD-200', type: 'Mobile (Vehicles)',
+        id: 'sd-200', model3d: 'sd-200', name: 'SD-200', type: 'Mobile (Vehicles)',
         description: 'The same radio for moving platforms, with wide voltage range and an omni-directional mobile antenna for comms-on-the-move.',
-        image: media('69d424146e0289aa824b1efd_Stardust-sd_200.png'),
-        drawing: '/media/sd-200-outline.svg',
+        image: '/media/stardust-sd200-top.webp',
+        drawing: '/media/sd-200-outline-top.svg',
         datasheet: STARDUST_DS,
         specs: [
           ['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Active'], ['Wireless interface', 'BLE + ATAK'],
-          ['Type', 'Platform (land, sea, air)'], ['IP rating', 'IP67'], ['Dimensions', '145 × 100 × 30 mm'], ['Weight', '755.6 g device + 268.2 g antenna'],
+          ['Type', 'Platform (land, sea, air)'], ['IP rating', 'IP67'], ['Dimensions', '145 × 100 × 43 mm'], ['Weight', '760 g device + 200 g antenna'],
           ['Interface', 'BLE + serial cable + tactical'], ['Applications', 'ATAK plugin, Commcrete C4I apps for PC & Android'],
         ],
       },
       {
-        id: 'afe-301', name: 'AFE-301', type: 'HQ Active Front End',
+        id: 'afe-301', model3d: 'afe-301', name: 'AFE-301', type: 'HQ Active Front End',
         description: 'Full-duplex active front end for the SD-301. Allows wide deployment and directional passive antennas for better HQ performance.',
         image: media('6982093306178eb7b0b3a797_sd_301%20FE-image.png'),
         drawing: '/media/afe-301-outline.svg',
         datasheet: STARDUST_DS,
         specs: [
-          ['Op. temperature', '−30°C – 60°C'], ['Power', 'DC over RF'], ['Antenna', 'Passive'], ['Dimensions', '165 × 115 × 35 mm'],
+          ['Op. temperature', '−30°C – 60°C'], ['Power', 'DC over RF'], ['Antenna', 'Passive'], ['IP rating', 'IP67'], ['Dimensions', '165 × 115 × 35 mm'], ['Weight', '750 g'],
         ],
       },
       {
-        id: 'sd-301', name: 'SD-301', type: 'HQ',
+        id: 'sd-301', model3d: 'sd-301', name: 'SD-301', type: 'HQ',
         description: 'For command and control posts: multi-carrier, full-duplex support that takes Stardust network efficiency to its top.',
-        image: media('69d42727b8db4e0edd894d42_440b9bb856d52cf7805f29edc67421bf_Stardust_300%20outlines-wide.png'),
-        drawing: '/media/sd-301-outline.svg',
+        image: '/media/sd-301-iso.webp',
+        drawing: '/media/sd-301-iso-outline.png',
         datasheet: STARDUST_DS,
         featured: true,
         specs: [
-          ['Op. temperature', '−10°C – 50°C'], ['Power', '12 V'], ['Antenna', 'Passive (FE-301)'], ['Interface', 'Ethernet'],
-          ['Type', 'HQ'], ['Dimensions', '482 × 275 × 45 mm'],
+          ['Op. temperature', '−30°C – 60°C'], ['Power', '12 V'], ['Antenna', 'Passive (FE-301)'], ['Interface', 'Ethernet'],
+          ['Type', 'HQ'], ['Dimensions', '482 × 250 × 44 mm'], ['Weight', '1,650 g'],
         ],
       },
     ],
@@ -177,11 +191,14 @@ export const products: Product[] = [
     name: 'Flipper',
     ghost: ['Flipper'],
     series: 'Flipper TS Series',
-    tagline: 'Turns any line-of-sight radio into beyond-line-of-sight SATCOM.',
+    tagline: 'Turns any line-of-sight radio into beyond‑line‑of‑sight SATCOM.',
     heroImages: ['/media/flipper-hero.png'],
+    heroWires: ['/media/wire/hts-100.svg'],
+    exploreImages: ['/media/explore-flipper.webp'],
+    heroModels: ['flipper'],
     intro: [
       'Ultra-compact frequency converter that bridges tactical radios and satellite links. It converts multi-band PTT radio frequencies (50–950 MHz) to L-band and keeps the radio’s full functionality, crypto and waveform.',
-      'Supports all waveforms: FM, NXDN, DMR, TETRA, P25, CVSD, ANDVT and more. Handheld for the dismounted operator, mobile for land, sea and air platforms, and an HQ version for long-distance deployment.',
+      'Supports all common constant-envelope waveforms: FM, P25, TETRA, DMR, dPMR, NXDN, 12K & 16K CVSD, ANDVT and more. Handheld for the dismounted operator, mobile for land, sea and air platforms, and an HQ version for long-distance deployment.',
     ],
     capabilities: [
       { label: 'Any radio', icon: 'radio' },
@@ -193,18 +210,19 @@ export const products: Product[] = [
     stats: [
       { value: '50–950 MHz', label: 'Radio input band' },
       { value: 'Up to 18 dB', label: 'Link budget' },
-      { value: '250 ms', label: 'Minimum latency' },
-      { value: '7', label: 'Waveforms supported, and more' },
+      { value: '250 ms', label: 'End-to-end latency' },
+      { value: '8', label: 'Waveforms supported, and more' },
     ],
     how: {
-      title: 'Your radio, now over satellite',
-      text: 'Flipper sits between the team’s existing radio and an L-band antenna. Operators keep the radio they trained on; the network now reaches beyond line of sight.',
-      kind: 'flow',
+      title: 'Your radio,\nnow over satellite',
+      text: 'Flipper connects the team’s own V/UHF radio to L-band tactical services on GEO satellites, for voice and data. Operators keep the radio they trained on; the link now reaches beyond line of sight.',
+      kind: 'embed',
+      embed: 'flipper-concept.html',
       items: [
-        { label: 'Tactical radio', note: 'FM · P25 · TETRA · DMR …' },
-        { label: 'Flipper', note: 'Multi-band → L-band' },
-        { label: 'L-band satellite', note: 'GEO' },
-        { label: 'HQ & other teams', note: 'One-to-many network' },
+        { label: 'Tactical radio', note: 'V/UHF · PTT' },
+        { label: 'Flipper', note: 'HTS on foot · VTS / MTS / ATS on platforms' },
+        { label: 'GEO satellite', note: 'L-band' },
+        { label: 'Another Flipper team', note: 'Radio to radio, beyond line of sight' },
       ],
     },
     useCases: [
@@ -213,17 +231,17 @@ export const products: Product[] = [
     ],
     modelsTitle: 'Flipper TS Series',
     models: [
-      { id: 'hts-100', name: 'HTS-100', type: 'Handheld (On-body)', description: 'For dismounted operators and first responders. Ultra-low SWaP.', image: media('6776af14b30c97c91fdcb98a_hts_100%20.png'), drawing: '/media/hts-100-outline.svg', datasheet: FLIPPER_DS,
-        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '6–14 V'], ['Antenna', 'Passive'], ['Band support', '50–950 MHz'], ['Dimensions', '96 × 59 × 14 mm']] },
-      { id: 'vts-300', name: 'VTS-300', type: 'Mobile (Vehicle)', description: 'For moving platforms, with an omni-directional mobile antenna for real comms-on-the-move.', image: media('6774ecc6372116ea34e1e27b_vts_300%20with%20alpha.png'), drawing: '/media/vts-300-outline.svg', datasheet: FLIPPER_DS,
-        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Active'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 50 mm']] },
-      { id: 'vts-301', name: 'VTS-301', type: 'HQ', description: 'Extended deployment up to 350 m from the antenna and a higher satellite link margin.', image: media('6774ecc68d6685452ce6d0b0_vts_301%20with%20alpha.png'), drawing: '/media/vts-301-outline.svg', datasheet: FLIPPER_DS,
-        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Directional'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 50 mm']] },
-      { id: 'mts-400', name: 'MTS-400', type: 'Maritime (Vessels)', description: 'Immersion and salt-water protection for the marine environment.', image: media('6774ecc5d2e80a786f855319_mts_400%20with%20alpha.png'), drawing: '/media/mts-400-outline.svg', datasheet: FLIPPER_DS,
-        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Active'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 50 mm']] },
-      { id: 'ats-500', name: 'ATS-500', type: 'Aeronautical (Aircraft)', description: 'For avionics, with an omni-directional antenna (passive with the ATS-502 front end).', image: media('6774ecc5b3fb42e0aa8dd7e1_ats_500%20with%20alpha.png'), drawing: '/media/ats-500-outline.svg', datasheet: FLIPPER_DS,
-        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Passive'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 50 mm']] },
-      { id: 'ats-502', name: 'ATS-502', type: 'Active Front End', description: 'Active RF front end for extended deployments and any L-band passive antenna.', image: media('69de27e2de11e05a52ab5602_Flipper-ats_502%20with%20alpha.png'), drawing: '/media/ats-502-outline.svg', datasheet: FLIPPER_DS,
+      { id: 'hts-100', model3d: 'flipper', name: 'HTS-100', type: 'Handheld (On-body)', description: 'For dismounted operators and first responders. Ultra-low SWaP.', image: media('6776af14b30c97c91fdcb98a_hts_100%20.png'), drawing: '/media/hts-100-outline.svg', datasheet: FLIPPER_DS,
+        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '6–14 V'], ['Antenna', 'Passive'], ['Band support', '50–950 MHz'], ['Dimensions', '96 × 59 × 14 mm'], ['Weight', '130 g']] },
+      { id: 'vts-300', model3d: 'vts-300', name: 'VTS-300', type: 'Mobile (Vehicle)', description: 'For moving platforms, with an omni-directional mobile antenna for real comms-on-the-move.', image: media('6774ecc6372116ea34e1e27b_vts_300%20with%20alpha.png'), drawing: '/media/vts-300-outline.svg', datasheet: FLIPPER_DS,
+        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Active'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 43 mm'], ['Weight', '950 g']] },
+      { id: 'vts-301', model3d: 'vts-301', name: 'VTS-301', type: 'HQ', description: 'Extended deployment up to 350 m from the antenna and a higher satellite link margin.', image: media('6774ecc68d6685452ce6d0b0_vts_301%20with%20alpha.png'), drawing: '/media/vts-301-outline.svg', datasheet: FLIPPER_DS,
+        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Directional'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 43 mm']] },
+      { id: 'mts-400', model3d: 'mts-400', name: 'MTS-400', type: 'Maritime (Vessels)', description: 'Immersion and salt-water protection for the marine environment.', image: media('6774ecc5d2e80a786f855319_mts_400%20with%20alpha.png'), drawing: '/media/mts-400-outline.svg', datasheet: FLIPPER_DS,
+        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Active'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 43 mm']] },
+      { id: 'ats-500', model3d: 'ats-500', name: 'ATS-500', type: 'Aeronautical (Aircraft)', description: 'For avionics, with an omni-directional antenna (passive with the FE-300 front end).', image: media('6774ecc5b3fb42e0aa8dd7e1_ats_500%20with%20alpha.png'), drawing: '/media/ats-500-outline.svg', datasheet: FLIPPER_DS,
+        specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Passive'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 43 mm']] },
+      { id: 'ats-502', model3d: 'ats-502', name: 'FE-300', type: 'Active Front End', description: 'Active RF front end for extended deployments and any L-band passive antenna.', image: media('69de27e2de11e05a52ab5602_Flipper-ats_502%20with%20alpha.png'), drawing: '/media/ats-502-outline.svg', datasheet: FLIPPER_DS,
         specs: [['Op. temperature', '−30°C – 60°C'], ['Power', 'By Flipper unit'], ['Front end', 'Active'], ['Band support', '50–950 MHz'], ['Dimensions', '115 × 100 × 40 mm']] },
     ],
     datasheet: FLIPPER_DS,

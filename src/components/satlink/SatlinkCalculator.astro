@@ -4,106 +4,62 @@
  * file (commcrete-link-calculator.html): same data, same logic, same look.
  * Data lives in src/data/satlink.ts, DOM logic in src/scripts/satlink-calculator.ts.
  */
-import hts100Wire from './wireframes/hts-100.svg?raw';
-import vts300Wire from './wireframes/vts-300.svg?raw';
-import vts301Wire from './wireframes/vts-301.svg?raw';
-import sd100Wire from './wireframes/sd-100.svg?raw';
-import sd200Wire from './wireframes/sd-200.svg?raw';
-import sd301Wire from './wireframes/sd-301.svg?raw';
-
-const WIRES: Record<string, string> = {
-  'HTS-100': hts100Wire, 'VTS-300': vts300Wire, 'VTS-301': vts301Wire,
-  'SD-100': sd100Wire, 'SD-200': sd200Wire, 'SD-301': sd301Wire,
-};
-const PHOTOS: Record<string, string> = {
-  'HTS-100': '/media/satlink/hts-100.png', 'VTS-300': '/media/satlink/vts-300.png', 'VTS-301': '/media/satlink/vts-301.png',
-  'SD-100': '/media/satlink/sd-100.png', 'SD-200': '/media/satlink/sd-200.png', 'SD-301': '/media/satlink/sd-301.png',
-};
-const FLIPPER = ['HTS-100', 'VTS-300', 'VTS-301'];
-const STARDUST = ['SD-100', 'SD-200', 'SD-301'];
 ---
 <div class="satlink">
-  <div class="config-row">
-    <div class="panel">
-      <div class="plabel">Waveform</div>
-      <div class="field">
-        <label>Select Waveform</label>
+  <!-- layout as in the current calculator: waveform across the top, then User A · User B · Signal Quality -->
+  <div class="panel panel-wf">
+    <div class="plabel">Waveform</div>
+    <div class="wf-row">
+      <div class="field wf-field">
+        <label for="waveform">Select Waveform</label>
         <select id="waveform"></select>
       </div>
-      <div class="chips" id="wfInfo"></div>
+      <div class="chips wf-chips" id="wfInfo"></div>
     </div>
+  </div>
 
+  <div class="config-row">
     {(['A', 'B'] as const).map((u) => (
       <div class="panel">
         <div class="plabel">{u === 'A' ? 'User A — Node Alpha' : 'User B — Node Beta'}</div>
+        {/* realistic 3D model of the chosen device: turns slowly, drag to rotate (photo where there is no model yet) */}
+        <div class="dimg" id={'box' + u} data-spin3d=""><img class="dview" id={'view' + u} alt="" /></div>
         <div class="field">
-          <label>Device Model</label>
-          <select id={'user' + u} style="display:none"></select>
-          <div class="model-picker-wrap" data-user={u}>
-            <div class="model-picker-trigger" id={'pickerTrigger' + u} data-user={u} tabindex="0">
-              <span id={'pickerLabel' + u}>Select model</span>
-              <svg class="trigger-arrow" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="#585654" stroke-width="1.5" fill="none" stroke-linecap="round" /></svg>
-            </div>
-            <div class="model-picker-dropdown" id={'pickerDrop' + u}>
-              <div class="model-picker-grid" id={'pickerGrid' + u}>
-                {FLIPPER.map((model) => (
-                  <div class="model-card" data-model={model}>
-                    <div class="model-card-img-wrap">
-                      <div class="wire" set:html={WIRES[model]} />
-                      <div class="real"><img src={PHOTOS[model]} alt="" loading="lazy" /></div>
-                    </div>
-                    <div class="model-card-name">{model}</div>
-                  </div>
-                ))}
-              </div>
-              <div class="model-picker-grid" id={'pickerGrid' + u + '_sd'} style="display:none">
-                {STARDUST.map((model) => (
-                  <div class="model-card" data-model={model}>
-                    <div class="model-card-img-wrap">
-                      <div class="wire" set:html={WIRES[model]} />
-                      <div class="real"><img src={PHOTOS[model]} alt="" loading="lazy" /></div>
-                    </div>
-                    <div class="model-card-name">{model}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <label for={'user' + u}>Device Model</label>
+          <select id={'user' + u}></select>
         </div>
         <div class="chips" id={'info' + u}></div>
       </div>
     ))}
-  </div>
-
-  <div class="rpanel" id="rp">
-    <div class="rempty" id="re">
-      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-        <circle cx="20" cy="20" r="18" stroke="#C8C0B5" stroke-width="1.5" />
-        <path d="M12 20h16M20 12v16" stroke="#C8C0B5" stroke-width="1.5" stroke-linecap="round" />
-      </svg>
-      Select a waveform and both device models to compute link quality
-    </div>
-    <div class="rgrid" id="rg">
-      <div class="sblock">
-        <div class="mlabel">Signal Quality</div>
-        <div class="srow">
-          <div class="sqname" id="sqn">—</div>
-          <div style="font-size:24px;font-weight:700" id="sm">—</div>
-        </div>
-        <div class="sbar"><div class="sfill" id="sf" /></div>
-        <div class="ssegs"><span>No Link</span><span>Weak</span><span>Moderate</span><span>Good</span><span>Very Good</span><span>Excellent</span><span>Superior</span></div>
+    <div class="panel panel-sq" id="rp">
+      <div class="plabel">Signal Quality</div>
+      <div class="rempty" id="re">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="18" stroke="#C8C0B5" stroke-width="1.5" />
+          <path d="M12 20h16M20 12v16" stroke="#C8C0B5" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        Select a waveform and both device models
       </div>
-      <div class="lboxes" style="align-self:center">
-        <div class="lbox">
-          <div class="lbox-lbl">A → B</div>
-          <div class="lbox-val" id="lab">—</div>
-          <div style="font-size:9px;color:var(--dim);margin-top:4px">dB margin</div>
+      <div class="sq-result" id="rg">
+        <div class="sq-main">
+          <div class="srow">
+            <div class="sqname" id="sqn">—</div>
+            <div class="sval" id="sm">—</div>
+          </div>
+          <div class="sbar" id="sbar"></div>
+          <div class="lboxes">
+            <div class="lbox">
+              <div class="lbox-lbl">A → B</div>
+              <div class="lbox-val" id="lab">—</div>
+            </div>
+            <div class="lbox">
+              <div class="lbox-lbl">B → A</div>
+              <div class="lbox-val" id="lba">—</div>
+            </div>
+          </div>
         </div>
-        <div class="lbox">
-          <div class="lbox-lbl">B → A</div>
-          <div class="lbox-val" id="lba">—</div>
-          <div style="font-size:9px;color:var(--dim);margin-top:4px">dB margin</div>
-        </div>
+        <!-- unit line sits in the same row as the devices' antenna / gain line -->
+        <div class="chips lsubs"><div>dB margin</div><div>dB margin</div></div>
       </div>
     </div>
   </div>
@@ -134,8 +90,24 @@ const STARDUST = ['SD-100', 'SD-200', 'SD-301'];
       </div>
     </div>
   </div>
+  <!-- fixed satellite values used in every margin above (from the original calculator) -->
+  <div class="satparams">
+    <span class="satp-lead">
+      Satellite: AF1 (Alphasat)
+      <span class="satp-info" tabindex="0" aria-label="About these values">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.3" /><circle cx="7" cy="4" r=".9" fill="currentColor" /><path d="M7 6.5v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /></svg>
+        <span class="satp-tip">These values are baked into every margin shown above. Real-world performance varies with weather, antenna pointing accuracy, and position within the satellite beam.</span>
+      </span>
+    </span>
+    <span class="satp-divider"></span>
+    <span class="satp-item">Tx Frequency (1650 MHz)</span>
+    <span class="satp-item">Rx Frequency (1550 MHz)</span>
+    <span class="satp-item">Off-Beam Loss (2 dB)</span>
+  </div>
 </div>
 
+<script type="importmap" is:inline>{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="/tools/bittel/spin-drag.js" is:inline></script>
 <script>
   import { initSatlinkCalculator } from '../../scripts/satlink-calculator';
   initSatlinkCalculator();
@@ -150,89 +122,111 @@ const STARDUST = ['SD-100', 'SD-200', 'SD-301'];
     color: var(--text);
   }
 
-  .config-row { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--s-border); }
+  /* layout (from the current calculator): waveform across the top, then three equal columns */
+  /* rows shared across the three columns (label · box · field · info line), so the Signal Quality boxes end level with the device fields */
+  .config-row { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto auto auto; }
+  .config-row > .panel { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
   @media (max-width: 760px) { .config-row { grid-template-columns: 1fr; } }
+  .panel { background: var(--s-card); padding: 24px; border: 1px solid var(--s-border); margin: 0 -1px -1px 0; }
+  .panel-wf { margin-right: 0; }
+  .wf-row { display: grid; grid-template-columns: calc(66.667% + 8px) 1fr; gap: 24px; align-items: center; } /* field ends on the User B | Signal Quality line, chips start with that column */
+  .wf-field { flex: 1; min-width: 0; }
+  .wf-chips { margin-top: 0; }
+  @media (max-width: 760px) { .wf-row { grid-template-columns: 1fr; gap: 12px; } }
+  .plabel { font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* shown inside the field (.dd-lbl) */
+  .dimg + .field { margin-top: -1px; } /* field sits on the box; its own top border (orange when open) covers the box edge */
+  .dimg + .field :global(.dd-btn) { position: relative; }
+  .dimg + .field :global(.dd-list) { top: auto; bottom: calc(100% + 6px); transform: translateY(6px); } /* device lists open upward, over the model */
+  .field :global(.dd-txt) { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .field :global(.dd-lbl) { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .field select { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; } /* kept for the logic; the .dd below is what you see */
 
-  .panel { background: var(--s-card); padding: 24px; border: 1px solid var(--s-border); margin: -1px; }
-  .plabel { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
-  .field label { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-weight: 500; }
-  .field select {
-    width: 100%; background: var(--s-bg); border: 1px solid var(--s-border-bright); color: var(--text);
-    font-family: var(--font-sans); font-size: 14px; font-weight: 500; padding: 10px 36px 10px 12px;
-    outline: none; appearance: none; cursor: pointer;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23585654' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 12px center; border-radius: 0;
+  /* custom dropdown */
+  .field { position: relative; }
+  .field :global(.dd-btn) {
+    width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+    background: var(--s-bg); border: 1px solid var(--s-border-bright); color: var(--text);
+    font: 500 18px/1.2 var(--font-sans); padding: 10px 14px; transition: border-color .2s, background .2s;
   }
-  .field select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--aglow); }
+  .field :global(.dd-btn:hover) { border-color: var(--text); }
+  .field :global(.dd.open .dd-btn), .field :global(.dd-btn:focus-visible) { border-color: var(--text); outline: none; }
+  .field :global(.dd-val) { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .field :global(.dd-thumb) { width: 40px; height: 40px; flex-shrink: 0; object-fit: cover; background: var(--black); }
+  .field :global(.dd-chev) { flex-shrink: 0; width: 26px; height: 26px; display: grid; place-items: center; border-left: 1px solid var(--s-border); margin-right: -4px; padding-left: 8px; box-sizing: content-box; transition: transform .25s; }
+  .field :global(.dd.open .dd-chev svg) { transform: rotate(180deg); }
+  .field :global(.dd-chev svg) { transition: transform .25s; }
+  .field :global(.dd-list) {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 20; max-height: 340px; overflow-y: auto;
+    background: var(--s-card); border: 1px solid var(--text); box-shadow: 0 18px 40px rgba(24, 26, 32, .18);
+    padding: 0; opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .18s, transform .18s;
+  }
+  .field :global(.dd.open .dd-list) { opacity: 1; transform: none; pointer-events: auto; }
+  .field :global(.dd-group) { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding: 12px 16px 6px; }
+  .field :global(.dd-opt) {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; background: none; border: 0;
+    font: 500 16px/1.2 var(--font-sans); color: var(--text); padding: 12px 16px; position: relative;
+  }
+  .field :global(.dd-opt:hover), .field :global(.dd-opt.hl) { background: var(--s-surface); }
+  .field :global(.dd-opt.sel::after) { content: ''; margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--text); flex-shrink: 0; }
   .chips { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; min-height: 24px; }
-  .chip { background: var(--s-surface); border: 1px solid var(--s-border); padding: 3px 10px; font-size: 11px; color: var(--muted); font-weight: 500; border-radius: 100px; }
+  .chip { background: var(--s-surface); border: 1px solid var(--s-border); padding: 3px 10px; font-size: 14px; color: var(--muted); font-weight: 500; }
   .chip span { color: var(--text); font-weight: 600; }
 
-  /* model picker */
-  .model-picker-wrap { position: static; }
-  .model-picker-trigger {
-    width: 100%; background: var(--s-bg); border: 1px solid var(--s-border-bright); color: var(--text);
-    font-family: var(--font-sans); font-size: 14px; font-weight: 500; padding: 10px 36px 10px 12px;
-    cursor: pointer; display: flex; align-items: center; justify-content: space-between; position: relative;
-  }
-  .model-picker-trigger:focus { outline: none; border-color: var(--accent); }
-  .model-picker-trigger .trigger-arrow { width: 12px; height: 8px; flex-shrink: 0; transition: transform .2s; }
-  .model-picker-trigger.open .trigger-arrow { transform: rotate(180deg); }
-  .model-picker-dropdown {
-    display: none; position: fixed; width: min(450px, 92vw); height: 220px;
-    background: #fff; border: 1px solid var(--s-border-bright); z-index: 50;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, .14); overflow: hidden;
-  }
-  .model-picker-dropdown.open { display: block; }
-  .model-picker-grid { display: grid; grid-template-columns: repeat(3, 1fr); height: 100%; }
-  .model-card {
-    background: #fff; padding: 16px 12px 10px; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
-    border-right: 1px solid var(--s-border);
-  }
-  .model-card:last-child { border-right: none; }
-  .model-card:hover { background: #f5f5f5; }
-  .model-card.selected { background: #f5f5f5; outline: 2px solid var(--accent); outline-offset: -2px; }
-  .model-card-img-wrap { width: 100%; flex: 1; position: relative; }
-  .model-card-img-wrap .wire { position: absolute; inset: 0; color: var(--text); transition: opacity .25s; }
-  .model-card-img-wrap .wire :global(svg) { width: 100%; height: 100%; }
-  .model-card-img-wrap .real { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; background: #111; }
-  .model-card-img-wrap .real img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; }
-  .model-card:hover .wire { opacity: 0; }
-  .model-card:hover .real { opacity: 1; }
-  .model-card-name { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #1b1b1b; text-align: center; }
+  /* device box: light square, dashed grid, 3D model turning slowly (drag to rotate) */
+  .dimg { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; background-color: var(--s-bg); border: 1px solid var(--s-border);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M47.5 0V48M0 47.5H48' fill='none' stroke='rgba(27,27,27,0.16)' stroke-dasharray='3 4'/%3E%3C/svg%3E");
+    background-position: center; }
+  .dimg::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(226, 220, 212, .75) 100%); }
+  .dview { display: none; } /* every device has a 3D model now; the photo is only the alt text */
+  .dimg :global(canvas.spin3d) { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: grab; touch-action: pan-y; opacity: 0; filter: drop-shadow(0 18px 22px rgba(24, 26, 32, .28)); transition: opacity .4s; pointer-events: none; }
+  .dimg:global(.spin3d-on) :global(canvas.spin3d) { opacity: 1; pointer-events: auto; }
+  .dimg:global(.spin3d-on) .dview { opacity: 0; }
+  .dimg:global(.grabbing) :global(canvas.spin3d) { cursor: grabbing; }
+  .dview:not([src]) { opacity: 0; }
 
-  /* results */
-  .rpanel { background: var(--s-card); border: 1px solid var(--s-border); border-left: 1px solid var(--s-border); padding: 28px; margin-top: 1px; }
-  .rempty { text-align: center; padding: 32px 0; color: var(--dim); font-size: 13px; }
-  .rempty svg { display: block; margin: 0 auto 16px; opacity: .6; }
-  .rgrid { display: none; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; }
-  .rgrid.show { display: grid; }
-  @media (max-width: 680px) { .rgrid { grid-template-columns: 1fr; } }
-  .mlabel { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; font-weight: 600; }
-  .srow { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-  .sqname { font-size: 24px; font-weight: 700; }
-  .sbar { height: 6px; background: var(--s-border); overflow: hidden; margin-bottom: 8px; }
-  .sfill { height: 100%; transition: width .6s cubic-bezier(.34, 1.56, .64, 1), background .3s; width: 0; }
-  .ssegs { display: flex; justify-content: space-between; font-size: 9px; color: var(--dim); font-weight: 500; }
-  .lboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .lbox { background: var(--s-surface); border: 1px solid var(--s-border); padding: 12px; }
-  .lbox-lbl { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-  .lbox-val { font-size: 20px; font-weight: 700; }
+  /* signal quality */
+  .rempty { grid-row: 2 / 5; text-align: center; color: var(--dim); font-size: 16px; line-height: 1.5; padding: 32px 0; }
+  .rempty svg { display: block; margin: 0 auto 12px; opacity: .6; }
+  .sq-result { display: none; }
+  .sq-result.show { display: contents; }
+  .sq-main { grid-row: 2 / 4; display: flex; flex-direction: column; }
+  .lsubs { display: grid; grid-template-columns: 1fr 1fr; }
+  .srow { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin-bottom: 16px; } /* quality name left, dB right */
+  .sqname { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1; transition: color .3s; }
+  .sval { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+  .sbar { display: flex; gap: 2px; margin-bottom: 20px; }
+  .sbar :global(.sseg) { flex: 1; height: 64px; background: #dad1c7; border: 1px solid #cbc0b4; transition: background .35s, border-color .35s; }
+  .lboxes { display: grid; grid-template-columns: 1fr 1fr; gap: 0; flex: 1; } /* fill the rest of the column's height */
+  .lbox { background: var(--s-surface); border: 1px solid var(--s-border); padding: 16px; display: flex; flex-direction: column; } /* label on top, number + unit at the bottom */
+  .lbox + .lbox { border-left: 0; } /* side by side, sharing one divider */
+  .lbox-lbl { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .lbox-val { font-size: 48px; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-top: auto; }
 
   /* table */
-  .ftable { background: var(--s-card); border: 1px solid var(--s-border); border-top: none; margin-top: 1px; }
+  .ftable { position: relative; background: var(--s-card); border: 1px solid var(--s-border); margin-top: 64px; }
+  .ftable::before { content: ''; position: absolute; left: -1px; right: -1px; top: -33px; height: 1px; background: var(--s-border-bright); } /* divider between the calculator and the table */
   .fth { padding: 14px 20px; border-bottom: 1px solid var(--s-border); background: var(--s-surface); cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
   .fth-toggle { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
   .ftitle { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   thead th { padding: 10px 16px; text-align: left; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--s-border); background: var(--s-surface); font-weight: 600; }
-  tbody tr { border-bottom: 1px solid var(--s-border); }
-  tbody tr:last-child { border-bottom: none; }
-  tbody tr.hl { background: rgba(239, 121, 70, .06); }
-  tbody td { padding: 10px 16px; font-weight: 400; }
-  .qbadge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; font-size: 10px; font-weight: 600; }
-  .qdot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  /* rows are built by the script, so they need :global to get these styles */
+  tbody :global(tr) { border-bottom: 1px solid var(--s-border); }
+  tbody :global(tr:last-child) { border-bottom: none; }
+  tbody :global(tr.hl) { background: rgba(239, 121, 70, .06); }
+  tbody :global(td) { padding: 16px 16px; font-weight: 400; text-align: left; vertical-align: middle; }
+  tbody :global(.qbadge) { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; font-size: 10px; font-weight: 600; }
+  tbody :global(.qdot) { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .satparams { position: relative; margin-top: 24px; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 16px; color: var(--muted); font-weight: 500; }
+  .satp-lead { font-size: 14px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 6px; letter-spacing: -.01em; }
+  .satp-divider { width: 1px; height: 14px; background: var(--s-border-bright); display: inline-block; }
+  .satp-item { white-space: nowrap; }
+  .satp-info { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); cursor: help; position: relative; transition: color .15s; }
+  .satp-info:hover, .satp-info:focus { color: var(--accent); outline: none; }
+  .satp-tip { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); background: #1b1b1b; color: #fff; padding: 10px 14px; font-size: 14px; font-weight: 400; line-height: 1.5; width: min(280px, 80vw); opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 5; }
+  .satp-tip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top-color: #1b1b1b; }
+  .satp-info:hover .satp-tip, .satp-info:focus .satp-tip { opacity: 1; }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--s-border); background: var(--s-surface); }
   .li { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 500; }
   .ld { width: 8px; height: 8px; flex-shrink: 0; }

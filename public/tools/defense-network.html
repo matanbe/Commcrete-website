@@ -92,6 +92,22 @@ const MODELS=[
    const rot=at(G(B(3.6,.025,.08,'dark'),at(B(3.6,.025,.08,'dark'),0,0,0,0,Math.PI/2,0)),.55,1.72,0);rot.userData.spinY=9;g.add(rot);
    [.42,-.42].forEach(z=>{g.add(at(Cy(.03,.03,1.9,'dark',8),.6,.2,z,0,0,Math.PI/2));g.add(rod(V(.2,.2,z),V(.3,.62,z*.6),.025));g.add(rod(V(1.0,.2,z),V(.85,.62,z*.6),.025))});
    g.userData.motion='sway';return g}],
+ ['blackhawk','Black Hawk','Air',()=>{const g=new THREE.Group();
+   // UH-60 style utility helicopter: boxy cabin, twin engines on the roof, 4-blade rotor, long boom, canted tail rotor, stabilator, fixed wheels
+   g.add(ext([[2.1,.68],[2.08,.86],[1.88,1.06],[1.5,1.26],[-.4,1.3],[-1.0,1.24],[-1.5,1.14],[-1.5,.98],[-.95,.56],[-.5,.46],[1.3,.46],[1.82,.52]],.6,'body',.12));
+   [-1,1].forEach(s=>{g.add(at(B(.5,.26,.02,'dark'),1.55,1.0,s*.43,0,0,-.5));g.add(at(B(.26,.24,.02,'dark'),.75,.98,s*.43));g.add(at(B(.26,.24,.02,'dark'),.4,.98,s*.43));g.add(at(B(.14,.2,.02,'dark'),1.08,.98,s*.43))});
+   g.add(at(B(1.7,.16,.5,'mid'),.2,1.4,0));
+   [-.25,.25].forEach(z=>{g.add(at(Cy(.15,.17,1.25,'body',14),-.1,1.58,z,0,0,Math.PI/2));g.add(at(Cy(.11,.13,.12,'dark',14),-.78,1.58,z,0,0,Math.PI/2))});
+   g.add(at(Cy(.07,.09,.34,'mid',10),.5,1.78,0));g.add(at(Cy(.16,.16,.1,'dark',12),.5,1.96,0));
+   const rot=at(G(...[0,1,2,3].map(i=>at(B(2.3,.025,.11,'dark'),1.15*Math.cos(i*Math.PI/2),0,-1.15*Math.sin(i*Math.PI/2),0,i*Math.PI/2,0))),.5,2.02,0);rot.userData.spinY=9;g.add(rot);
+   g.add(at(Cy(.1,.27,2.4,'body',14),-2.5,1.1,0,0,0,Math.PI/2));
+   g.add(at(ext([[0,0],[.42,0],[.6,.95],[.36,1.0]],.08,'body'),-3.75,1.08,0));
+   g.add(at(B(.36,.035,1.35,'body'),-3.35,1.05,0));
+   const tr=at(G(...[0,1,2,3].map(i=>at(B(.04,.62,.07,'acc'),0,0,0,0,0,i*Math.PI/4))),-3.32,1.78,.14,0,.35,0);tr.userData.spinZ=-18;g.add(tr);
+   [-1,1].forEach(s=>{g.add(at(Cy(.15,.15,.1,'dark',14),1.45,.15,s*.5,Math.PI/2,0,0));g.add(rod(V(1.45,.15,s*.47),V(1.3,.55,s*.36),.035,'mid'))});
+   g.add(at(Cy(.09,.09,.06,'dark',12),-3.15,.92,0,Math.PI/2,0,0));g.add(rod(V(-3.15,.92,0),V(-3.05,1.06,0),.025,'mid'));
+   g.add(lampsRow([[-3.6,2.05,0],[2.15,.75,0]]));
+   g.userData.motion='sway';return g}],
  ['fighter','Fighter jet','Air',()=>{const g=new THREE.Group();
    g.add(at(Cy(.21,.17,2.6,'body',16),0,0,0,0,0,Math.PI/2));
    g.add(at(m(new THREE.ConeGeometry(.21,.95,16),'body'),1.77,0,0,0,0,-Math.PI/2));
@@ -183,9 +199,17 @@ const MODELS=[
    [.9,-.9].forEach(x=>[.95,.75,.55].forEach(y=>g.add(at(B(.06,.12,.14,'mid'),x,y,0))));
    g.add(arcs(0,1.75,0,1.2));g.userData.yaw=-.5;return g}],
  ['flipper','Flipper','Devices',()=>{const g=new THREE.Group();
-   g.add(at(B(.9,1.5,.5,'body'),0,.75,0));g.add(at(B(.92,.05,.52,'mid'),0,1.3,0));g.add(at(B(.92,.05,.52,'mid'),0,.22,0));
-   g.add(at(Cy(.07,.07,.5,'mid',10),0,1.75,0));g.add(at(Cy(.42,.46,.16,'body',26),0,2.08,0));g.add(at(Sp(.42,'body',26,8,0,Math.PI/2),0,2.16,0));g.children[g.children.length-1].scale.y=.25;
-   const c=m(new THREE.TorusGeometry(.17,.03,8,24,Math.PI*1.6),'dark');c.position.set(0,.75,.26);c.rotation.z=Math.PI*.45;g.add(c);g.add(at(Sp(.04,'acc',8,6),.09,.92,.26));
+   // HTS-100 as in the STEP model: thin slab (59×96×14 mm), chamfered corners, SMA + TNC on top, Fischer plug below
+   g.add(ext([[-.36,0],[.36,0],[.45,.1],[.45,1.3],[.36,1.44],[.12,1.44],[.08,1.47],[-.08,1.47],[-.12,1.44],[-.36,1.44],[-.45,1.3],[-.45,.1]],.22,'body',.02));
+   g.add(at(B(.8,.02,.005,'mid'),0,1.18,.125));
+   [-.22,.2].forEach(x=>{const r=m(new THREE.TorusGeometry(.07,.012,6,20),'mid');r.position.set(x,1.3,.125);g.add(r)});
+   g.add(at(Cy(.045,.045,.1,'mid',10),-.22,1.51,0));g.add(at(Cy(.03,.03,.14,'mid',10),-.22,1.62,0));
+   g.add(at(Cy(.1,.1,.08,'mid',6),.2,1.5,0));g.add(at(Cy(.085,.085,.22,'mid',16),.2,1.65,0));g.add(at(Cy(.095,.095,.03,'mid',16),.2,1.72,0));
+   // L-band antenna screwed onto the TNC port: short mast + puck dome
+   g.add(at(Cy(.05,.05,1.4,'mid',10),.2,2.43,0));g.add(at(Cy(.34,.36,.1,'body',28),.2,3.17,0));const dm=at(Sp(.34,'body',28,8,0,Math.PI/2),.2,3.22,0);dm.scale.y=.28;g.add(dm);g.add(at(B(.74,.012,.012,'mid'),.2,3.17,0));
+   g.add(at(Cy(.06,.06,.12,'dark',12),0,-.06,0));
+   const c=m(new THREE.TorusGeometry(.12,.025,8,24,Math.PI*1.6),'dark');c.position.set(0,.75,.125);c.rotation.z=Math.PI*.45;g.add(c);g.add(at(Sp(.03,'acc',8,6),.07,.86,.125));
+   g.add(at(Sp(.025,'acc',8,6),.3,1.08,.12));
    g.userData.yaw=-.5;return g}],
  ['ptt','PTT radio','Devices',()=>{const g=new THREE.Group();
    g.add(ext([[-.45,0],[.45,0],[.45,2.1],[-.45,2.1]],.36,'body',.04));g.add(at(B(.62,.4,.04,'mid'),0,1.6,.2));
@@ -197,6 +221,14 @@ const MODELS=[
    [-1,1].forEach(s=>[.35,1.05].forEach(y=>{g.add(at(B(.3,.36,.08,'mid'),s*.85,y,-.12));g.add(at(Cy(.05,.05,.1,'dark',10),s*.9,y,-.12,Math.PI/2,0,0))}));
    [-.25,.3].forEach(x=>g.add(at(Cy(.07,.07,.18,'dark',12),x,1.5,0)));
    [.95,.72,.49].forEach(y=>g.add(at(B(.5,.07,.02,'dark'),0,y,.23)));g.userData.yaw=-.5;return g}],
+ ['vtsant','Flipper VTS + antenna','Devices',()=>{const g=new THREE.Group();
+   // vehicle/maritime/air Flipper box with its L-band antenna on a mast from the right top port (one unit)
+   g.add(ext([[-.7,0],[.7,0],[.7,1.4],[-.7,1.4]],.36,'body',.03));g.add(at(B(1.0,1.0,.04,'mid'),0,.7,.2));
+   [-1,1].forEach(s=>[.35,1.05].forEach(y=>{g.add(at(B(.3,.36,.08,'mid'),s*.85,y,-.12));g.add(at(Cy(.05,.05,.1,'dark',10),s*.9,y,-.12,Math.PI/2,0,0))}));
+   [-.25,.3].forEach(x=>g.add(at(Cy(.07,.07,.18,'dark',12),x,1.5,0)));
+   [.95,.72,.49].forEach(y=>g.add(at(B(.5,.07,.02,'dark'),0,y,.23)));
+   g.add(at(Cy(.05,.05,1.4,'mid',10),.3,2.29,0));g.add(at(Cy(.4,.42,.1,'body',28),.3,3.03,0));const dm=at(Sp(.4,'body',28,8,0,Math.PI/2),.3,3.08,0);dm.scale.y=.28;g.add(dm);g.add(at(B(.86,.012,.012,'mid'),.3,3.03,0));
+   g.userData.yaw=-.5;return g}],
  ['puck','Antenna puck','Devices',()=>{const g=new THREE.Group();
    g.add(at(Cy(.65,.68,.1,'mid',36),0,.05,0));const d=at(Sp(.62,'body',36,12,0,Math.PI/2),0,.1,0);d.scale.y=.6;g.add(d);g.add(at(Cy(.12,.12,.25,'dark',12),0,-.12,0));return g}],
  ['mast','Antenna mast','Devices',()=>{const g=new THREE.Group();
@@ -500,12 +532,12 @@ const VEH=[
 /* ================= 3D infographic builder ================= */
 const $=id=>document.getElementById(id);
 const STATE_EL=$('ccstate'),EDIT=!STATE_EL;
-const LIBG=[['Air',['helicopter','fighter','transport','crash']],['Military vehicles',['apc','tank','mrap','jeep','truck']],['Civilian vehicles',['pickup','landcruiser','van','boxtruck','ambulance','firetruck','police']],['Sea',['carrier','fac','mothership','patrol','boat','rib','sub']],['Space & base',['satellite','hq']],['People',['squad',...PEOPLE.map(p=>p[0])]],['Devices',['bittel','flipper','ptt','terminal','puck','mast']]];
+const LIBG=[['Air',['helicopter','blackhawk','fighter','transport','crash']],['Military vehicles',['apc','tank','mrap','jeep','truck']],['Civilian vehicles',['pickup','landcruiser','van','boxtruck','ambulance','firetruck','police']],['Sea',['carrier','fac','mothership','patrol','boat','rib','sub']],['Space & base',['satellite','hq']],['People',['squad',...PEOPLE.map(p=>p[0])]],['Devices',['bittel','flipper','ptt','terminal','vtsant','puck','mast']]];
 const NAMES=Object.fromEntries([...MODELS.map(M=>[M[0],M[1]]),...PEOPLE,...VEH.map(v=>[v[0],v[1]]),['squad','Ground soldiers']]);
-const SIZE={helicopter:2.6,fighter:2.4,transport:3.4,crash:2.6,satellite:2.2,hq:3,apc:2.4,tank:2.6,mrap:2.4,jeep:2.2,truck:2.8,pickup:2.2,landcruiser:2.1,van:2.2,boxtruck:2.6,ambulance:2.4,firetruck:2.9,police:2.1,carrier:7,fac:3.2,mothership:4.2,patrol:3.2,boat:2.4,rib:1.8,sub:3.6,bittel:.6,flipper:.6,ptt:.45,terminal:.6,puck:.45,mast:2.6};
-const ALT={helicopter:2.2,fighter:3.2,transport:3.6,satellite:5.5};
+const SIZE={helicopter:2.6,blackhawk:2.8,fighter:2.4,transport:3.4,crash:2.6,satellite:2.2,hq:3,apc:2.4,tank:2.6,mrap:2.4,jeep:2.2,truck:2.8,pickup:2.2,landcruiser:2.1,van:2.2,boxtruck:2.6,ambulance:2.4,firetruck:2.9,police:2.1,carrier:7,fac:3.2,mothership:4.2,patrol:3.2,boat:2.4,rib:1.8,sub:3.6,bittel:.6,flipper:.6,ptt:.45,terminal:.6,vtsant:.6,puck:.45,mast:2.6};
+const ALT={helicopter:2.2,blackhawk:2.2,fighter:3.2,transport:3.6,satellite:5.5};
 const ISP=k=>PP[k]!==undefined||k==='squad';
-const VIEWS={iso:[1,.82,1],tq:[1,.5,.55],low:[1,.28,.7],top:[.25,1,.35]};
+const VIEWS={iso:[1,.82,1],tq:[1,.5,.55],low:[1,.28,.7],ground:[1,.07,.75],top:[.25,1,.35]};
 const TAU=Math.PI*2,sin=(t,p,ph=0)=>Math.sin(t/p*TAU+ph);
 const uid=()=>Math.random().toString(36).slice(2,8);
 
@@ -692,15 +724,36 @@ function relinkFor(itId){st.links.forEach(l=>{if(l.a===itId||l.b===itId)buildLin
 /* ---------- labels & caption ---------- */
 const labels=$('labels');
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function drawLabels(){labels.innerHTML=st.items.filter(i=>i.showLabel!==false&&(i.label||i.sub)).map(i=>`<div class="tag${sel===i.id?' sel':''}" data-i="${i.id}"><b>${esc(i.label)}</b>${i.sub?`<span>${esc(i.sub)}</span>`:''}</div>`).join('')
+function drawLabels(){labels.innerHTML=st.items.filter(i=>i.showLabel!==false&&(i.label||i.sub)).map(i=>`<div class="tag${sel===i.id?' sel':''}${i.img?' has-pic':''}" data-i="${i.id}"><b>${esc(i.label)}</b>${i.sub?`<span>${esc(i.sub)}</span>`:''}</div>`).join('')
   +st.links.filter(l=>l.label).map(l=>`<div class="tag lk" data-l="${l.id}"><b>${esc(l.label)}</b></div>`).join('')}
-function drawCap(){$('cap').innerHTML=(st.kicker?`<div class="k"><i></i>${esc(st.kicker)}</div>`:'')+(st.title?`<h1>${esc(st.title)}</h1>`:'')+(st.sub?`<p>${esc(st.sub)}</p>`:'');stage.classList.toggle('clear',st.bg==='clear')}
+function drawCap(){if(new URLSearchParams(location.search).has('nocap')){$('cap').style.display='none';return}{const fa=st.fitArea;$('cap').style.maxWidth=fa&&fa[0]>.15?`calc(${fa[0]*100}% - 2rem)`:''}$('cap').innerHTML=(st.kicker?`<div class="k"><i></i>${esc(st.kicker)}</div>`:'')+(st.title?`<h1 style="white-space:pre-line">${esc(st.title)}</h1>`:'')+(st.sub?`<p>${esc(st.sub)}</p>`:'');stage.classList.toggle('clear',st.bg==='clear')}
 const _p=new THREE.Vector3();
 function project(v){_p.copy(v).project(cam);return [(_p.x+1)/2*stage.clientWidth,(1-_p.y)/2*stage.clientHeight]}
 function placeLabels(){labels.querySelectorAll('.tag').forEach(el=>{let v;
   if(el.dataset.i){const it=st.items.find(i=>i.id===el.dataset.i);if(!it)return;v=anchor(it);v.y+=.15+(it.pulse?.4:0)}
   else{const L=LN[el.dataset.l];if(!L)return;v=L.curve.getPoint(.5).applyAxisAngle(new THREE.Vector3(0,1,0),world.rotation.y)}
-  const [x,y]=project(v);el.style.left=x+'px';el.style.top=y+'px'})}
+  const [x,y]=project(v);el.style.left=x+'px';el.style.top=y+'px'});placePop()}
+
+
+/* ---------- device popup: click an item with a picture to open a small card ---------- */
+const DEV_PICS=[["", "None"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6776af14b30c97c91fdcb98a_hts_100%20.png", "HTS-100"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc6372116ea34e1e27b_vts_300%20with%20alpha.png", "VTS-300"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc68d6685452ce6d0b0_vts_301%20with%20alpha.png", "VTS-301"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc5d2e80a786f855319_mts_400%20with%20alpha.png", "MTS-400"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc5b3fb42e0aa8dd7e1_ats_500%20with%20alpha.png", "ATS-500"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/69de27e2de11e05a52ab5602_Flipper-ats_502%20with%20alpha.png", "FE-300"], ["/media/bittel-civilian-alpha.png", "Bittel BT-100"], ["/media/stardust-sd100-civilian-alpha.png", "Stardust SD-100"]];
+const popCss=document.createElement('style');popCss.textContent=`#pop{position:absolute;z-index:5;width:200px;transform:translate(-50%,calc(-100% - 30px));background:#1c1e24;box-shadow:0 12px 30px rgba(0,0,0,.45);border:1px solid rgba(226,220,212,.25);padding:12px 12px 10px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font-family:inherit}
+#pop.on{opacity:1;pointer-events:auto;transform:translate(-50%,calc(-100% - 38px))}
+#pop img{display:block;width:100%;height:130px;object-fit:contain;margin-bottom:8px}
+#pop b{display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink,#e2dcd4)}
+#pop span{display:block;font-size:10px;letter-spacing:.06em;color:var(--mut,#9a958e);margin-top:2px}
+#pop i{position:absolute;top:4px;right:8px;font-style:normal;font-size:14px;color:var(--mut,#9a958e);cursor:pointer}
+#pop::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:inherit;border-right:inherit;border-bottom:inherit;transform:translateX(-50%) rotate(45deg)}
+.tag.has-pic{pointer-events:auto;cursor:pointer}.tag.has-pic b::after{content:" +";color:var(--acc)}`;document.head.append(popCss);
+const pop=document.createElement('div');pop.id='pop';stage.append(pop);let popId=null;
+function openPop(id){const it=st.items.find(i=>i.id===id);if(!it||!it.img){closePop();return}
+  popId=id;pop.innerHTML=`<i>×</i><img src="${esc(it.img)}" alt=""><b>${esc(it.label||NAMES[it.k]||'')}</b>${it.sub?`<span>${esc(it.sub)}</span>`:''}`;pop.classList.add('on');placePop()}
+function closePop(){popId=null;pop.classList.remove('on')}
+function placePop(){if(!popId)return;const it=st.items.find(i=>i.id===popId);if(!it)return closePop();const v=anchor(it);v.y+=.15+(it.pulse?.4:0);const [x,y]=project(v);pop.style.left=x+'px';pop.style.top=y+'px'}
+pop.addEventListener('click',e=>{if(e.target.tagName==='I')closePop()});
+labels.addEventListener('click',e=>{const t=e.target.closest('.tag.has-pic');if(t)openPop(t.dataset.i)});
+if(!EDIT){cv.addEventListener('click',e=>{const p=pick(e);if(p&&p.item&&st.items.find(i=>i.id===p.item)?.img)openPop(p.item);else closePop()});
+  cv.addEventListener('pointermove',e=>{const p=pick(e);cv.style.cursor=p&&p.item&&st.items.find(i=>i.id===p.item)?.img?'pointer':''})}
 
 /* ---------- rebuild ---------- */
 function rebuildAll(){applyTheme();Object.keys(NODES).forEach(dropItem);Object.keys(LN).forEach(dropLink);st.items.forEach(buildItem);st.links.forEach(buildLink);drawLabels();drawCap();buildTerrain()}
@@ -716,8 +769,8 @@ function fit(){if(!st.items.length){st.zoom=1;st.tx=st.tz=0;return}
   st.zoom=1;st.tx=st.tz=0;camUpdate();cam.updateMatrixWorld();
   const vs=pts.map(p=>p.clone().applyMatrix4(cam.matrixWorldInverse)),xs=vs.map(v=>v.x),ys=vs.map(v=>v.y);
   const W=stage.clientWidth,H=stage.clientHeight,a=W/H,w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
-  const need=Math.max(h*1.55,w*1.25/a);st.zoom=12/need;
-  const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2+h*.08;
+  const fa=st.fitArea||[0,1],aw=a*(fa[1]-fa[0]),need=Math.max(h*1.55,w*1.25/aw);st.zoom=12/need*(st.fitZoom||1);
+  const cx=(Math.max(...xs)+Math.min(...xs))/2-w*(st.fitDx||0)-((fa[0]+fa[1])/2-.5)*(12/st.zoom)*a-(st.fitPx||0)*(12/st.zoom)/H,cy=(Math.max(...ys)+Math.min(...ys))/2+h*.08-h*(st.fitDy||0);
   const right=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
   const shift=right.multiplyScalar(cx).add(up.multiplyScalar(cy));const dir=new THREE.Vector3(...VIEWS[st.view]).normalize();
   const k=shift.y/dir.y;shift.addScaledVector(dir,-k);st.tx=shift.x;st.tz=shift.z;camUpdate();save()}
@@ -807,7 +860,7 @@ function terrPanel(){const T=TT(),t=T.type;let h=`<hr><h3>Terrain</h3>`+F.sel('t
   return h}
 function panel(){if(!EDIT)return;const P=$('insp'),it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);let h='';
   if(it){h=`<h3>${esc(NAMES[it.k])}</h3>`+F.txt('label','Label',it.label)+F.txt('sub','Second line',it.sub)+F.ck('showLabel','Show label',it.showLabel!==false)+F.ck('pulse','Signal pulse',it.pulse)
-    +F.rng('yaw','Rotation',it.yaw||0,-3.14,3.14,.01)+F.rng('scale','Size',it.scale||1,.4,2.5,.05)+F.rng('alt','Altitude',it.alt||0,0,it.k==='satellite'?20:10,.05)
+    +F.sel('img','Popup picture (on click)',it.img||'',DEV_PICS)+(it.img?'<div class="row"><button data-a="pop">Preview popup</button></div>':'')+F.rng('yaw','Rotation',it.yaw||0,-3.14,3.14,.01)+F.rng('scale','Size',it.scale||1,.4,5,.05)+F.rng('alt','Altitude',it.alt||0,0,it.k==='satellite'?20:10,.05)
     +`<div class="row"><button data-a="dup">Duplicate</button><button data-a="link">Link from here</button><button data-a="linkall">Link to all</button>${ISP(it.k)&&st.items.filter(i=>ISP(i.k)).length>1?'<button data-a="merge">Merge all soldiers into one unit</button>':''}<button data-a="del">Delete</button></div>`}
   else if(l){const A=st.items.find(i=>i.id===l.a),B=st.items.find(i=>i.id===l.b);h=`<h3>Link</h3><p class="note">${esc(A?.label||NAMES[A?.k])} → ${esc(B?.label||NAMES[B?.k])}</p>`
     +F.txt('label','Label',l.label)+F.sel('style','Line',l.style,[['solid','Solid'],['dashed','Dashed']])+F.ck('flow','Animated signal',l.flow!==false)+F.ck('both','Both directions',l.both)
@@ -819,10 +872,10 @@ function panel(){if(!EDIT)return;const P=$('insp'),it=st.items.find(i=>i.id===se
 if(EDIT){
 $('insp').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;
   const it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);
-  if(it){it[k]=v;if(['yaw','scale','alt','pulse'].includes(k)){placeItem(it);relinkFor(it.id)}drawLabels()}
+  if(it){it[k]=v;if(['yaw','scale','alt','pulse'].includes(k)){placeItem(it);relinkFor(it.id)}drawLabels();if(k==='img'){panel();if(v)openPop(it.id);else closePop()}}
   else if(l){l[k]=v;if(['style','arc'].includes(k))buildLink(l);drawLabels()}
   else if(k.startsWith('t_')){st.terrain=Object.assign({},TT(),{[k.slice(2)]:v});terrDirty();if(k==='t_type')panel()}else{st[k]=v;drawCap();if(k==='grid')buildTerrain();if(k==='bg')rebuildAll()}save()});
-$('insp').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);
+$('insp').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);if(a==='pop'&&it){openPop(it.id);return}
   if(a==='del')del();
   if(a==='dup'&&it){const c=Object.assign({},it,{id:uid(),x:it.x+1.5,z:it.z+1.5});st.items.push(c);buildItem(c);sel=c.id;drawLabels();commit();panel()}
   if(a==='link'&&it){setConnect(true);linkFrom=it.id;hint('<b>Connect:</b> click the item to link to.')}

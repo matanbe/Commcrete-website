@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Commcrete · 3D infographic builder</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style id="stagecss">
 :root{color-scheme:dark;--bg:#141519;--panel:#181a20;--ink:#e2dcd4;--mut:#b3b0a9;--line:rgba(226,220,212,.12);--acc:#EF7946;--bgA:rgba(24,26,32,.85)}
 *{box-sizing:border-box;min-width:0}
@@ -21,11 +21,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Space Grotes
 .tag.lk b{color:var(--acc);font-size:10px;background:var(--bgA);padding:1px 6px}
 .tag.sel b{color:var(--acc)}
 #cap{position:absolute;left:28px;top:28px;pointer-events:none;max-width:33%}
-#cap h1{margin:0 0 .5rem;font-size:clamp(26px,3vw,42px);line-height:1.15;font-weight:300;text-wrap:balance}
-#cap p{margin:0;font-size:clamp(14px,1.1vw,18px);line-height:1.3;color:var(--mut)}
+#cap h1{margin:0 0 .5rem;font-size:clamp(26px,calc(2.6 * (13px + .208vw)),42px);line-height:1.15;font-weight:300;color:#e6e1da;text-wrap:balance}
+#cap p{margin:0;font-size:clamp(14px,1.34vw,20px);line-height:1.6;color:var(--mut)}
 #cap .k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:6px;display:flex;gap:7px;align-items:center}
 #cap .k i{width:7px;height:7px;background:var(--acc)}
-body.embed{background:transparent}body.embed #stage{position:fixed;inset:0}
+body.embed{background:transparent}body.embed #stage{position:fixed;inset:0}#stage{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M43.5 0V44M0 43.5H44' fill='none' stroke='rgba(255,255,255,0.08)' stroke-dasharray='3 4'/%3E%3C/svg%3E");background-size:44px 44px;background-position:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <style>
@@ -42,9 +42,17 @@ button:hover{border-color:rgba(217,211,201,.35)}
 button.on,button.pri{background:var(--acc);border-color:var(--acc);color:#141519;font-weight:600}
 :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .app{display:grid;grid-template-columns:220px 1fr 280px;min-height:0}
+.app.lib-off{grid-template-columns:0 1fr 280px}.app.insp-off{grid-template-columns:220px 1fr 0}.app.lib-off.insp-off{grid-template-columns:0 1fr 0}
+.app.lib-off aside.l,.app.insp-off aside.r{display:none}
+@media(min-width:901px){.app>aside.l{grid-column:1}.app>#stage{grid-column:2}.app>aside.r{grid-column:3}}
+#bLib,#bInsp{min-width:30px;padding-inline:8px}#bLib.off,#bInsp.off{color:var(--mut)}
 aside{overflow:auto;border-right:1px solid var(--line);padding:6px 0 20px}
 aside.r{border-right:0;border-left:1px solid var(--line);padding:14px}
-.lg{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 14px 6px}
+.lg{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;height:auto;cursor:pointer;text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 14px 6px}
+.lg:hover{color:var(--ink)}
+.lg::after{content:'';width:6px;height:6px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-right:2px}
+.lgw.closed .lg::after{transform:rotate(-45deg)}
+.lgw.closed .lgb{display:none}
 .lb{display:block;width:100%;text-align:left;background:none;border:0;height:auto;padding:6px 14px;color:var(--ink)}
 .lb:hover{background:#1e2026;color:var(--acc)}
 .lb::before{content:"+ ";color:var(--mut)}
@@ -70,13 +78,15 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 </head>
 <body>
 <header>
+  <button id="bLib" title="Show / hide the model library">◧</button>
   <h2><i></i>Commcrete · 3D infographic builder</h2>
   <select id="preset" aria-label="Presets"></select>
   <button id="bConnect" title="Click two items to link them">Connect</button>
   <button id="bFit">Fit view</button>
-  <select id="view" aria-label="Camera"><option value="iso">Isometric</option><option value="tq">Three-quarter</option><option value="low">Low angle</option><option value="top">Top-down</option></select>
+  <select id="view" aria-label="Camera"><option value="iso">Isometric</option><option value="tq">Three-quarter</option><option value="low">Low angle</option><option value="ground">Ground level</option><option value="top">Top-down</option></select>
   <button id="bPng">PNG</button>
   <button id="bHtml" class="pri">Export embed</button>
+  <button id="bInsp" title="Show / hide the inspector">◨</button>
 </header>
 <div class="app">
   <aside class="l" id="lib" aria-label="Model library"></aside>
@@ -153,6 +163,22 @@ const MODELS=[
    const rot=at(G(B(3.6,.025,.08,'dark'),at(B(3.6,.025,.08,'dark'),0,0,0,0,Math.PI/2,0)),.55,1.72,0);rot.userData.spinY=9;g.add(rot);
    [.42,-.42].forEach(z=>{g.add(at(Cy(.03,.03,1.9,'dark',8),.6,.2,z,0,0,Math.PI/2));g.add(rod(V(.2,.2,z),V(.3,.62,z*.6),.025));g.add(rod(V(1.0,.2,z),V(.85,.62,z*.6),.025))});
    g.userData.motion='sway';return g}],
+ ['blackhawk','Black Hawk','Air',()=>{const g=new THREE.Group();
+   // UH-60 style utility helicopter: boxy cabin, twin engines on the roof, 4-blade rotor, long boom, canted tail rotor, stabilator, fixed wheels
+   g.add(ext([[2.1,.68],[2.08,.86],[1.88,1.06],[1.5,1.26],[-.4,1.3],[-1.0,1.24],[-1.5,1.14],[-1.5,.98],[-.95,.56],[-.5,.46],[1.3,.46],[1.82,.52]],.6,'body',.12));
+   [-1,1].forEach(s=>{g.add(at(B(.5,.26,.02,'dark'),1.55,1.0,s*.43,0,0,-.5));g.add(at(B(.26,.24,.02,'dark'),.75,.98,s*.43));g.add(at(B(.26,.24,.02,'dark'),.4,.98,s*.43));g.add(at(B(.14,.2,.02,'dark'),1.08,.98,s*.43))});
+   g.add(at(B(1.7,.16,.5,'mid'),.2,1.4,0));
+   [-.25,.25].forEach(z=>{g.add(at(Cy(.15,.17,1.25,'body',14),-.1,1.58,z,0,0,Math.PI/2));g.add(at(Cy(.11,.13,.12,'dark',14),-.78,1.58,z,0,0,Math.PI/2))});
+   g.add(at(Cy(.07,.09,.34,'mid',10),.5,1.78,0));g.add(at(Cy(.16,.16,.1,'dark',12),.5,1.96,0));
+   const rot=at(G(...[0,1,2,3].map(i=>at(B(2.3,.025,.11,'dark'),1.15*Math.cos(i*Math.PI/2),0,-1.15*Math.sin(i*Math.PI/2),0,i*Math.PI/2,0))),.5,2.02,0);rot.userData.spinY=9;g.add(rot);
+   g.add(at(Cy(.1,.27,2.4,'body',14),-2.5,1.1,0,0,0,Math.PI/2));
+   g.add(at(ext([[0,0],[.42,0],[.6,.95],[.36,1.0]],.08,'body'),-3.75,1.08,0));
+   g.add(at(B(.36,.035,1.35,'body'),-3.35,1.05,0));
+   const tr=at(G(...[0,1,2,3].map(i=>at(B(.04,.62,.07,'acc'),0,0,0,0,0,i*Math.PI/4))),-3.32,1.78,.14,0,.35,0);tr.userData.spinZ=-18;g.add(tr);
+   [-1,1].forEach(s=>{g.add(at(Cy(.15,.15,.1,'dark',14),1.45,.15,s*.5,Math.PI/2,0,0));g.add(rod(V(1.45,.15,s*.47),V(1.3,.55,s*.36),.035,'mid'))});
+   g.add(at(Cy(.09,.09,.06,'dark',12),-3.15,.92,0,Math.PI/2,0,0));g.add(rod(V(-3.15,.92,0),V(-3.05,1.06,0),.025,'mid'));
+   g.add(lampsRow([[-3.6,2.05,0],[2.15,.75,0]]));
+   g.userData.motion='sway';return g}],
  ['fighter','Fighter jet','Air',()=>{const g=new THREE.Group();
    g.add(at(Cy(.21,.17,2.6,'body',16),0,0,0,0,0,Math.PI/2));
    g.add(at(m(new THREE.ConeGeometry(.21,.95,16),'body'),1.77,0,0,0,0,-Math.PI/2));
@@ -177,11 +203,61 @@ const MODELS=[
    [.3,-.3].forEach(z=>g.add(at(Cy(.12,.12,.12,'dark',14),.1,.52,z,Math.PI/2,0,0)));g.add(at(Cy(.1,.1,.1,'dark',14),1.4,.56,0,Math.PI/2,0,0));
    g.userData.motion='float';return g}],
  ['crash','Downed aircraft','Air',()=>{const g=new THREE.Group();
-   g.add(at(Cy(1.9,1.9,.08,'mid',40),0,-.04,0));
-   const j=MODELS[1][3]();j.scale.setScalar(.85);j.rotation.set(.25,.5,-.35);j.position.set(.2,.25,0);j.traverse(o=>{if(o.userData.burner)o.visible=false});g.add(j);
-   const f=flame(1.1);f.position.set(-.3,0,.4);g.add(f);const f2=flame(.7);f2.position.set(.5,0,-.3);g.add(f2);
-   const sm=new THREE.Group();sm.userData.smoke=true;for(let i=0;i<7;i++){const p=Sp(.22,'mid',12,8);p.userData.ph=i/7;sm.add(p)}sm.position.set(-.2,.4,.3);g.add(sm);
+   // no ground disc; the wreck itself is orange so it reads as the incident, with several fires around it
+   const j=MODELS[3][3]();j.scale.setScalar(.62);j.rotation.set(.12,.5,-.18);j.position.set(.1,.15,0);j.traverse(o=>{if(o.userData.burner)o.visible=false;if(o.isMesh&&o.userData.k&&o.userData.k!=='dark'){o.material=TOON.acc;o.userData.k='acc'}});g.add(j);
+   [[1.5,-.2,.3],[.8,.9,-.4],[.5,-1.4,.5]].forEach(([sc,x,z])=>{const f=flame(sc);f.position.set(x,.1,z);g.add(f)});
+   const sm=new THREE.Group();sm.userData.smoke=true;for(let i=0;i<7;i++){const q=Sp(.3,'mid',12,8);q.userData.ph=i/7;sm.add(q)}sm.position.set(-.1,.5,.2);sm.scale.setScalar(1.4);g.add(sm);
    [[.9,.04,.7],[-1,.04,-.5],[1.2,.04,-.6]].forEach(p=>g.add(at(B(.25,.06,.14,'dark'),...p,0,p[0],0)));
+   g.traverse(o=>{if(o.userData.flame||o.userData.smoke)o.userData.slow=true});
+   return g}],
+ ['storm','Storm cloud','Incidents',()=>{const g=new THREE.Group();
+   // a puffy cloud that is round top and bottom (mirrored puffs), with fine rain falling to the ground
+   const c=new THREE.Group();
+   [[0,0,0,.95],[-.95,-.05,.05,.7],[.95,.02,-.05,.72],[-.45,.38,-.1,.62],[.45,.4,.1,.6],[-.45,-.38,.1,.58],[.45,-.36,-.1,.6],[-1.6,0,0,.42],[1.62,-.02,0,.44]].forEach(([x,y,z,r])=>c.add(at(Sp(r,'dark',22,14),x,y,z)));
+   c.children.forEach(o=>o.userData.soft=true);
+   c.scale.set(1,.82,.7);c.position.y=4.3;c.userData.motion='float';g.add(c);
+   const rain=new THREE.Group();rain.userData.rain=true;for(let i=0;i<34;i++){const a=i*2.399,rr=.15+((i*37)%23)/23*1.3,q=B(.0012,.22,.0012,'mid');q.material=RAINM;q.userData.raw=true;q.userData.noOut=true;q.userData.ph=((i*53)%97)/97;q.userData.y0=3.6;q.userData.len=14;q.position.set(Math.cos(a)*rr*1.1,3.6,Math.sin(a)*rr*.5);rain.add(q)}g.add(rain);
+   return g}],
+ ['sattrailer','SATCOM trailer','Space & base',()=>{const g=new THREE.Group();
+   // tandem-axle trailer: frame, corner jacks, cabinet, tilted solar array on posts, tall mast with a dome antenna and a whip
+   [.78,-.78].forEach(z=>g.add(at(B(4.6,.12,.1,'mid'),.3,.72,z)));[-1.9,-.6,.7,2.2].forEach(x=>g.add(at(B(.08,.1,1.56,'mid'),x,.72,0)));
+   g.add(at(B(4.2,.05,1.5,'mid'),.3,.8,0));
+   g.add(rod(V(-1.95,.72,.75),V(-3.4,.66,0),.045,'mid'));g.add(rod(V(-1.95,.72,-.75),V(-3.4,.66,0),.045,'mid'));g.add(at(B(.35,.12,.16,'dark'),-3.55,.66,0));
+   g.add(at(Cy(.04,.04,.6,'dark',8),-3.1,.36,0));g.add(at(Cy(.09,.09,.07,'dark',14),-3.1,.08,0,Math.PI/2,0,0));
+   [[-2.1,.82],[-2.1,-.82],[2.5,.82],[2.5,-.82]].forEach(([x,z])=>{g.add(at(Cy(.035,.035,.78,'dark',8),x,.39,z));g.add(at(B(.18,.03,.18,'dark'),x,.015,z))});
+   [.9,1.75].forEach(x=>[.9,-.9].forEach(z=>{g.add(at(Cy(.38,.38,.24,'dark',22),x,.38,z,Math.PI/2,0,0));g.add(at(Cy(.17,.17,.26,'mid',16),x,.38,z,Math.PI/2,0,0))}));
+   [.9,-.9].forEach(z=>g.add(at(B(1.5,.05,.3,'mid'),1.32,.82,z)));
+   g.add(at(B(2.3,1.15,1.25,'body'),.75,1.4,0));g.add(at(B(.02,1,.9,'dark'),-.41,1.4,0));[.2,1.3].forEach(x=>g.add(at(B(.02,.95,.02,'dark'),x,1.4,.63)));
+   [[-.55,.75],[-.55,-.75],[2.1,.75],[2.1,-.75]].forEach(([x,z])=>g.add(at(Cy(.035,.035,x<0?1.95:1.25,'mid',8),x,.8+(x<0?1.95:1.25)/2,z)));
+   const sp=new THREE.Group();sp.add(at(B(3.4,.05,1.95,'dark'),0,0,0));[-1.27,-.42,.42,1.27].forEach(x=>sp.add(at(B(.02,.06,1.95,'mid'),x,.01,0)));sp.add(at(B(3.4,.06,.02,'mid'),0,.01,0));sp.position.set(.78,2.42,0);sp.rotation.z=-.24;g.add(sp);
+   // telescoping mast in three sections, guy wires, a head with three sector panels, a dome and two whips
+   const mx=-2.05;g.add(at(Cy(.16,.16,.3,'body',14),mx,1.3,0));
+   [[1.45,3.1,.13],[3.1,5.2,.1],[5.2,7.0,.075]].forEach(([y0,y1,r])=>{g.add(at(Cy(r,r,y1-y0,'mid',12),mx,(y0+y1)/2,0));g.add(at(Cy(r+.03,r+.03,.08,'dark',12),mx,y1,0))});
+   g.add(rod(V(mx,2.1,0),V(-1.5,.8,.6),.025,'mid'));g.add(rod(V(mx,2.1,0),V(-1.5,.8,-.6),.025,'mid'));
+   [[-3.4,1.4],[-3.4,-1.4]].forEach(([x,z])=>{const w=rod(V(mx,4.6,0),V(x,.02,z),.006,'mid');w.userData.noOut=true;g.add(w)});
+   g.add(iconSprite(FIXM,.75,3.6,0));
+   // traffic cones spread around the trailer
+   [[-3.9,1.6],[1.6,2.2],[3.4,-1.6]].forEach(([x,z])=>{g.add(at(B(.42,.04,.42,'dark'),x,.02,z));g.add(at(Cy(.035,.17,.6,'acc',16),x,.34,z));g.add(at(Cy(.09,.12,.1,'body',16),x,.32,z))});
+   // mast head turns slowly now and then (userData.sweep)
+   const hd=new THREE.Group();hd.position.x=mx;hd.userData.sweep=true;g.add(hd);
+   hd.add(at(B(1.3,.06,.06,'dark'),0,6.6,0));
+   [0,2.094,4.189].forEach(a=>{const pn=at(B(.1,.75,.24,'body'),Math.cos(a)*.3,6.3,Math.sin(a)*.3);pn.rotation.y=-a;hd.add(pn)});
+   hd.add(at(Cy(.22,.24,.1,'mid',24),0,7.05,0));const dm=at(Sp(.24,'body',24,10,0,Math.PI/2),0,7.1,0);dm.scale.y=.75;hd.add(dm);
+   [-.62,.62].forEach(dx=>{hd.add(at(Cy(.015,.015,1.3,'dark',6),dx,7.25,0));hd.add(at(Sp(.035,'acc',8,6),dx,7.9,0))});
+   g.add(arcs(mx,7.4,0,1.5));
+   return g}],
+ ['rack','Server racks','Space & base',()=>{const g=new THREE.Group();
+   // four joined server cabinets with blinking status lights; a plain monitor fixed flat on the end cabinet's side wall
+   [-1.5,-.5,.5,1.5].forEach((x,ri)=>{g.add(at(B(.98,2.4,1.2,'body'),x,1.2,0));
+     const L=[];for(let i=0;i<9;i++){g.add(at(B(.82,.17,.02,i%3===1?'dark':'mid'),x,.35+i*.23,.61));L.push([x+.32,.35+i*.23,.625])}
+     g.add(lampsRow(L.filter((_,i)=>(i+ri)%2===0),.03))});
+   g.add(at(B(4.06,.07,1.26,'mid'),0,2.44,0));g.add(at(B(4.06,.08,1.26,'dark'),0,.04,0));
+   g.add(iconSprite(ERRM,0,3.4,0));
+   const scr=new THREE.Group();scr.position.set(2.03,1.55,0);scr.rotation.y=Math.PI/2;g.add(scr);
+   scr.add(at(B(1.02,.56,.05,'dark'),0,0,0));scr.add(at(B(.94,.48,.01,'body'),0,0,.03));
+   // error screen: a warning triangle that blinks, plus an orange warning beacon on top of the cabinets
+   const warn=new THREE.Mesh(new THREE.PlaneGeometry(.9,.44),WARNM);warn.userData.raw=true;warn.userData.noOut=true;warn.userData.fade=3600;warn.position.z=.04;scr.add(warn);
+
    return g}],
  ['satellite','Satellite','Space & base',()=>{const g=new THREE.Group();
    g.add(at(B(.6,.6,.8),0,0,0));g.add(at(B(.62,.08,.82,'mid'),0,.18,0));
@@ -197,6 +273,35 @@ const MODELS=[
    g.add(at(B(.7,.5,.7),0,1.07,0));g.add(at(B(1,.07,.9,'mid'),0,1.35,0));g.add(at(B(.5,.18,.06,'dark'),0,1.1,.36));
    g.add(at(Cy(.025,.025,1.1,'dark',8),0,1.92,0));[2.25,2.1].forEach((y,i)=>g.add(at(B(.5-i*.2,.025,.025,'dark'),0,y,0)));
    g.add(arcs(0,2.48,0,1.2));g.add(at(B(.5,.25,.06,'mid'),0,.12,.76));return g}],
+ ['burning','Building on fire','Incidents',()=>{const g=new THREE.Group();
+   // simple block: plinth, body, one row of windows per floor on the front, a roof rim
+   g.add(at(B(2.2,.12,1.6,'mid'),0,.06,0));
+   g.add(at(B(1.9,2.1,1.3,'acc'),0,1.17,0));
+   [.6,1.25,1.9].forEach((y,r)=>[-.5,0,.5].forEach((x,c)=>g.add(at(B(.3,.3,.04,(r+c)%3===1?'dark':'mid'),x,y,.66))));
+   g.add(at(B(2,.1,1.4,'mid'),0,2.27,0));
+   // fire on the roof, one burnt window
+   const f=flame(1.5);f.position.set(.4,2.3,-.2);g.add(f);
+   const f2=flame(.8);f2.position.set(-.35,2.3,.15);g.add(f2);
+   const w=flame(.5);w.position.set(0,1.1,.7);w.rotation.x=.5;g.add(w);
+   const sm=new THREE.Group();sm.userData.smoke=true;for(let i=0;i<7;i++){const q=Sp(.3,'mid',12,8);q.userData.ph=i/7;sm.add(q)}sm.position.set(.3,2.6,-.2);sm.scale.setScalar(1.4);g.add(sm);
+   g.traverse(o=>{if(o.userData.flame||o.userData.smoke)o.userData.slow=true}); // calmer fire than the other models
+   return g}],
+ ['carcrash','Car crash','Incidents',()=>{const g=new THREE.Group();
+   // two cars meeting at an angle, scattered debris, a warning triangle behind them
+   const car=(k)=>{const c=new THREE.Group();c.add(at(B(1.5,.34,.7,k),0,.27,0));c.add(at(B(.75,.28,.62,'mid'),-.1,.58,0));
+     [[-.5,.36],[.5,.36],[-.5,-.36],[.5,-.36]].forEach(([x,z])=>c.add(at(B(.26,.24,.1,'dark'),x,.13,z)));return c};
+   const a=car('acc');a.position.set(-.55,0,.1);a.rotation.y=.35;g.add(a);
+   const b=car('acc');b.position.set(.62,0,-.25);b.rotation.y=-1.15;g.add(b);
+   [[.05,.45,.5],[.3,-.65,1.2],[-.2,-.55,2.1],[.55,.5,.4]].forEach(([x,z,ry])=>g.add(at(B(.16,.04,.1,'mid'),x,.02,z,0,ry)));
+   const t=new THREE.Group();t.add(at(Cy(.02,.02,.34,'dark',6),0,.17,0));t.add(at(Cy(.001,.16,.26,'acc',3),0,.42,0));t.position.set(-1.45,0,.55);g.add(t);
+   return g}],
+ ['collapse','Collapsed building','Incidents',()=>{const g=new THREE.Group();
+   // one corner still standing, slabs fallen into a rubble pile
+   g.add(at(B(2.2,.1,1.7,'mid'),0,.05,0));
+   g.add(at(B(.55,1.5,.5,'acc'),-.75,.8,-.55));g.add(at(B(.5,.9,.12,'acc'),-.25,.55,-.74));
+   [[.2,.35,.1,1.3,.9,.4,.15],[.55,.25,.35,1.1,.8,-.5,.6],[-.2,.2,.45,.9,.7,.25,-.3]].forEach(([x,y,z,w,d,rx,ry])=>g.add(at(B(w,.1,d,'acc'),x,y,z,rx,ry,.2)));
+   [[.6,.12,-.35],[-.1,.1,.75],[.85,.1,.55],[.1,.15,-.3],[-.55,.1,.3]].forEach(([x,y,z],i)=>g.add(at(B(.22,.2,.18,i%2?'body':'dark'),x,y,z,0,i)));
+   return g}],
  ['apc','Armored vehicle','Land',()=>{const g=new THREE.Group();
    g.add(ext([[-1.65,.36],[1.3,.36],[1.8,.72],[1.8,.86],[1.25,1.06],[-1.65,1.06]],1.1,'body'));
    g.add(at(B(1.5,.18,.9,'body'),-.4,1.15,0));g.add(at(B(3.4,.06,1.16,'mid'),-.1,.62,0));
@@ -244,9 +349,57 @@ const MODELS=[
    [.9,-.9].forEach(x=>[.95,.75,.55].forEach(y=>g.add(at(B(.06,.12,.14,'mid'),x,y,0))));
    g.add(arcs(0,1.75,0,1.2));g.userData.yaw=-.5;return g}],
  ['flipper','Flipper','Devices',()=>{const g=new THREE.Group();
-   g.add(at(B(.9,1.5,.5,'body'),0,.75,0));g.add(at(B(.92,.05,.52,'mid'),0,1.3,0));g.add(at(B(.92,.05,.52,'mid'),0,.22,0));
-   g.add(at(Cy(.07,.07,.5,'mid',10),0,1.75,0));g.add(at(Cy(.42,.46,.16,'body',26),0,2.08,0));g.add(at(Sp(.42,'body',26,8,0,Math.PI/2),0,2.16,0));g.children[g.children.length-1].scale.y=.25;
-   const c=m(new THREE.TorusGeometry(.17,.03,8,24,Math.PI*1.6),'dark');c.position.set(0,.75,.26);c.rotation.z=Math.PI*.45;g.add(c);g.add(at(Sp(.04,'acc',8,6),.09,.92,.26));
+   // HTS-100 as in the STEP model: thin slab (59×96×14 mm), chamfered corners, SMA + TNC on top, Fischer plug below
+   g.add(ext([[-.36,0],[.36,0],[.45,.1],[.45,1.3],[.36,1.44],[.12,1.44],[.08,1.47],[-.08,1.47],[-.12,1.44],[-.36,1.44],[-.45,1.3],[-.45,.1]],.22,'body',.02));
+   g.add(at(B(.8,.02,.005,'mid'),0,1.18,.125));
+   [-.22,.2].forEach(x=>{const r=m(new THREE.TorusGeometry(.07,.012,6,20),'mid');r.position.set(x,1.3,.125);g.add(r)});
+   g.add(at(Cy(.045,.045,.1,'mid',10),-.22,1.51,0));g.add(at(Cy(.03,.03,.14,'mid',10),-.22,1.62,0));
+   g.add(at(Cy(.1,.1,.08,'mid',6),.2,1.5,0));g.add(at(Cy(.085,.085,.22,'mid',16),.2,1.65,0));g.add(at(Cy(.095,.095,.03,'mid',16),.2,1.72,0));
+   // L-band antenna screwed onto the TNC port: short mast + puck dome
+   g.add(at(Cy(.05,.05,1.4,'mid',10),.2,2.43,0));g.add(at(Cy(.34,.36,.1,'body',28),.2,3.17,0));const dm=at(Sp(.34,'body',28,8,0,Math.PI/2),.2,3.22,0);dm.scale.y=.28;g.add(dm);g.add(at(B(.74,.012,.012,'mid'),.2,3.17,0));
+   g.add(at(Cy(.06,.06,.12,'dark',12),0,-.06,0));
+   const c=m(new THREE.TorusGeometry(.12,.025,8,24,Math.PI*1.6),'dark');c.position.set(0,.75,.125);c.rotation.z=Math.PI*.45;g.add(c);g.add(at(Sp(.03,'acc',8,6),.07,.86,.125));
+   g.add(at(Sp(.025,'acc',8,6),.3,1.08,.12));
+   g.userData.yaw=-.5;return g}],
+ ['flipper2','Flipper (to scale)','Devices',()=>{const g=new THREE.Group(),b=new THREE.Group();b.scale.setScalar(1.19);g.add(b);
+   // Flipper drawn in the Stardust's units: same body height, same puck antenna size; no logo (the real HTS-100 has none)
+   b.add(ext([[-.36,0],[.36,0],[.45,.1],[.45,1.3],[.36,1.44],[.12,1.44],[.08,1.47],[-.08,1.47],[-.12,1.44],[-.36,1.44],[-.45,1.3],[-.45,.1]],.22,'body',.02));
+   b.add(at(B(.8,.02,.005,'mid'),0,1.18,.125));
+   [-.22,.2].forEach(x=>{const r=m(new THREE.TorusGeometry(.07,.012,6,20),'mid');r.position.set(x,1.3,.125);b.add(r)});
+   b.add(at(Cy(.045,.045,.1,'mid',10),-.22,1.51,0));b.add(at(Cy(.03,.03,.14,'mid',10),-.22,1.62,0));
+   b.add(at(Cy(.1,.1,.08,'mid',6),.2,1.5,0));b.add(at(Cy(.085,.085,.22,'mid',16),.2,1.65,0));b.add(at(Cy(.095,.095,.03,'mid',16),.2,1.72,0));
+   b.add(at(Cy(.06,.06,.12,'dark',12),0,-.06,0));b.add(at(Sp(.025,'mid',8,6),.3,1.08,.12));
+   const ax=.2*1.19,ay=1.73*1.19;
+   g.add(at(Cy(.05,.05,1.4,'mid',10),ax,ay+.7,0));g.add(at(Cy(.34,.36,.1,'body',28),ax,ay+1.44,0));const dm=at(Sp(.34,'body',28,8,0,Math.PI/2),ax,ay+1.49,0);dm.scale.y=.28;g.add(dm);g.add(at(B(.74,.012,.012,'mid'),ax,ay+1.44,0));
+   g.userData.yaw=-.5;return g}],
+ ['stardust','Stardust','Devices',()=>{const g=new THREE.Group();
+   // SD-100: dark slab with chamfered corners, orange grips on both sides, small BNC + large TNC on top, puck antenna on the TNC
+   g.add(ext([[-.32,0],[.32,0],[.55,.22],[.55,1.62],[.45,1.75],[-.45,1.75],[-.55,1.62],[-.55,.22]],.3,'body',.02));
+   [-.565,.565].forEach(x=>g.add(at(B(.05,.38,.24,'acc'),x,1.08,0)));
+   g.add(at(Cy(.05,.05,.12,'mid',10),-.22,1.81,0));g.add(at(B(.16,.06,.06,'mid'),-.22,1.84,0));
+   g.add(at(Cy(.11,.11,.1,'mid',6),.2,1.8,0));g.add(at(Cy(.09,.09,.22,'mid',16),.2,1.96,0));
+   // L-band puck antenna on the TNC, same as the Flipper's
+   g.add(at(Cy(.05,.05,1.4,'mid',10),.2,2.77,0));g.add(at(Cy(.34,.36,.1,'body',28),.2,3.51,0));const dm=at(Sp(.34,'body',28,8,0,Math.PI/2),.2,3.56,0);dm.scale.y=.28;g.add(dm);g.add(at(B(.74,.012,.012,'mid'),.2,3.51,0));
+   g.userData.yaw=-.5;return g}],
+ ['satphone','Satellite phone','Devices',()=>{const g=new THREE.Group();
+   // handheld sat phone (Iridium-style): rounded slab, screen, 4×3 keypad, mic slot, thick stub antenna on the top right
+   g.add(at(RBs(.52,1.12,.22,.08,'body'),0,.56,0));
+   g.add(at(B(.36,.26,.02,'mid'),0,.88,.115));
+   [.56,.44,.32,.2].forEach(y=>[-.12,0,.12].forEach(x=>g.add(at(B(.08,.06,.02,'dark'),x,y,.115))));
+   g.add(at(B(.14,.02,.02,'dark'),0,.08,.115));
+   g.add(at(RBs(.14,.6,.14,.06,'mid'),.14,1.36,-.02));[1.5,1.38].forEach(y=>g.add(at(B(.15,.015,.15,'dark'),.14,y,-.02)));
+   g.userData.yaw=-.5;return g}],
+ ['lmr','Base radio (LMR)','Devices',()=>{const g=new THREE.Group();
+   // land mobile radio base station: wide desk box on feet, screen, 4×4 keypad, big tuning knob, two small knobs, button row, top vents
+   g.add(at(B(1.9,.72,.9,'body'),0,.46,0));
+   [[-.72,.3],[.72,.3],[-.72,-.3],[.72,-.3]].forEach(([x,z])=>g.add(at(B(.26,.1,.22,'dark'),x,.05,z)));
+   g.add(at(B(.44,.36,.02,'mid'),-.42,.52,.455));g.add(at(B(.32,.012,.01,'dark'),-.42,.5,.47));
+   [.66,.56,.46,.36].forEach(y=>[-.06,.06,.18,.3].forEach(x=>g.add(at(B(.09,.06,.02,'dark'),x,y,.455))));
+   g.add(at(Cy(.21,.21,.06,'mid',28),.66,.5,.47,Math.PI/2,0,0));g.add(at(Cy(.08,.08,.08,'dark',20),.66,.5,.49,Math.PI/2,0,0));
+   [[.52,.76],[.8,.76]].forEach(([x,y])=>g.add(at(Cy(.035,.035,.04,'dark',12),x,y,.465,Math.PI/2,0,0)));
+   g.add(at(Cy(.05,.05,.04,'dark',14),-.82,.66,.465,Math.PI/2,0,0));g.add(at(Cy(.07,.07,.04,'dark',16),-.82,.36,.465,Math.PI/2,0,0));
+   [-.62,-.46,-.3,-.14,.02].forEach(x=>g.add(at(B(.12,.04,.02,'dark'),x,.2,.455)));
+   [-.1,0,.1].forEach(z=>g.add(at(B(.8,.01,.02,'dark'),.2,.825,z)));
    g.userData.yaw=-.5;return g}],
  ['ptt','PTT radio','Devices',()=>{const g=new THREE.Group();
    g.add(ext([[-.45,0],[.45,0],[.45,2.1],[-.45,2.1]],.36,'body',.04));g.add(at(B(.62,.4,.04,'mid'),0,1.6,.2));
@@ -258,6 +411,14 @@ const MODELS=[
    [-1,1].forEach(s=>[.35,1.05].forEach(y=>{g.add(at(B(.3,.36,.08,'mid'),s*.85,y,-.12));g.add(at(Cy(.05,.05,.1,'dark',10),s*.9,y,-.12,Math.PI/2,0,0))}));
    [-.25,.3].forEach(x=>g.add(at(Cy(.07,.07,.18,'dark',12),x,1.5,0)));
    [.95,.72,.49].forEach(y=>g.add(at(B(.5,.07,.02,'dark'),0,y,.23)));g.userData.yaw=-.5;return g}],
+ ['vtsant','Flipper VTS + antenna','Devices',()=>{const g=new THREE.Group();
+   // vehicle/maritime/air Flipper box with its L-band antenna on a mast from the right top port (one unit)
+   g.add(ext([[-.7,0],[.7,0],[.7,1.4],[-.7,1.4]],.36,'body',.03));g.add(at(B(1.0,1.0,.04,'mid'),0,.7,.2));
+   [-1,1].forEach(s=>[.35,1.05].forEach(y=>{g.add(at(B(.3,.36,.08,'mid'),s*.85,y,-.12));g.add(at(Cy(.05,.05,.1,'dark',10),s*.9,y,-.12,Math.PI/2,0,0))}));
+   [-.25,.3].forEach(x=>g.add(at(Cy(.07,.07,.18,'dark',12),x,1.5,0)));
+   [.95,.72,.49].forEach(y=>g.add(at(B(.5,.07,.02,'dark'),0,y,.23)));
+   g.add(at(Cy(.05,.05,1.4,'mid',10),.3,2.29,0));g.add(at(Cy(.4,.42,.1,'body',28),.3,3.03,0));const dm=at(Sp(.4,'body',28,8,0,Math.PI/2),.3,3.08,0);dm.scale.y=.28;g.add(dm);g.add(at(B(.86,.012,.012,'mid'),.3,3.03,0));
+   g.userData.yaw=-.5;return g}],
  ['puck','Antenna puck','Devices',()=>{const g=new THREE.Group();
    g.add(at(Cy(.65,.68,.1,'mid',36),0,.05,0));const d=at(Sp(.62,'body',36,12,0,Math.PI/2),0,.1,0);d.scale.y=.6;g.add(d);g.add(at(Cy(.12,.12,.25,'dark',12),0,-.12,0));return g}],
  ['mast','Antenna mast','Devices',()=>{const g=new THREE.Group();
@@ -400,7 +561,7 @@ function soldier(key,hel=HELMET){
   if(P.mast){g.add(G(at(Cy(.008,.008,.95,'dark',6),0,.475,0),at(Sp(.025,'acc',8,6),0,.96,0),arcs(0,.99,0,1)));g.children[g.children.length-1].position.set(-.3,1.45,-.1)}
   if(P.pack&&!P.mast){g.add(G(at(Cy(.008,.008,.35,'dark',6),0,.175,0),at(Sp(.02,'acc',8,6),0,.36,0)));g.children[g.children.length-1].position.set(-.3,1.45,-.1)}
   if(P.handset){const hs=G(at(RBs(.05,.13,.04,.015,'dark'),0,0,0),arcs(0,.12,0,.7));hs.position.set(J.hdR[0]+.02,J.hdR[1]+.02,J.hdR[2]-.03);g.add(hs);g.add(rod(new THREE.Vector3(...J.hdR),new THREE.Vector3(-.2,1.2,.12),.006))}
-  if(F){g.add(at(Cap(.075,.32,'mid'),-.21,1.28,0));const f=flame(.65);f.position.set(.55,0,-.4);g.add(f)}
+  if(F){g.add(at(Cap(.075,.32,'mid'),-.21,1.28,0))}
   const sd=new THREE.Mesh(new THREE.CircleGeometry(.32,32),new THREE.MeshBasicMaterial({color:PALX.shadow,transparent:true,opacity:PALX.shadowA,depthWrite:false}));sd.rotation.x=-Math.PI/2;sd.scale.set(1.3,.85,1);sd.position.y=.003;sd.userData.lamp=true;sd.userData.noOut=true;g.add(sd);
   g.userData.human={P,key};g.userData.yaw=-1.75;return g}
 function soldierVar(v){const Q=new URLSearchParams(location.search);
@@ -416,9 +577,9 @@ const EDGE=new THREE.LineBasicMaterial({color:'#e2dcd4'});
 const OUTG=OUT.clone();OUTG.uniforms={t:{value:.02},c:{value:new THREE.Color('#e6e1da')}};
 function style(g){const ms=[];g.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)ms.push(o)});
   ms.forEach(me=>{if(me.material===ARC||me.parent&&me.parent.userData.arcs){me.material=ARC.clone();return}
-    if(me.userData.lamp)return;if(me.userData.human){me.add(new THREE.Mesh(me.geometry,OUT));return}me.material=MAT[me.userData.k]||MAT.body;
-    let h=me.geometry.clone();h.deleteAttribute('normal');if(h.getAttribute('uv'))h.deleteAttribute('uv');h=mergeVertices(h,1e-3);h.computeVertexNormals();me.add(new THREE.Mesh(h,me.userData.k==='glass'?OUTG:OUT));
-    me.add(new THREE.LineSegments(new THREE.EdgesGeometry(me.geometry,32),EDGE))})}
+    if(me.userData.lamp||me.userData.raw)return;if(me.userData.human){me.add(new THREE.Mesh(me.geometry,OUT));return}me.material=MAT[me.userData.k]||MAT.body;
+    let h=me.geometry.clone();h.deleteAttribute('normal');if(h.getAttribute('uv'))h.deleteAttribute('uv');h=mergeVertices(h,1e-3);h.computeVertexNormals();me.add(new THREE.Mesh(h,me.userData.soft?OUTC:me.userData.k==='glass'?OUTG:OUT));
+    me.add(new THREE.LineSegments(new THREE.EdgesGeometry(me.geometry,32),me.userData.soft?EDGEC:EDGE))})}
 function wrap(g){style(g);
   const box=new THREE.Box3().setFromObject(g),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),s=2.3/Math.max(sz.x,sz.y,sz.z);
   g.position.copy(c).multiplyScalar(-s);g.scale.setScalar(s);
@@ -561,12 +722,12 @@ const VEH=[
 /* ================= 3D infographic builder ================= */
 const $=id=>document.getElementById(id);
 const STATE_EL=$('ccstate'),EDIT=!STATE_EL;
-const LIBG=[['Air',['helicopter','fighter','transport','crash']],['Military vehicles',['apc','tank','mrap','jeep','truck']],['Civilian vehicles',['pickup','landcruiser','van','boxtruck','ambulance','firetruck','police']],['Sea',['carrier','fac','mothership','patrol','boat','rib','sub']],['Space & base',['satellite','hq']],['People',['squad',...PEOPLE.map(p=>p[0])]],['Devices',['bittel','flipper','ptt','terminal','puck','mast']]];
+const LIBG=[['Air',['helicopter','blackhawk','fighter','transport','crash']],['Military vehicles',['apc','tank','mrap','jeep','truck']],['Civilian vehicles',['pickup','landcruiser','van','boxtruck','ambulance','firetruck','police']],['Sea',['carrier','fac','mothership','patrol','boat','rib','sub']],['Space & base',['satellite','hq','sattrailer','rack']],['Incidents',['burning','carcrash','collapse','storm']],['People',['squad',...PEOPLE.map(p=>p[0])]],['Devices',['bittel','flipper','flipper2','stardust','satphone','lmr','ptt','terminal','vtsant','puck','mast']]];
 const NAMES=Object.fromEntries([...MODELS.map(M=>[M[0],M[1]]),...PEOPLE,...VEH.map(v=>[v[0],v[1]]),['squad','Ground soldiers']]);
-const SIZE={helicopter:2.6,fighter:2.4,transport:3.4,crash:2.6,satellite:2.2,hq:3,apc:2.4,tank:2.6,mrap:2.4,jeep:2.2,truck:2.8,pickup:2.2,landcruiser:2.1,van:2.2,boxtruck:2.6,ambulance:2.4,firetruck:2.9,police:2.1,carrier:7,fac:3.2,mothership:4.2,patrol:3.2,boat:2.4,rib:1.8,sub:3.6,bittel:.6,flipper:.6,ptt:.45,terminal:.6,puck:.45,mast:2.6};
-const ALT={helicopter:2.2,fighter:3.2,transport:3.6,satellite:5.5};
+const SIZE={stardust:2.6,satphone:2.2,lmr:2.8,flipper2:2.6,storm:4,sattrailer:4.4,rack:3.6,helicopter:2.6,blackhawk:2.8,fighter:2.4,transport:3.4,crash:2.6,satellite:2.2,hq:3,apc:2.4,tank:2.6,mrap:2.4,jeep:2.2,truck:2.8,pickup:2.2,landcruiser:2.1,van:2.2,boxtruck:2.6,ambulance:2.4,firetruck:2.9,police:2.1,carrier:7,fac:3.2,mothership:4.2,patrol:3.2,boat:2.4,rib:1.8,sub:3.6,bittel:.6,flipper:.6,ptt:.45,terminal:.6,vtsant:.6,puck:.45,mast:2.6};
+const ALT={helicopter:2.2,blackhawk:2.2,fighter:3.2,transport:3.6,satellite:5.5};
 const ISP=k=>PP[k]!==undefined||k==='squad';
-const VIEWS={iso:[1,.82,1],tq:[1,.5,.55],low:[1,.28,.7],top:[.25,1,.35]};
+const VIEWS={iso:[1,.82,1],tq:[1,.5,.55],low:[1,.28,.7],ground:[1,.07,.75],top:[.25,1,.35]};
 const TAU=Math.PI*2,sin=(t,p,ph=0)=>Math.sin(t/p*TAU+ph);
 const uid=()=>Math.random().toString(36).slice(2,8);
 
@@ -583,6 +744,14 @@ const PRESETS={
    return Object.assign({},BASE,{title:'Every responder on one channel',terrain:{type:'city',seed:3,relief:.9,density:.42,clear:1.2},sub:'Fire, EMS and police share one picture when the cell network is down.',items:[s,ft,fi,am,po,he,h],links:[L(ft,s),L(am,s),L(po,s),L(he,s),L(s,h),L(fi,ft,{style:'dashed',arc:.2})]})},
  'Squad comms':()=>{const m=I('mrap',0,0,{yaw:.3,label:'Vehicle node',sub:'Mesh + SATCOM',pulse:true}),a=I('rifle',-3,2.4,{label:'Rifleman'}),b=I('radio',-.6,3.6,{label:'RTO',sub:'PTT'}),c=I('antenna',2.6,2.8,{label:'Relay'}),s=I('satellite',2,-4,{label:'SATCOM'});
    return Object.assign({},BASE,{title:'The squad is the network',terrain:{type:'forest',seed:11,relief:1,density:.4,clear:1.2},sub:'Soldiers stay linked through the vehicle, even out of range.',items:[m,a,b,c,s],links:[L(a,m,{style:'dashed',arc:.15}),L(b,m,{style:'dashed',arc:.15}),L(c,m,{style:'dashed',arc:.15}),L(m,s)]})},
+ 'Public safety – city network':()=>JSON.parse(JSON.stringify({"title": "One satellite net for every team", "sub": "Commanders, teams and single operators stay on one network beyond line of sight. The EOC sees every responder live.", "kicker": "", "view": "tq", "grid": false, "motion": true, "orbit": false, "yaw": -0.1703749999999999, "zoom": 0.5728928163093218, "tx": -9.616380162366125, "tz": -6.822845582995331, "bg": "panel", "items": [{"id": "sat", "k": "satellite", "x": 0, "z": -3, "alt": 11.85, "yaw": -0.83, "scale": 1.6, "label": "SATCOM", "sub": "", "pulse": false, "showLabel": true}, {"id": "eoc", "k": "hq", "x": -3.25, "z": -10, "alt": 0, "yaw": 0.04, "scale": 0.9, "label": "HQ", "sub": "", "pulse": false, "showLabel": true}, {"id": "alpha", "k": "fire", "x": 5, "z": 6, "alt": 0, "yaw": 0.95, "scale": 1, "label": "Team Alpha", "sub": "", "pulse": true, "showLabel": true}, {"id": "bravo", "k": "police", "x": 7.25, "z": 9, "alt": 0, "yaw": 1.81, "scale": 0.8, "label": "Team Bravo", "sub": "", "pulse": false, "showLabel": true}, {"id": "eng7", "k": "firetruck", "x": -10.25, "z": -4.5, "alt": 0, "yaw": -1.28, "scale": 0.8, "label": "Engine 7", "sub": "", "pulse": false, "showLabel": true}, {"id": "med3", "k": "ambulance", "x": 4.75, "z": -2.25, "alt": 0, "yaw": -1.56, "scale": 0.7, "label": "Medic 3", "sub": "", "pulse": false, "showLabel": true}, {"id": "if0i7v", "k": "burning", "x": 6.25, "z": 3, "alt": 0, "yaw": -1.56, "scale": 1.5, "label": "", "sub": "", "pulse": true, "showLabel": false}], "links": [{"id": "l1", "a": "sat", "b": "eoc", "style": "solid", "flow": true, "arc": 0.35, "label": "Live picture", "both": false}, {"id": "l2", "a": "alpha", "b": "sat", "style": "solid", "flow": true, "arc": 0.54, "label": "", "both": false}, {"id": "l3", "a": "bravo", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l4", "a": "eng7", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l5", "a": "med3", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}], "terrain": {"type": "city", "seed": 3, "relief": 1.7, "density": 0.54, "extent": 17.5, "contours": true, "spacing": 0.25, "clear": 1.8, "street": 4.2, "shore": 0.6, "angle": 0.6}, "dotSpeed": 1.1})),
+ 'Public safety – organic city':()=>JSON.parse(JSON.stringify({"title": "", "sub": "", "kicker": "", "view": "top", "grid": false, "motion": true, "orbit": false, "yaw": 0.669875, "zoom": 0.3304274913843109, "tx": 0.16964918224175554, "tz": -1.5624911448615497, "bg": "panel", "items": [{"id": "eoc", "k": "hq", "x": 7, "z": 6, "alt": 0, "yaw": 0, "scale": 0.9, "label": "EOC", "sub": "", "pulse": false, "showLabel": true}, {"id": "fire", "k": "burning", "x": -1, "z": -1.5, "alt": 0, "yaw": 0, "scale": 1.2, "label": "", "sub": "", "pulse": true, "showLabel": false}, {"id": "e7", "k": "firetruck", "x": -3, "z": 1.75, "alt": 0, "yaw": 0.5, "scale": 0.6, "label": "Engine 7", "sub": "", "pulse": true, "showLabel": true}, {"id": "e9", "k": "firetruck", "x": 1, "z": -4.25, "alt": 0, "yaw": -1.85, "scale": 0.6, "label": "Engine 9", "sub": "", "pulse": false, "showLabel": true}, {"id": "a1", "k": "fire", "x": -2.6, "z": -3.6, "alt": 0, "yaw": 0, "scale": 0.8, "label": "Team Alpha", "sub": "", "pulse": true, "showLabel": true}, {"id": "a2", "k": "fire", "x": 0.6, "z": -0.4, "alt": 0, "yaw": 0, "scale": 0.8, "label": "Team Delta", "sub": "", "pulse": false, "showLabel": true}, {"id": "m3", "k": "ambulance", "x": 2.5, "z": 1.75, "alt": 0, "yaw": -0.3, "scale": 0.52, "label": "Medic 3", "sub": "", "pulse": true, "showLabel": true}, {"id": "p1", "k": "police", "x": -6, "z": 3.5, "alt": 0, "yaw": 1.2, "scale": 0.52, "label": "Unit 12", "sub": "", "pulse": false, "showLabel": true}, {"id": "p2", "k": "police", "x": 7.5, "z": -4.5, "alt": 0, "yaw": -2.6, "scale": 0.41, "label": "Unit 7", "sub": "", "pulse": false, "showLabel": true}, {"id": "p3", "k": "police", "x": -4.75, "z": -8, "alt": 0, "yaw": -0.88, "scale": 0.52, "label": "Unit 15", "sub": "", "pulse": false, "showLabel": true}, {"id": "m4", "k": "ambulance", "x": -12.5, "z": -11.25, "alt": 0, "yaw": -0.46, "scale": 0.52, "label": "Medic 4", "sub": "", "pulse": false, "showLabel": true}, {"id": "air", "k": "helicopter", "x": -6.75, "z": 8.75, "alt": 2.2, "yaw": 1.13, "scale": 0.9, "label": "Air 1", "sub": "", "pulse": false, "showLabel": true}, {"id": "fire2", "k": "carcrash", "x": 16, "z": 7.75, "alt": 0, "yaw": 0, "scale": 0.9, "label": "", "sub": "", "pulse": true, "showLabel": false}, {"id": "e12", "k": "police", "x": 18, "z": 6.5, "alt": 0, "yaw": -0.3, "scale": 0.52, "label": "Unit 4", "sub": "", "pulse": true, "showLabel": true}, {"id": "p7", "k": "ambulance", "x": 13.25, "z": 9, "alt": 0, "yaw": 0.9, "scale": 0.52, "label": "Medic 8", "sub": "", "pulse": false, "showLabel": true}, {"id": "fire3", "k": "collapse", "x": 14.75, "z": -13.75, "alt": 0, "yaw": 0, "scale": 1.1, "label": "", "sub": "", "pulse": true, "showLabel": false}, {"id": "m6", "k": "ambulance", "x": 11.5, "z": -14.5, "alt": 0, "yaw": -0.4, "scale": 0.52, "label": "Medic 6", "sub": "", "pulse": true, "showLabel": true}, {"id": "b2", "k": "fire", "x": 17, "z": -13, "alt": 0, "yaw": 0, "scale": 0.8, "label": "Rescue 2", "sub": "", "pulse": false, "showLabel": true}, {"id": "eh6gic", "k": "helicopter", "x": 8.5, "z": -15.25, "alt": 4.8, "yaw": 0.01, "scale": 1, "label": "Air 2", "sub": "", "pulse": false, "showLabel": true}], "links": [{"id": "le7", "a": "e7", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "la1", "a": "a1", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lm3", "a": "m3", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lp1", "a": "p1", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lp2", "a": "p2", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lair", "a": "air", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "le12", "a": "e12", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lp7", "a": "p7", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lm6", "a": "m6", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lb2", "a": "b2", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "le9", "a": "e9", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "la2", "a": "a2", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lp3", "a": "p3", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "lm4", "a": "m4", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "leh6gic", "a": "eh6gic", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}], "terrain": {"type": "city", "layout": "organic", "seed": 5, "relief": 0.8, "density": 0.62, "extent": 46, "contours": true, "spacing": 0.25, "clear": 0.8, "street": 3.4, "shore": 0.6, "angle": 0.6, "lots": false, "floor": true}, "dotSpeed": 1})),
+ 'Public safety – top view':()=>JSON.parse(JSON.stringify({"title": "", "sub": "", "kicker": "", "view": "top", "grid": true, "motion": true, "orbit": false, "yaw": 0, "zoom": 0.62, "tx": 0, "tz": 0, "bg": "panel", "items": [{"id": "eoc", "k": "hq", "x": 0, "z": 0, "alt": 0, "yaw": 0, "scale": 0.9, "label": "EOC", "sub": "Live map", "pulse": false, "showLabel": true}, {"id": "alpha", "k": "fire", "x": -7, "z": -4.5, "alt": 0, "yaw": 0, "scale": 1, "label": "Team Alpha", "sub": "SOS ready", "pulse": true, "showLabel": true}, {"id": "bravo", "k": "police", "x": 6.5, "z": -5, "alt": 0, "yaw": 0.4, "scale": 1, "label": "Team Bravo", "sub": "Tracking", "pulse": true, "showLabel": true}, {"id": "eng7", "k": "firetruck", "x": -5.5, "z": 5, "alt": 0, "yaw": 0.5, "scale": 1, "label": "Engine 7", "sub": "PTT", "pulse": true, "showLabel": true}, {"id": "med3", "k": "ambulance", "x": 7, "z": 4.5, "alt": 0, "yaw": -0.3, "scale": 1, "label": "Medic 3", "sub": "Text", "pulse": true, "showLabel": true}, {"id": "heli", "k": "helicopter", "x": 1, "z": -8, "alt": 2.2, "yaw": 0.8, "scale": 1, "label": "Air 1", "sub": "", "pulse": false, "showLabel": true}], "links": [{"id": "a", "a": "alpha", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "b", "a": "bravo", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "c", "a": "eng7", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "d", "a": "med3", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}, {"id": "e", "a": "heli", "b": "eoc", "style": "dashed", "flow": true, "arc": 0.12, "label": "", "both": false}], "terrain": {"type": "city", "seed": 9, "relief": 0.8, "density": 0.36, "extent": 14, "contours": true, "spacing": 0.25, "clear": 1.6, "street": 3.2, "shore": 0.6, "angle": 0.6}})),
+ 'Homepage – defense':()=>JSON.parse(JSON.stringify({"title": "", "sub": "", "kicker": "", "view": "tq", "grid": false, "motion": true, "orbit": true, "yaw": -0.17, "zoom": 0.55, "tx": 0, "tz": 0, "bg": "clear", "terrain": {"type": "hills", "seed": 7, "relief": 1.2, "density": 0.3, "extent": 22, "contours": true, "spacing": 0.25, "clear": 0.8, "street": 3.2, "shore": 0.6, "angle": 0.6}, "items": [{"id": "sat", "k": "satellite", "x": 0, "z": -3, "alt": 11, "yaw": 0, "scale": 1, "label": "SATCOM", "sub": "", "pulse": false, "showLabel": false}, {"id": "hq", "k": "hq", "x": 3, "z": -11, "alt": 0, "yaw": 0, "scale": 1, "label": "Command", "sub": "Live picture", "pulse": false, "showLabel": false}, {"id": "heli1", "k": "blackhawk", "x": -10, "z": -5, "alt": 5.35, "yaw": 0.4, "scale": 1, "label": "Helicopter", "sub": "", "pulse": false, "showLabel": false}, {"id": "heli2", "k": "helicopter", "x": 12, "z": -2, "alt": 5.6, "yaw": -0.9, "scale": 1, "label": "Air support", "sub": "", "pulse": false, "showLabel": false}, {"id": "apc", "k": "apc", "x": -8, "z": 6, "alt": 0, "yaw": 0.3, "scale": 1, "label": "Armored vehicle", "sub": "", "pulse": false, "showLabel": false}, {"id": "mrap", "k": "mrap", "x": 2, "z": 9, "alt": 0, "yaw": 0.3, "scale": 1, "label": "Patrol", "sub": "", "pulse": false, "showLabel": false}, {"id": "tank", "k": "tank", "x": -13, "z": 2, "alt": 0, "yaw": 0.5, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "truck", "k": "truck", "x": -4, "z": 13, "alt": 0, "yaw": 0.3, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "jeep", "k": "jeep", "x": 11, "z": 10, "alt": 0, "yaw": -0.2, "scale": 1, "label": "Recon", "sub": "", "pulse": false, "showLabel": false}, {"id": "sq1", "k": "squad", "x": 6, "z": 2, "alt": 0, "yaw": 0, "scale": 1, "label": "Ground soldiers", "sub": "", "pulse": true, "showLabel": false}, {"id": "sq2", "k": "squad", "x": -9, "z": 12, "alt": 0, "yaw": 0, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "rto", "k": "radio", "x": 14, "z": 5, "alt": 0, "yaw": 0, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}], "links": [{"id": "l0", "a": "apc", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l1", "a": "mrap", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l2", "a": "heli1", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l3", "a": "heli2", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l4", "a": "jeep", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l5", "a": "sq1", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l6", "a": "sat", "b": "hq", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l7", "a": "sq2", "b": "apc", "style": "dashed", "flow": true, "arc": 0.2, "label": "", "both": false}, {"id": "l8", "a": "tank", "b": "apc", "style": "dashed", "flow": false, "arc": 0.2, "label": "", "both": false}, {"id": "l9", "a": "truck", "b": "mrap", "style": "dashed", "flow": false, "arc": 0.2, "label": "", "both": false}, {"id": "l10", "a": "rto", "b": "jeep", "style": "dashed", "flow": true, "arc": 0.2, "label": "", "both": false}], "dotSpeed": 1.1, "orbitPeriod": 120000, "orbitAmp": 0.45})),
+ 'Homepage – public safety':()=>JSON.parse(JSON.stringify({"title": "", "sub": "", "kicker": "", "view": "tq", "grid": false, "motion": true, "orbit": true, "yaw": -0.17, "zoom": 0.55, "tx": 0, "tz": 0, "bg": "clear", "terrain": {"type": "city", "seed": 3, "relief": 1.7, "density": 0.6, "extent": 20, "contours": true, "spacing": 0.25, "clear": 1.8, "street": 4.2, "shore": 0.6, "angle": 0.6}, "items": [{"id": "sat", "k": "satellite", "x": 0, "z": -3, "alt": 11.85, "yaw": 0, "scale": 1, "label": "SATCOM", "sub": "", "pulse": false, "showLabel": false}, {"id": "eoc", "k": "hq", "x": -3.2, "z": -11, "alt": 0, "yaw": 0, "scale": 1, "label": "EOC", "sub": "Every responder live", "pulse": false, "showLabel": false}, {"id": "fire1", "k": "burning", "x": 6.2, "z": 3, "alt": 0, "yaw": 0, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "col", "k": "collapse", "x": -7, "z": 7, "alt": 0, "yaw": 0, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "eng", "k": "firetruck", "x": -10.2, "z": -4.5, "alt": 0, "yaw": 0.3, "scale": 1, "label": "Engine 7", "sub": "", "pulse": false, "showLabel": false}, {"id": "alpha", "k": "fire", "x": 5, "z": 6, "alt": 0, "yaw": 0, "scale": 1, "label": "Team Alpha", "sub": "", "pulse": true, "showLabel": false}, {"id": "usar", "k": "fire", "x": -5, "z": 9.5, "alt": 0, "yaw": 0, "scale": 1, "label": "Rescue team", "sub": "", "pulse": true, "showLabel": false}, {"id": "med", "k": "ambulance", "x": 4.8, "z": -2.2, "alt": 0, "yaw": 0.3, "scale": 1, "label": "Medic 3", "sub": "", "pulse": false, "showLabel": false}, {"id": "pol1", "k": "police", "x": 8, "z": 9, "alt": 0, "yaw": -0.3, "scale": 1, "label": "Police", "sub": "", "pulse": false, "showLabel": false}, {"id": "pol2", "k": "police", "x": 11.5, "z": -1.5, "alt": 0, "yaw": 0.2, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "air", "k": "helicopter", "x": -2, "z": 2, "alt": 5.6, "yaw": -0.4, "scale": 1, "label": "Air unit", "sub": "", "pulse": false, "showLabel": false}, {"id": "van", "k": "van", "x": -11, "z": 3, "alt": 0, "yaw": 0.3, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}], "links": [{"id": "l0", "a": "eng", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l1", "a": "alpha", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l2", "a": "usar", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l3", "a": "med", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l4", "a": "pol1", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l5", "a": "pol2", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l6", "a": "air", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l7", "a": "sat", "b": "eoc", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l8", "a": "van", "b": "eng", "style": "dashed", "flow": false, "arc": 0.2, "label": "", "both": false}], "dotSpeed": 1.1, "orbitPeriod": 120000, "orbitAmp": 0.45})),
+ 'Homepage – search and rescue':()=>JSON.parse(JSON.stringify({"title": "", "sub": "", "kicker": "", "view": "tq", "grid": false, "motion": true, "orbit": true, "yaw": -0.17, "zoom": 0.55, "tx": 0, "tz": 0, "bg": "clear", "terrain": {"type": "forest", "seed": 11, "relief": 1.4, "density": 0.7, "extent": 24, "contours": true, "spacing": 0.25, "clear": 1.2, "street": 3.2, "shore": 0.6, "angle": 0.6}, "items": [{"id": "sat", "k": "satellite", "x": 0, "z": -3, "alt": 11, "yaw": 0, "scale": 1, "label": "SATCOM", "sub": "", "pulse": false, "showLabel": false}, {"id": "plane", "k": "crash", "x": 0, "z": 1.5, "alt": 0, "yaw": 0.6, "scale": 1.2, "label": "Crash site", "sub": "", "pulse": true, "showLabel": false}, {"id": "base", "k": "hq", "x": -10, "z": -9, "alt": 0, "yaw": 0, "scale": 1, "label": "Rescue command", "sub": "Search grid live", "pulse": false, "showLabel": false}, {"id": "h1", "k": "blackhawk", "x": -6, "z": -1, "alt": 5.2, "yaw": 0.4, "scale": 1, "label": "Rescue helicopter", "sub": "", "pulse": false, "showLabel": false}, {"id": "h2", "k": "helicopter", "x": 11, "z": -2, "alt": 5.6, "yaw": -0.4, "scale": 1, "label": "Search helicopter", "sub": "", "pulse": false, "showLabel": false}, {"id": "lc1", "k": "landcruiser", "x": -6, "z": 7, "alt": 0, "yaw": 0.4, "scale": 1, "label": "Search vehicle", "sub": "", "pulse": false, "showLabel": false}, {"id": "lc2", "k": "landcruiser", "x": 10, "z": 8, "alt": 0, "yaw": -0.5, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "pk1", "k": "pickup", "x": -11, "z": 3, "alt": 0, "yaw": 0.3, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "pk2", "k": "pickup", "x": 6, "z": 11, "alt": 0, "yaw": 0.2, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "t1", "k": "fire", "x": 4, "z": 4.5, "alt": 0, "yaw": 0, "scale": 1, "label": "Ground team", "sub": "", "pulse": true, "showLabel": false}, {"id": "t2", "k": "fire", "x": -3, "z": 5.5, "alt": 0, "yaw": 0, "scale": 1, "label": "", "sub": "", "pulse": true, "showLabel": false}, {"id": "amb", "k": "ambulance", "x": -12, "z": 10, "alt": 0, "yaw": 0.3, "scale": 1, "label": "Medics", "sub": "", "pulse": false, "showLabel": false}], "links": [{"id": "l0", "a": "h1", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l1", "a": "h2", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l2", "a": "lc1", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l3", "a": "lc2", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l4", "a": "t1", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l5", "a": "t2", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l6", "a": "amb", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l7", "a": "sat", "b": "base", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "l8", "a": "pk1", "b": "lc1", "style": "dashed", "flow": false, "arc": 0.2, "label": "", "both": false}, {"id": "l9", "a": "pk2", "b": "lc2", "style": "dashed", "flow": false, "arc": 0.2, "label": "", "both": false}], "dotSpeed": 1.1, "orbitPeriod": 120000, "orbitAmp": 0.45})),
+ 'Limits – traditional setup':()=>JSON.parse(JSON.stringify({"title": "", "sub": "", "kicker": "", "view": "tq", "grid": false, "motion": true, "orbit": true, "orbitPeriod": 120000, "orbitAmp": 0.3, "yaw": -0.2, "zoom": 0.95, "tx": 0, "tz": 0, "bg": "clear", "terrain": {"type": "hills", "seed": 5, "relief": 0.8, "density": 0.25, "extent": 13, "contours": true, "spacing": 0.25, "clear": 0.8, "street": 3.2, "shore": 0.6, "angle": 0.6}, "items": [{"id": "sat", "k": "satellite", "x": 2, "z": -4, "alt": 10, "yaw": 0, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "dish1", "k": "mast", "x": -4, "z": 0, "alt": 0, "yaw": 0, "scale": 2.2, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "dish2", "k": "mast", "x": 4.5, "z": 1.5, "alt": 0, "yaw": 0, "scale": 1.8, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "tr1", "k": "boxtruck", "x": -7, "z": 4.5, "alt": 0, "yaw": 0.4, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "tr2", "k": "truck", "x": 0, "z": 6.5, "alt": 0, "yaw": 0.3, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "crew", "k": "squad", "x": -1, "z": 3, "alt": 0, "yaw": 0, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "box1", "k": "terminal", "x": 2.5, "z": 4, "alt": 0, "yaw": 0, "scale": 1.3, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "box2", "k": "terminal", "x": -5.5, "z": 1.8, "alt": 0, "yaw": 0, "scale": 1.3, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "pk", "k": "pickup", "x": 7, "z": 5.5, "alt": 0, "yaw": -0.3, "scale": 1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "gw", "k": "hq", "x": 7, "z": -4, "alt": 0, "yaw": 0, "scale": 1.1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "srv", "k": "hq", "x": -8, "z": -4, "alt": 0, "yaw": 0, "scale": 0.9, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "dev", "k": "bittel", "x": 0, "z": 1.5, "alt": 0, "yaw": 0, "scale": 2.6, "label": "", "sub": "", "pulse": true, "showLabel": false}], "links": [{"id": "dish1-sat", "a": "dish1", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "dish2-sat", "a": "dish2", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "gw-sat", "a": "gw", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}, {"id": "srv-gw", "a": "srv", "b": "gw", "style": "dashed", "flow": false, "arc": 0.15, "label": "", "both": false}, {"id": "box1-dish2", "a": "box1", "b": "dish2", "style": "dashed", "flow": false, "arc": 0.1, "label": "", "both": false}, {"id": "box2-dish1", "a": "box2", "b": "dish1", "style": "dashed", "flow": false, "arc": 0.1, "label": "", "both": false}, {"id": "dish1-srv", "a": "dish1", "b": "srv", "style": "dashed", "flow": false, "arc": 0.15, "label": "", "both": false}, {"id": "dev-sat", "a": "dev", "b": "sat", "style": "solid", "flow": true, "arc": 0.35, "label": "", "both": false}], "hidden": ["dev"]})),
+ 'Limits – triangle':()=>JSON.parse(JSON.stringify({"title": "", "sub": "", "kicker": "", "view": "low", "grid": true, "motion": true, "orbit": true, "yaw": 0.4883437500000001, "zoom": 0.4241528906389855, "tx": -24.56017716683104, "tz": -14.058183414513508, "bg": "clear", "items": [{"id": "sat", "k": "satellite", "x": -4.25, "z": -1.5, "alt": 12.6, "yaw": -0.38, "scale": 2.15, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "cloud1", "k": "storm", "x": -8.75, "z": -2.5, "alt": 6.75, "yaw": 0.44, "scale": 1.5, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "cloud2", "k": "storm", "x": -0.25, "z": -6.25, "alt": 6.8, "yaw": 0.25, "scale": 1.1, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "racks", "k": "rack", "x": 3.75, "z": -2.5, "alt": 0, "yaw": -0.52, "scale": 1.8, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "cloud3", "k": "storm", "x": 1.25, "z": 2.75, "alt": 8.1, "yaw": 0.28, "scale": 1.2, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "cloud4", "k": "storm", "x": -5.5, "z": -3.5, "alt": 6, "yaw": 0.36, "scale": 0.85, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "ubem9y", "k": "storm", "x": -3, "z": 3, "alt": 9.6, "yaw": 0.44, "scale": 1.5, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "cjgm9y", "k": "storm", "x": -2.25, "z": -1.5, "alt": 8.35, "yaw": 0.44, "scale": 1.25, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "ucjrm8", "k": "sattrailer", "x": -9.75, "z": 3.25, "alt": 0, "yaw": 0, "scale": 1.65, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "bit", "k": "bittel", "x": -6, "z": 2.2, "alt": 0, "yaw": 0, "scale": 6.0, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "sd", "k": "stardust", "x": -3.4, "z": 0.6, "alt": 0, "yaw": 0, "scale": 2.25, "label": "", "sub": "", "pulse": false, "showLabel": false}, {"id": "flip", "k": "flipper2", "x": -0.8, "z": -1.0, "alt": 0, "yaw": 0, "scale": 2.25, "label": "", "sub": "", "pulse": false, "showLabel": false}], "links": [{"id": "ucjrm8-ubem9y", "a": "ucjrm8", "b": "ubem9y", "style": "solid", "flow": true, "arc": 0.25, "label": "", "both": false, "jam": true, "jamAt": 0.9}, {"id": "racks-sat", "a": "racks", "b": "sat", "style": "solid", "flow": true, "arc": 0.3, "label": "", "both": false, "jam": false}, {"id": "bit-sat", "a": "bit", "b": "sat", "style": "solid", "flow": true, "arc": 0.3, "label": "", "both": false}, {"id": "sd-sat", "a": "sd", "b": "sat", "style": "solid", "flow": true, "arc": 0.3, "label": "", "both": false}, {"id": "flip-sat", "a": "flip", "b": "sat", "style": "solid", "flow": true, "arc": 0.3, "label": "", "both": false}], "orbitPeriod": 140000, "orbitAmp": 0.15, "terrain": {"type": "grid", "seed": 5, "relief": 0.7, "density": 0.15, "extent": 13, "contours": true, "spacing": 0.25, "clear": 0.8, "street": 3.2, "shore": 0.6, "angle": 0.6, "floor": false}, "hidden": ["bit", "sd", "flip"], "dotSpeed": 1.4})),
  'Blank canvas':()=>Object.assign({},BASE,{title:'',sub:'',items:[],links:[]})
 };
 
@@ -610,6 +779,10 @@ const THEMES={
    mat:{body:'#e6e1da',mid:'#d6d0c7',dark:'#b3b0a9',skin:'#cfc9c0',glass:'#b3b0a9'},hum:{body:'#e2dcd4',fireBody:'#d6d0c7',skin:'#cfc9c0',boot:'#585654'},out:'#181a20',outg:'#181a20'}};
 let TC=THEMES.dark;
 /* faint line set for scenery (buildings) */
+const WARNM=(()=>{const k=document.createElement('canvas');k.width=512;k.height=250;const x=k.getContext('2d');
+  x.fillStyle='#1d1f25';x.fillRect(0,0,512,250);x.fillStyle='#e5484d';x.font='700 150px "Space Grotesk",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ERROR',256,132);
+  const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshBasicMaterial({map:t,transparent:true})})();
+const RAINM=new THREE.MeshBasicMaterial({color:'#e2dcd4',transparent:true,opacity:.85});const OUTC=OUT.clone();OUTC.uniforms={t:{value:.01},c:{value:new THREE.Color('#9d9a96')}};const EDGEC=new THREE.LineBasicMaterial({color:'#9d9a96'});
 const OUTF=OUT.clone();OUTF.uniforms={t:{value:.01},c:{value:new THREE.Color('#585654')}};const EDGEF=new THREE.LineBasicMaterial({color:'#585654'});const BLDF=new THREE.MeshBasicMaterial({color:'#2a2c32'}),BLDR=new THREE.MeshBasicMaterial({color:'#323232'});
 function faint(g){g.traverse(o=>{if(o.material===OUT)o.material=OUTF;else if(o.material===EDGE)o.material=EDGEF;else if(o.isMesh&&o.material===MAT.body)o.material=BLDF;else if(o.isMesh&&o.material===MAT.mid)o.material=BLDR})}
 function applyTheme(){TC=st.bg==='light'?THEMES.light:THEMES.dark;
@@ -644,7 +817,7 @@ function placeItem(it){const N=NODES[it.id];if(!N)return;const P=N.P,sc=it.scale
   const by=baseY(it);N.by=by;N.root.position.set(it.x,by+(it.alt||0),it.z);N.root.rotation.y=it.yaw||0;N.piv.scale.setScalar(sc);
   const r=Math.max(.35,P.r*sc*1.15);N.ring.scale.setScalar(r);N.ring.position.set(it.x,by+.02,it.z);
   N.sh.visible=!(it.alt>0.05)&&!['carrier','sub','fac','mothership','patrol','boat','rib'].includes(it.k)&&!ISP(it.k);N.sh.scale.set(r*.85,r*.6,1);N.sh.position.set(it.x,by+.008,it.z);
-  const air=(it.alt||0)>.05;N.stem.visible=N.dot.visible=air&&it.k!=='satellite';if(air){N.stem.position.set(it.x,by,it.z);N.stem.scale.y=it.alt;N.stem.computeLineDistances();N.stem.material.dashSize=.12/it.alt;N.stem.material.gapSize=.1/it.alt;N.dot.position.set(it.x,by+.02,it.z)}
+  const air=(it.alt||0)>.05;N.stem.visible=N.dot.visible=air&&it.k!=='satellite'&&it.k!=='storm';if(air){N.stem.position.set(it.x,by,it.z);N.stem.scale.y=it.alt;N.stem.computeLineDistances();N.stem.material.dashSize=.12/it.alt;N.stem.material.gapSize=.1/it.alt;N.dot.position.set(it.x,by+.02,it.z)}
   N.pulse.position.set(0,P.h*sc+.05,0);N.pulse.scale.setScalar(Math.max(.8,P.h*sc*.55));N.pulse.visible=!!it.pulse;
   N.top=new THREE.Vector3(0,P.h*sc,0)}
 function dropItem(id){const N=NODES[id];if(!N)return;itemsG.remove(N.root,N.base);delete NODES[id]}
@@ -691,7 +864,7 @@ function buildTerrain(){terrG.traverse(o=>{if(o.geometry)o.geometry.dispose()});
   const HR=new Float32Array(pa.count),SR=new Float32Array(pa.count);for(let i=0;i<pa.count;i++){const x=pa.getX(i),z=pa.getZ(i),ii=Math.round((x+E)/(2*E)*N),jj=Math.round((z+E)/(2*E)*N);HR[jj*(N+1)+ii]=H[i];SR[jj*(N+1)+ii]=sea[i]}
   geo.setAttribute('sea',new THREE.BufferAttribute(sea,1));geo.computeVertexNormals();
   const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,
-    uniforms:{fill:{value:new THREE.Color(TC.fill)},fa:{value:flat?0:.92},gc:{value:new THREE.Color(TC.grid)},ga:{value:st.grid===false?0:(flat?1:.45)},lw:{value:.02},E:{value:E}},
+    uniforms:{fill:{value:new THREE.Color(TC.fill)},fa:{value:flat&&T.floor===false?0:.92},gc:{value:new THREE.Color(TC.grid)},ga:{value:st.grid===false?0:(flat&&T.floor===false?1:.45)},lw:{value:.02},E:{value:E}},
     vertexShader:'attribute float sea;varying vec3 p;varying float s;void main(){p=position;s=sea;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform vec3 fill,gc;uniform float fa,ga,lw,E;varying vec3 p;varying float s;float gl(vec2 q,float k){vec2 g=abs(fract(q/k-.5)-.5)*k;return 1.-smoothstep(lw*.5,lw*1.5,min(g.x,g.y));}void main(){if(s>0.)discard;float f=1.-smoothstep(E*.55,E,length(p.xz));float g=max(gl(p.xz,1.)*.55,gl(p.xz,4.)*1.)*ga;float a=max(fa,g)*f;if(a<.01)discard;gl_FragColor=vec4(mix(fill,gc,g/max(a/f,.001)),a);}'});
   const surf=new THREE.Mesh(geo,mat);surf.renderOrder=-2;terrG.add(surf);TER.mat=mat;
@@ -716,9 +889,39 @@ function buildTerrain(){terrG.traverse(o=>{if(o.geometry)o.geometry.dispose()});
       if(rnd(n,5)<.55){const c=new THREE.ConeGeometry(.28*s,.85*s,7,1);c.translate(x,y+.25*s+.42*s,z);can.push(c)}
       else{const c=new THREE.SphereGeometry(.3*s,8,6);c.scale(1,1.15,1);c.translate(x,y+.3*s+.32*s,z);can.push(c)}
       const t=new THREE.CylinderGeometry(.035*s,.045*s,.3*s,5);t.translate(x,y+.15*s,z);trk.push(t)}
-    if(can.length){const g=new THREE.Group();const a=m(mergeGeometries(can.map(c=>c.toNonIndexed().deleteAttribute('uv')||c)),'mid'),b=m(mergeGeometries(trk.map(c=>{c=c.toNonIndexed();c.deleteAttribute('uv');return c})),'dark');g.add(a,b);style(g);terrG.add(g)}}
+    if(can.length){const g=new THREE.Group();const a=m(mergeGeometries(can.map(c=>c.toNonIndexed().deleteAttribute('uv')||c)),'mid'),b=m(mergeGeometries(trk.map(c=>{c=c.toNonIndexed();c.deleteAttribute('uv');return c})),'dark');g.add(a,b);style(g);if(T.type==='forest')faint(g);terrG.add(g)}}
+  /* scatter: organic city — warped streets with merged blocks, avenues, a roundabout, parks */
+  if(T.type==='city'&&T.layout==='organic'){const S=T.street,sd=T.seed,hw=S*.11,th=hash(sd,1,7)*1.2-.6,ct=Math.cos(th),sn=Math.sin(th),r0=S*.6;
+    const av=[0,1,2].map(k=>(k/3)*Math.PI+hash(sd,k,3)*.5+.3),ha=hash(sd,4,9)*Math.PI*2,hd=Math.min(E*.4,S*5),HUBS=[[0,0,av]];/* roundabout + radiating avenues */
+    const road=(x,z)=>{const A=S*.55,wx=x+(fbm(x*.028,z*.028,sd+1)-.5)*A*2,wz=z+(fbm(x*.028+9,z*.028,sd+2)-.5)*A*2,u=(wx*ct-wz*sn)/S,v=(wx*sn+wz*ct)/S;
+      const nu=Math.round(u),nv=Math.round(v);let d=1e3;
+      if(hash(nu,Math.floor(v),sd+5)>.2)d=Math.min(d,Math.abs(u-nu)*S-hw);
+      if(hash(Math.floor(u),nv,sd+6)>.2)d=Math.min(d,Math.abs(v-nv)*S-hw);
+      for(const[hx,hz,aa]of HUBS){const px=x-hx,pz=z-hz,R=Math.hypot(px,pz);if(R<r0-hw)return -.5;d=Math.min(d,Math.abs(R-r0)-hw);
+        for(const a of aa)d=Math.min(d,Math.abs(-Math.sin(a)*px+Math.cos(a)*pz)-hw*1.25)}
+      return d};
+    const hubD=(x,z)=>Math.min(...HUBS.map(([hx,hz])=>Math.hypot(x-hx,z-hz)));
+    const NR=Math.min(640,Math.round(E*14)),stp=2*E/NR,F=new Float32Array((NR+1)*(NR+1));
+    for(let j=0;j<=NR;j++)for(let i=0;i<=NR;i++){const x=-E+i*stp,z=-E+j*stp;F[j*(NR+1)+i]=Math.hypot(x,z)>E*.7?-1:road(x,z)}
+    const edge=new THREE.LineSegments(contourSegs(F,NR,E,[[0,1]],false),lineMat(TC.ink,.6));edge.material.uniforms.E.value=E;terrG.add(edge);
+    const ring=[];for(let k=0;k<64;k++){const a=k/64*Math.PI*2,b=(k+1)/64*Math.PI*2,q=r0-hw*1.6;ring.push(Math.cos(a)*q,.012,Math.sin(a)*q,Math.cos(b)*q,.012,Math.sin(b)*q)}
+    const bl=[],tr=[],sp=.62,bs=S/4.6;let n=0;
+    /* trees: parks + roundabout islands */
+    for(let gx=-E;gx<E;gx+=sp)for(let gz=-E;gz<E;gz+=sp){n++;const x=gx+(rnd(n,1)-.5)*.2,z=gz+(rnd(n,2)-.5)*.2;if(Math.hypot(x,z)>E*.66)continue;
+      if(!(fbm(x*.11,z*.11,sd+9)>.66||hubD(x,z)<r0-hw*2))continue;
+      if(road(x,z)>.15&&rnd(n,3)<.55&&!blocked(x,z,.2,T)){const s=.18+rnd(n,4)*.14,g=new THREE.SphereGeometry(s,7,5);g.scale(1,.7,1);g.translate(x,s*.7,z);tr.push(g)}}
+    /* buildings: rows on a lattice aligned to the street grid, footprint sized to the lot */
+    const K=Math.ceil(E/bs);
+    for(let a=-K;a<=K;a++)for(let b=-K;b<=K;b++){n++;const u=(a+.5)*bs,v=(b+.5)*bs,x=u*ct+v*sn,z=-u*sn+v*ct;
+      if(Math.hypot(x,z)>E*.66||fbm(x*.11,z*.11,sd+9)>.66||hubD(x,z)<r0+hw)continue;
+      const f=road(x,z);if(f<bs*.55||rnd(n,5)>T.density*1.4||blocked(x,z,.3,T))continue;
+      const w=bs*(.62+rnd(n,6)*.22),d=bs*(.62+rnd(n,7)*.22),h=(.15+rnd(n,8)*.45)*T.relief;
+      const g=new THREE.BoxGeometry(w,h,d);g.rotateY(th);g.translate(x,h/2,z);bl.push(g)}
+    const prep=arr=>mergeGeometries(arr.map(g=>{g=g.toNonIndexed();g.deleteAttribute('uv');if(g.getAttribute('normal')===undefined)g.computeVertexNormals();return g}));
+    if(bl.length){const g=new THREE.Group();g.add(m(prep(bl),'body'));style(g);faint(g);terrG.add(g)}
+    if(tr.length){const g=new THREE.Group();g.add(m(prep(tr),'mid'));style(g);faint(g);terrG.add(g)}}
   /* scatter: city */
-  if(T.type==='city'){const S=T.street,bl=[],roof=[],road=[],blk=[];const K=Math.ceil(E/S);
+  if(T.type==='city'&&T.layout!=='organic'){const S=T.street,bl=[],roof=[],road=[],blk=[];const K=Math.ceil(E/S);
     for(let i=-K;i<K;i++)for(let j=-K;j<K;j++){const x0=i*S,z0=j*S,cx=x0+S/2,cz=z0+S/2;if(Math.hypot(cx,cz)>E*.66)continue;
       const pad=.42,X0=x0+pad,Z0=z0+pad,X1=x0+S-pad,Z1=z0+S-pad;blk.push(X0,.01,Z0,X1,.01,Z0,X1,.01,Z0,X1,.01,Z1,X1,.01,Z1,X0,.01,Z1,X0,.01,Z1,X0,.01,Z0);
       if(rnd(i*31+j,9)<.12*(1-T.density))continue;/* open plaza */
@@ -732,13 +935,29 @@ function buildTerrain(){terrG.traverse(o=>{if(o.geometry)o.geometry.dispose()});
     const prep=arr=>mergeGeometries(arr.map(g=>{g=g.toNonIndexed();g.deleteAttribute('uv');return g}));
     if(bl.length){const g=new THREE.Group();g.add(m(prep(bl),'body'));if(roof.length)g.add(m(prep(roof),'mid'));style(g);faint(g);terrG.add(g)}
     const mk=(arr,o)=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));ge.setAttribute('wt',new THREE.Float32BufferAttribute(new Array(arr.length/3).fill(1),1));const l=new THREE.LineSegments(ge,lineMat(TC.ink,o));l.material.uniforms.E.value=E;terrG.add(l)};
-    mk(blk,.28);mk(road,.22)}
+    if(T.lots!==false){mk(blk,.28);mk(road,.22)}} // block outlines + dashed road lines (off = ground grid only)
   st.items.forEach(placeItem);st.links.forEach(buildLink)}
 
 /* ---------- links ---------- */
 const LN={};const SEG=80;
 function curveOf(l){const A=st.items.find(i=>i.id===l.a),B=st.items.find(i=>i.id===l.b);if(!A||!B||!NODES[A.id]||!NODES[B.id])return null;
   const a=localAnchor(A),b=localAnchor(B),d=a.distanceTo(b),m=a.clone().add(b).multiplyScalar(.5);m.y+=d*(l.arc??.35);return new THREE.QuadraticBezierCurve3(a,m,b)}
+const ICON=1.45;/* every round icon shows at this world size */
+function iconMat(draw){const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');
+  x.fillStyle='#181a20';x.strokeStyle='#EF7946';x.lineWidth=5;x.beginPath();x.arc(64,64,58,0,7);x.fill();x.stroke();x.lineCap='round';x.lineJoin='round';draw(x);
+  const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;return new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true})}
+// glyphs drawn like the jam icon: light strokes 7px wide, inside the same circle
+const ERRM=iconMat(x=>{x.translate(64,64);x.scale(.78,.78);x.translate(-64,-64);x.strokeStyle='#e2dcd4';x.fillStyle='#e2dcd4';x.lineWidth=7;x.beginPath();x.moveTo(64,30);x.lineTo(98,92);x.lineTo(30,92);x.closePath();x.stroke();
+  x.beginPath();x.moveTo(64,52);x.lineTo(64,72);x.stroke();x.beginPath();x.arc(64,82,4.5,0,7);x.fill()});
+const FIXM=iconMat(x=>{x.save();x.translate(64,64);x.scale(.92,.92);x.rotate(Math.PI/4);x.fillStyle='#e2dcd4';
+  x.beginPath();x.arc(0,-24,17,0,7);x.fill();x.fillRect(-6.5,-18,13,52);x.beginPath();x.arc(0,34,6.5,0,7);x.fill();
+  x.fillStyle='#181a20';x.fillRect(-6,-46,12,22);x.restore()});
+function iconSprite(mat,x,y,z,s=1){const sp=new THREE.Sprite(mat);sp.userData.icon=ICON;sp.position.set(x,y,z);sp.renderOrder=5;return sp}
+const JAMM=(()=>{const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');
+  x.fillStyle='#181a20';x.strokeStyle='#EF7946';x.lineWidth=5;x.beginPath();x.arc(64,64,58,0,7);x.fill();x.stroke();
+  x.strokeStyle='#e2dcd4';x.lineWidth=7;x.lineCap='round';[16,30,44].forEach(r=>{x.beginPath();x.arc(64,82,r,-2.4,-.74);x.stroke()});x.fillStyle='#e2dcd4';x.beginPath();x.arc(64,82,5,0,7);x.fill();
+  x.strokeStyle='#e5484d';x.lineWidth=8;x.beginPath();x.moveTo(30,30);x.lineTo(98,98);x.stroke();
+  const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;return new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true})})();
 function buildLink(l){dropLink(l.id);const c=curveOf(l);if(!c)return;const pts=c.getPoints(SEG);
   const g=new THREE.BufferGeometry().setFromPoints(pts),dashed=l.style==='dashed';
   const base=new THREE.Line(g,dashed?new THREE.LineDashedMaterial({color:TC.ink,dashSize:.16,gapSize:.12,transparent:true,opacity:.55}):new THREE.LineBasicMaterial({color:TC.ink,transparent:true,opacity:.4}));
@@ -746,22 +965,43 @@ function buildLink(l){dropLink(l.id);const c=curveOf(l);if(!c)return;const pts=c
   const fg=new THREE.BufferGeometry().setFromPoints(pts),flow=new THREE.Line(fg,new THREE.LineBasicMaterial({color:'#EF7946',transparent:true,opacity:.95}));
   const heads=[0,1].map(()=>new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),ACCM));
   const ends=[c.v0,c.v2].map(p=>{const r=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshBasicMaterial({color:TC.ink}));r.position.copy(p);return r});
-  const grp=new THREE.Group();grp.add(base,flow,...heads,...ends);linksG.add(grp);LN[l.id]={grp,base,flow,heads,curve:c,ph:Math.random()*3000}}
+  const grp=new THREE.Group();grp.add(base,flow,...heads,...ends);if(l.jam){const sp=new THREE.Sprite(JAMM);sp.scale.set(ICON,ICON,1);sp.position.copy(c.getPoint(l.jamAt??.5));sp.renderOrder=5;grp.add(sp)}linksG.add(grp);LN[l.id]={grp,base,flow,heads,curve:c,ph:Math.random()*3000}}
 function dropLink(id){if(LN[id]){linksG.remove(LN[id].grp);delete LN[id]}}
 function relinkFor(itId){st.links.forEach(l=>{if(l.a===itId||l.b===itId)buildLink(l)})}
 
 /* ---------- labels & caption ---------- */
 const labels=$('labels');
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function drawLabels(){labels.innerHTML=st.items.filter(i=>i.showLabel!==false&&(i.label||i.sub)).map(i=>`<div class="tag${sel===i.id?' sel':''}" data-i="${i.id}"><b>${esc(i.label)}</b>${i.sub?`<span>${esc(i.sub)}</span>`:''}</div>`).join('')
+function drawLabels(){labels.innerHTML=st.items.filter(i=>i.showLabel!==false&&(i.label||i.sub)).map(i=>`<div class="tag${sel===i.id?' sel':''}${i.img?' has-pic':''}" data-i="${i.id}"><b>${esc(i.label)}</b>${i.sub?`<span>${esc(i.sub)}</span>`:''}</div>`).join('')
   +st.links.filter(l=>l.label).map(l=>`<div class="tag lk" data-l="${l.id}"><b>${esc(l.label)}</b></div>`).join('')}
-function drawCap(){$('cap').innerHTML=(st.kicker?`<div class="k"><i></i>${esc(st.kicker)}</div>`:'')+(st.title?`<h1>${esc(st.title)}</h1>`:'')+(st.sub?`<p>${esc(st.sub)}</p>`:'');stage.classList.toggle('clear',st.bg==='clear')}
+function drawCap(){if(new URLSearchParams(location.search).has('nocap')){$('cap').style.display='none';return}{const fa=st.fitArea;$('cap').style.maxWidth=fa&&fa[0]>.15?`calc(${fa[0]*100}% - 2rem)`:''}$('cap').innerHTML=(st.kicker?`<div class="k"><i></i>${esc(st.kicker)}</div>`:'')+(st.title?`<h1 style="white-space:pre-line">${esc(st.title)}</h1>`:'')+(st.sub?`<p>${esc(st.sub)}</p>`:'');stage.classList.toggle('clear',st.bg==='clear')}
 const _p=new THREE.Vector3();
 function project(v){_p.copy(v).project(cam);return [(_p.x+1)/2*stage.clientWidth,(1-_p.y)/2*stage.clientHeight]}
 function placeLabels(){labels.querySelectorAll('.tag').forEach(el=>{let v;
   if(el.dataset.i){const it=st.items.find(i=>i.id===el.dataset.i);if(!it)return;v=anchor(it);v.y+=.15+(it.pulse?.4:0)}
   else{const L=LN[el.dataset.l];if(!L)return;v=L.curve.getPoint(.5).applyAxisAngle(new THREE.Vector3(0,1,0),world.rotation.y)}
-  const [x,y]=project(v);el.style.left=x+'px';el.style.top=y+'px'})}
+  const [x,y]=project(v);el.style.left=x+'px';el.style.top=y+'px'});placePop()}
+
+
+/* ---------- device popup: click an item with a picture to open a small card ---------- */
+const DEV_PICS=[["", "None"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6776af14b30c97c91fdcb98a_hts_100%20.png", "HTS-100"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc6372116ea34e1e27b_vts_300%20with%20alpha.png", "VTS-300"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc68d6685452ce6d0b0_vts_301%20with%20alpha.png", "VTS-301"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc5d2e80a786f855319_mts_400%20with%20alpha.png", "MTS-400"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6774ecc5b3fb42e0aa8dd7e1_ats_500%20with%20alpha.png", "ATS-500"], ["https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/69de27e2de11e05a52ab5602_Flipper-ats_502%20with%20alpha.png", "FE-300"], ["/media/bittel-civilian-alpha.png", "Bittel BT-100"], ["/media/stardust-sd100-civilian-alpha.png", "Stardust SD-100"]];
+const popCss=document.createElement('style');popCss.textContent=`#pop{position:absolute;z-index:5;width:200px;transform:translate(-50%,calc(-100% - 30px));background:#1c1e24;box-shadow:0 12px 30px rgba(0,0,0,.45);border:1px solid rgba(226,220,212,.25);padding:12px 12px 10px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;font-family:inherit}
+#pop.on{opacity:1;pointer-events:auto;transform:translate(-50%,calc(-100% - 38px))}
+#pop img{display:block;width:100%;height:130px;object-fit:contain;margin-bottom:8px}
+#pop b{display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink,#e2dcd4)}
+#pop span{display:block;font-size:10px;letter-spacing:.06em;color:var(--mut,#9a958e);margin-top:2px}
+#pop i{position:absolute;top:4px;right:8px;font-style:normal;font-size:14px;color:var(--mut,#9a958e);cursor:pointer}
+#pop::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:inherit;border-right:inherit;border-bottom:inherit;transform:translateX(-50%) rotate(45deg)}
+.tag.has-pic{pointer-events:auto;cursor:pointer}.tag.has-pic b::after{content:" +";color:var(--acc)}`;document.head.append(popCss);
+const pop=document.createElement('div');pop.id='pop';stage.append(pop);let popId=null;
+function openPop(id){const it=st.items.find(i=>i.id===id);if(!it||!it.img){closePop();return}
+  popId=id;pop.innerHTML=`<i>×</i><img src="${esc(it.img)}" alt=""><b>${esc(it.label||NAMES[it.k]||'')}</b>${it.sub?`<span>${esc(it.sub)}</span>`:''}`;pop.classList.add('on');placePop()}
+function closePop(){popId=null;pop.classList.remove('on')}
+function placePop(){if(!popId)return;const it=st.items.find(i=>i.id===popId);if(!it)return closePop();const v=anchor(it);v.y+=.15+(it.pulse?.4:0);const [x,y]=project(v);pop.style.left=x+'px';pop.style.top=y+'px'}
+pop.addEventListener('click',e=>{if(e.target.tagName==='I')closePop()});
+labels.addEventListener('click',e=>{const t=e.target.closest('.tag.has-pic');if(t)openPop(t.dataset.i)});
+if(!EDIT){cv.addEventListener('click',e=>{const p=pick(e);if(p&&p.item&&st.items.find(i=>i.id===p.item)?.img)openPop(p.item);else closePop()});
+  cv.addEventListener('pointermove',e=>{const p=pick(e);cv.style.cursor=p&&p.item&&st.items.find(i=>i.id===p.item)?.img?'pointer':''})}
 
 /* ---------- rebuild ---------- */
 function rebuildAll(){applyTheme();Object.keys(NODES).forEach(dropItem);Object.keys(LN).forEach(dropLink);st.items.forEach(buildItem);st.links.forEach(buildLink);drawLabels();drawCap();buildTerrain()}
@@ -777,8 +1017,8 @@ function fit(){if(!st.items.length){st.zoom=1;st.tx=st.tz=0;return}
   st.zoom=1;st.tx=st.tz=0;camUpdate();cam.updateMatrixWorld();
   const vs=pts.map(p=>p.clone().applyMatrix4(cam.matrixWorldInverse)),xs=vs.map(v=>v.x),ys=vs.map(v=>v.y);
   const W=stage.clientWidth,H=stage.clientHeight,a=W/H,w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
-  const need=Math.max(h*1.55,w*1.25/a);st.zoom=12/need;
-  const cx=(Math.max(...xs)+Math.min(...xs))/2,cy=(Math.max(...ys)+Math.min(...ys))/2+h*.08;
+  const fa=st.fitArea||[0,1],aw=a*(fa[1]-fa[0]),need=Math.max(h*1.55,w*1.25/aw);st.zoom=12/need*(st.fitZoom||1);
+  const cx=(Math.max(...xs)+Math.min(...xs))/2-w*(st.fitDx||0)-((fa[0]+fa[1])/2-.5)*(12/st.zoom)*a-(st.fitPx||0)*(12/st.zoom)/H,cy=(Math.max(...ys)+Math.min(...ys))/2+h*.08-h*(st.fitDy||0);
   const right=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,0),up=new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
   const shift=right.multiplyScalar(cx).add(up.multiplyScalar(cy));const dir=new THREE.Vector3(...VIEWS[st.view]).normalize();
   const k=shift.y/dir.y;shift.addScaledVector(dir,-k);st.tx=shift.x;st.tz=shift.z;camUpdate();save()}
@@ -790,8 +1030,17 @@ function tickItem(it,N,t){const T=t+N.ph,p=N.piv,mo=N.P.motion;p.position.set(0,
     if(mo==='rock'){p.rotation.x=sin(T,2600,.9)*.03;p.rotation.z=sin(T,3100)*.02;p.position.y=sin(T,2600)*.02}
     N.obj.traverse(o=>{const u=o.userData;if(u.spinY)o.rotation.y=T/1000*u.spinY;if(u.spinX)o.rotation.x=T/1000*u.spinX;if(u.spinZ)o.rotation.z=T/1000*u.spinZ;
       if(u.wheel)o.rotation.z=-T/600;if(u.turret)o.rotation.y=sin(T,4200)*.35;if(u.ant!==undefined)o.rotation.z=sin(T,1300,u.ant)*.06;if(u.panel)o.rotation.z=sin(T,6000)*.05;
-      if(u.flame||u.burner){const a=sin(T,90)*.5+sin(T,57,1)*.5;o.scale.set(1+a*.08,1+Math.abs(sin(T,560))*.18,1+a*.08)}
-      if(u.smoke)o.children.forEach(q=>{const k=((T/2600)+q.userData.ph)%1;q.position.set(sin(k*1000,700)*.15-k*.4,k*1.9,k*.15);q.scale.setScalar(.4+k*1.4)})})}
+      if(u.rain)o.children.forEach(q=>{const k=((T/2600)+q.userData.ph)%1;q.position.y=q.userData.y0-k*q.userData.len;q.visible=false;q.visible=q.getWorldPosition(RV).y>.05});
+      if(u.bolt){const k=T%5200;o.visible=k<80||(k>160&&k<230)}
+      if(u.icon){if(u.rt===undefined){let q=o;while(q.parent&&q.userData.itemId===undefined)q=q.parent;u.rt=q}const hv=u.rt.userData.hv??1;o.parent.getWorldScale(RV);o.scale.set(u.icon*hv/RV.x,u.icon*hv/RV.y,1);o.visible=hv>.05}
+      if(u.sweep){const c=(T%16000)/16000,e=t=>t*t*(3-2*t);o.rotation.y=1.3*(c<.25?e(c/.25):c<.5?1:c<.75?1-e((c-.5)/.25):0)}
+      if(u.fade)o.material.opacity=.3+.7*(.5+.5*Math.cos(T/u.fade*Math.PI*2));
+      if(u.blink)o.visible=(T%u.blink)<u.blink*.55;
+      if(u.code){const n=o.children.length;o.children.forEach((q,i)=>{const k=((T/3000)+i/n)%1;q.position.y=u.top-k*u.h;q.visible=k>.03&&k<.97})}
+      if((u.flame||u.burner)&&u.slow){const a=sin(T,520)*.6+sin(T,830,1)*.4;o.scale.set(1+a*.06,1+(sin(T,1300)*.5+.5)*.14,1+a*.06)}
+      else if(u.flame||u.burner){const a=sin(T,90)*.5+sin(T,57,1)*.5;o.scale.set(1+a*.08,1+Math.abs(sin(T,560))*.18,1+a*.08)}
+      if(u.smoke&&u.slow)o.children.forEach(q=>{const k=((T/7000)+q.userData.ph)%1;const ss=x=>x*x*(3-2*x),env=ss(Math.min(1,k/.18))*(1-ss(Math.max(0,(k-.7)/.3)));q.position.set(Math.sin(k*Math.PI*1.6+q.userData.ph*6)*.08-k*.45,k*1.9,k*.15);q.scale.setScalar((.4+k*1.4)*env+.001)}); // puffs swell in at the base and shrink away at the top, so the loop has no pop
+      else if(u.smoke)o.children.forEach(q=>{const k=((T/2600)+q.userData.ph)%1;q.position.set(sin(k*1000,700)*.15-k*.4,k*1.9,k*.15);q.scale.setScalar(.4+k*1.4)})})}
   N.lampsG.forEach(Lg=>{const n=Lg.children.length,P=1500;Lg.children.forEach((q,i)=>{const k=(T%P)/P,s=n>4?.09:.16;q.material.opacity=!st.motion||(k>=i*s&&k<i*s+.3)?1:.15})});
   N.arcsG.forEach(a=>{if(!a.visible)return;a.parent.getWorldQuaternion(_q);a.quaternion.copy(_q.invert().multiply(cam.quaternion));
     a.children.forEach((q,i)=>{let k=((T/3200)-i*.5)%1;if(k<0)k+=1;const e=1-Math.pow(1-k,2);q.scale.setScalar(.08+.92*e);q.material.opacity=st.motion?.55*(1-k)*Math.min(1,k*8):.2})});
@@ -806,9 +1055,25 @@ function tickLink(l,Lk,t){const T=t+Lk.ph,n=SEG+1,show=l.flow!==false&&st.motion
 let last=performance.now(),acc=0,yawAnim=0;
 function frame(now){const dt=Math.min(64,now-last);last=now;acc+=dt;
   const W=stage.clientWidth,H=stage.clientHeight;if(cv.width!==Math.round(W*R.getPixelRatio())||cv.height!==Math.round(H*R.getPixelRatio()))R.setSize(W,H,false);
-  yawAnim=st.orbit&&st.motion?sin(acc,24000)*.12:yawAnim*.95;world.rotation.y=(st.yaw||0)+yawAnim;
+  yawAnim=st.orbit&&st.motion?sin(acc,st.orbitPeriod||24000)*(st.orbitAmp??.12):yawAnim*.95;world.rotation.y=(st.yaw||0)+yawAnim;
   camUpdate();st.items.forEach(it=>{const N=NODES[it.id];if(N)tickItem(it,N,acc)});st.links.forEach(l=>{const Lk=LN[l.id];if(Lk)tickLink(l,Lk,acc)});
-  R.render(scn,cam);placeLabels();requestAnimationFrame(frame)}
+  fadeHidden(dt);R.render(scn,cam);placeLabels();requestAnimationFrame(frame)}
+/* host page can hide items (they sink into the ground) and show them again: postMessage({cc:'hide',ids:[...]}).
+   Items listed in st.hidden start hidden. Links to a hidden item disappear with it. */
+const HIDE=new Set(),VIS={};let hideInit=false;
+let GROUND=1,GVIS=1;const GROW={};
+addEventListener('message',e=>{const d=e.data;if(!d)return;if(d.cc==='hide'){if(!hideInit){hideInit=true;(st.hidden||[]).forEach(i=>VIS[i]=0)}HIDE.clear();(d.ids||[]).forEach(i=>HIDE.add(i));if('ground' in d)GROUND=d.ground?1:0}
+  if(d.cc==='spin'){st.yaw=(st.yaw||0)+d.d}
+  if(d.cc==='grow'){(d.ids||[]).forEach(i=>{GROW[i]=d.k;const N=NODES[i];if(N)N.hidDone=false})}
+  if(d.cc==='where'){const N=NODES[d.id];if(!N)return;const v=new THREE.Vector3();N.root.getWorldPosition(v);v.project(cam);(e.source||parent).postMessage({cc:'pos',id:d.id,x:(v.x+1)/2,y:(1-v.y)/2},'*')}});
+const RV=new THREE.Vector3();
+function fadeHidden(dt){GVIS+=(GROUND-GVIS)*Math.min(1,dt/250);terrG.visible=GVIS>.02;terrG.scale.setScalar(Math.max(.001,.7+.3*GVIS));if(!hideInit){hideInit=true;(st.hidden||[]).forEach(i=>{HIDE.add(i);VIS[i]=0})}
+  st.items.forEach(it=>{const N=NODES[it.id];if(!N)return;const tg=HIDE.has(it.id)?0:1,v0=VIS[it.id]??1;if(v0===tg&&N.hidDone)return;
+    const v=Math.abs(tg-v0)<.004?tg:v0+(tg-v0)*Math.min(1,dt/220);VIS[it.id]=v;N.hidDone=v===tg;
+    const e=Math.max(.001,v*v*(3-2*v)*(GROW[it.id]??1));N.root.scale.set(e,e,e);N.root.visible=v>.01;N.root.userData.hv=v*v*v;
+    if(N.shBase===undefined)N.shBase=N.sh.visible;N.sh.visible=N.shBase&&v>.5;[N.stem,N.dot,N.base,N.pulse].forEach(o=>{if(!o||!o.isObject3D)return;if(o.userData.vis0===undefined)o.userData.vis0=o.visible;o.visible=o.userData.vis0&&v>.5})});
+  st.links.forEach(l=>{const Lk=LN[l.id];if(Lk)Lk.grp.visible=(VIS[l.a]??1)>.5&&(VIS[l.b]??1)>.5})
+  Object.values(NODES).forEach(N=>[N.stem,N.dot].forEach(o=>{if(!o||!o.isObject3D)return;if(o.userData.vis0===undefined)o.userData.vis0=o.visible;if(!GROUND)o.visible=false;else if(GVIS>.98)o.visible=o.userData.vis0&&(VIS[N.root.userData.itemId]??1)>.5}))}
 
 /* ---------- picking & dragging ---------- */
 const ray=new THREE.Raycaster();ray.params.Line.threshold=.12;const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),ndc=new THREE.Vector2();
@@ -861,17 +1126,17 @@ function terrPanel(){const T=TT(),t=T.type;let h=`<hr><h3>Terrain</h3>`+F.sel('t
   h+=`<div class="row" style="margin-top:0"><button data-a="seed">Shuffle layout</button></div>`;
   h+=F.rng('t_relief',t==='city'?'Building height':'Relief height',T.relief,0,3,.05);
   if(t!=='grid')h+=F.rng('t_density',t==='city'?'Building density':'Tree density',T.density,0,1,.02);
-  h+=F.rng('t_extent','Extent',T.extent,8,26,.5)+F.rng('t_clear','Clearance around models',T.clear,0,3,.1);
-  if(t==='city')h+=F.rng('t_street','Block size',T.street,2,6,.1);
+  h+=F.rng('t_extent','Extent',T.extent,8,60,.5)+F.rng('t_clear','Clearance around models',T.clear,0,3,.1);
+  if(t==='city')h+=F.sel('t_layout','Street layout',T.layout||'grid',[['grid','Grid'],['organic','Organic']])+F.rng('t_street','Block size',T.street,2,6,.1)+F.ck('t_lots','Block outlines',T.lots!==false)+F.ck('t_floor','Dark ground',T.floor!==false);
   if(t==='coast')h+=F.rng('t_shore','Shoreline position',T.shore,0,1,.01)+F.rng('t_angle','Shoreline angle',T.angle,0,2,.01);
   if(t!=='city')h+=F.ck('t_contours','Contour lines',T.contours)+F.rng('t_spacing','Contour spacing',T.spacing,.1,.8,.01);
   return h}
 function panel(){if(!EDIT)return;const P=$('insp'),it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);let h='';
   if(it){h=`<h3>${esc(NAMES[it.k])}</h3>`+F.txt('label','Label',it.label)+F.txt('sub','Second line',it.sub)+F.ck('showLabel','Show label',it.showLabel!==false)+F.ck('pulse','Signal pulse',it.pulse)
-    +F.rng('yaw','Rotation',it.yaw||0,-3.14,3.14,.01)+F.rng('scale','Size',it.scale||1,.4,2.5,.05)+F.rng('alt','Altitude',it.alt||0,0,it.k==='satellite'?20:10,.05)
+    +F.sel('img','Popup picture (on click)',it.img||'',DEV_PICS)+(it.img?'<div class="row"><button data-a="pop">Preview popup</button></div>':'')+F.rng('yaw','Rotation',it.yaw||0,-3.14,3.14,.01)+F.rng('scale','Size',it.scale||1,.4,5,.05)+F.rng('alt','Altitude',it.alt||0,0,it.k==='satellite'?20:10,.05)
     +`<div class="row"><button data-a="dup">Duplicate</button><button data-a="link">Link from here</button><button data-a="linkall">Link to all</button>${ISP(it.k)&&st.items.filter(i=>ISP(i.k)).length>1?'<button data-a="merge">Merge all soldiers into one unit</button>':''}<button data-a="del">Delete</button></div>`}
   else if(l){const A=st.items.find(i=>i.id===l.a),B=st.items.find(i=>i.id===l.b);h=`<h3>Link</h3><p class="note">${esc(A?.label||NAMES[A?.k])} → ${esc(B?.label||NAMES[B?.k])}</p>`
-    +F.txt('label','Label',l.label)+F.sel('style','Line',l.style,[['solid','Solid'],['dashed','Dashed']])+F.ck('flow','Animated signal',l.flow!==false)+F.ck('both','Both directions',l.both)
+    +F.txt('label','Label',l.label)+F.sel('style','Line',l.style,[['solid','Solid'],['dashed','Dashed']])+F.ck('flow','Animated signal',l.flow!==false)+F.ck('both','Both directions',l.both)+F.ck('jam','Jammed (icon, no signal)',!!l.jam)
     +F.rng('arc','Arc height',l.arc??.35,0,1,.02)+`<div class="row"><button data-a="rev">Reverse</button><button data-a="del">Delete</button></div>`}
   else{h=`<h3>Scene</h3>`+F.txt('kicker','Kicker',st.kicker)+F.txt('title','Title',st.title,1)+F.txt('sub','Subtitle',st.sub,1)
     +F.ck('grid','Ground grid',st.grid!==false)+F.ck('motion','Motion',st.motion)+F.ck('orbit','Slow camera drift',st.orbit)+F.sel('bg','Background',st.bg,[['panel','Dark · black'],['light','Light · tan'],['clear','Transparent']])
@@ -881,10 +1146,10 @@ function panel(){if(!EDIT)return;const P=$('insp'),it=st.items.find(i=>i.id===se
 if(EDIT){
 $('insp').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const v=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?+e.target.value:e.target.value;
   const it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);
-  if(it){it[k]=v;if(['yaw','scale','alt','pulse'].includes(k)){placeItem(it);relinkFor(it.id)}drawLabels()}
-  else if(l){l[k]=v;if(['style','arc'].includes(k))buildLink(l);drawLabels()}
+  if(it){it[k]=v;if(['yaw','scale','alt','pulse'].includes(k)){placeItem(it);relinkFor(it.id)}drawLabels();if(k==='img'){panel();if(v)openPop(it.id);else closePop()}}
+  else if(l){l[k]=v;if(k==='jam'&&v)l.flow=false;if(['style','arc','jam'].includes(k))buildLink(l);drawLabels()}
   else if(k.startsWith('t_')){st.terrain=Object.assign({},TT(),{[k.slice(2)]:v});terrDirty();if(k==='t_type')panel()}else{st[k]=v;drawCap();if(k==='grid')buildTerrain();if(k==='bg')rebuildAll()}save()});
-$('insp').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);
+$('insp').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;const it=st.items.find(i=>i.id===sel),l=st.links.find(x=>x.id===sel);if(a==='pop'&&it){openPop(it.id);return}
   if(a==='del')del();
   if(a==='dup'&&it){const c=Object.assign({},it,{id:uid(),x:it.x+1.5,z:it.z+1.5});st.items.push(c);buildItem(c);sel=c.id;drawLabels();commit();panel()}
   if(a==='link'&&it){setConnect(true);linkFrom=it.id;hint('<b>Connect:</b> click the item to link to.')}
@@ -893,10 +1158,19 @@ $('insp').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;c
   if(a==='rev'&&l){[l.a,l.b]=[l.b,l.a];buildLink(l);commit()}
   if(a==='seed'){st.terrain=Object.assign({},TT(),{seed:1+Math.floor(Math.random()*999)});buildTerrain();save()}
   if(a==='clear'){st.items=[];st.links=[];rebuildAll();commit();panel()}});
-$('lib').innerHTML=LIBG.map(([g,ks])=>`<div class="lg">${g}</div>`+ks.map(k=>`<button class="lb" data-k="${k}">${esc(NAMES[k])}</button>`).join('')).join('');
-$('lib').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)addItem(k)});
+// collapsible library groups; open/closed state remembered per group
+const LIBC=(()=>{try{return JSON.parse(localStorage.getItem('cc-lib-closed')||'{}')}catch(e){return{}}})();
+$('lib').innerHTML=LIBG.map(([g,ks])=>`<div class="lgw${LIBC[g]?' closed':''}"><button class="lg" data-g="${esc(g)}">${g}</button><div class="lgb">`+ks.map(k=>`<button class="lb" data-k="${k}">${esc(NAMES[k])}</button>`).join('')+'</div></div>').join('');
+$('lib').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.g!==undefined){const w=t.parentElement;w.classList.toggle('closed');LIBC[t.dataset.g]=w.classList.contains('closed');try{localStorage.setItem('cc-lib-closed',JSON.stringify(LIBC))}catch(e){}return}
+  if(t.dataset.k)addItem(t.dataset.k)});
 const ps=$('preset');ps.innerHTML='<option value="">Start from…</option>'+Object.keys(PRESETS).map(k=>`<option>${k}</option>`).join('');
 ps.onchange=()=>{if(!ps.value)return;st=PRESETS[ps.value]();ps.value='';sel=null;$('view').value=st.view;rebuildAll();fit();panel()};
+// collapsible side panels, remembered between visits
+{const app=document.querySelector('.app'),P=(()=>{try{return JSON.parse(localStorage.getItem('cc-panels')||'{}')}catch(e){return{}}})();
+ const apply=()=>{app.classList.toggle('lib-off',!!P.lib);app.classList.toggle('insp-off',!!P.insp);$('bLib').classList.toggle('off',!!P.lib);$('bInsp').classList.toggle('off',!!P.insp)};
+ const tog=k=>{P[k]=!P[k];try{localStorage.setItem('cc-panels',JSON.stringify(P))}catch(e){}apply()};
+ $('bLib').onclick=()=>tog('lib');$('bInsp').onclick=()=>tog('insp');apply()}
 $('bConnect').onclick=()=>setConnect(!connect);$('bFit').onclick=fit;
 $('view').value=st.view;$('view').onchange=e=>{st.view=e.target.value;fit()};
 $('bPng').onclick=exportPNG;$('bHtml').onclick=exportHTML;
@@ -920,7 +1194,7 @@ function exportPNG(){const s=sel;sel=null;R.render(scn,cam);const W=stage.client
   sel=s;c.toBlob(b=>dl(slug()+'.png',b),'image/png')}
 function exportHTML(){const css=$('stagecss').textContent,mod=[...document.querySelectorAll('script[type=module]')].pop().textContent,imap=document.querySelector('script[type=importmap]').textContent;
   const json=JSON.stringify(Object.assign({},st)).replace(/</g,'\\u003c');
-  const html=`<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(st.title||'Commcrete infographic')}</title>\n<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">\n<style>${css}</style></head>\n<body class="embed"><div id="stage"><canvas id="gl" role="img" aria-label="${esc(st.title)}"></canvas><div id="labels"></div><div id="cap"></div></div>\n<script type="application/json" id="ccstate">${json}<\/script>\n<script type="importmap">${imap}<\/script>\n<script type="module">${mod}<\/script>\n</body></html>`;
+  const html=`<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(st.title||'Commcrete infographic')}</title>\n<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">\n<style>${css}</style></head>\n<body class="embed"><div id="stage"><canvas id="gl" role="img" aria-label="${esc(st.title)}"></canvas><div id="labels"></div><div id="cap"></div></div>\n<script type="application/json" id="ccstate">${json}<\/script>\n<script type="importmap">${imap}<\/script>\n<script type="module">${mod}<\/script>\n</body></html>`;
   const name=slug()+'.html';dl(name,new Blob([html],{type:'text/html'}));
   $('embedCode').value=`<iframe src="/${name}" title="${esc(st.title||'Commcrete infographic')}" loading="lazy" style="width:100%;aspect-ratio:16/9;border:0;display:block"></iframe>`;$('bCopy').textContent='Copy snippet';$('modal').classList.add('open')}
 

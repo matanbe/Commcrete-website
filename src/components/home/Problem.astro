@@ -1,52 +1,75 @@
 ---
-import BgVideo from '../ui/BgVideo.astro';
 import { problem } from '../../data/home';
 ---
-<section class="section problem">
-  <div class="container-large">
-    <div class="problem-content">
-      <BgVideo src={problem.video} class="globe" />
-      <div class="title-wrap">
-        <h2 data-scramble="scroll" class="h2 white">
-          <span class="orange-text">{problem.highlight}</span> {problem.title}
-        </h2>
-      </div>
-      <ul class="tags">
-        {problem.tags.map((t) => <li class="tag">{t}</li>)}
-      </ul>
+<!-- Limits of traditional SATCOM. Pinned while scrolling: the builder scene shows the legacy setup (clouds block the
+     trailer's link, servers in error) with a sentence by each area. Each scroll stage strikes one sentence and sinks its
+     area into the ground; at the end the ground and sentences go and the Commcrete devices grow in, linked to the satellite. -->
+<section class="problem" data-problem data-devices={problem.devices.join(' ')}>
+  <div class="pin">
+    <h2 data-scramble="scroll" class="h2 white title">
+      <span class="orange-text">{problem.highlight}</span> {problem.title}
+    </h2>
+    <div class="stage">
+      <iframe src={problem.scene} title="" tabindex="-1" aria-hidden="true"></iframe>
+      {problem.lines.map((l) => (
+        <p class="line" data-g={l.key} data-ids={l.ids.join(' ')} style={`left:${l.pos.left};top:${l.pos.top}`}>{l.text}</p>
+      ))}
     </div>
   </div>
 </section>
 
-<style>
-  .problem { background-image: linear-gradient(rgb(34, 36, 41), rgb(34, 36, 41) 10%, rgb(34, 36, 41) 89%, rgb(35, 36, 39) 104%); }
-  .problem-content {
-    position: relative; z-index: 1;
-    display: flex; flex-direction: column; align-items: center;
-    height: 120vh; padding-top: 4rem;
-  }
-  .problem-content :global(.globe) { z-index: 1; width: 30rem; height: 30rem; }
-  .title-wrap { position: relative; z-index: 100; width: 32rem; text-align: center; }
-  .tags {
-    position: relative; z-index: 1;
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem;
-    width: 38rem; margin: 2rem 0 0; padding: 0; list-style: none;
-  }
-  .tag { padding: 0.25rem 0.55rem 0.25rem 0.8rem; background-color: var(--gray3); }
+<script>
+  document.querySelectorAll<HTMLElement>('[data-problem]').forEach((sec) => {
+    const lines = [...sec.querySelectorAll<HTMLElement>('.line')];
+    const frame = sec.querySelector('iframe')!;
+    const devs = (sec.dataset.devices || '').split(' ');
+    const N = lines.length;
+    const send = (m: object) => frame.contentWindow?.postMessage(m, '*');
+    let last = -1;
+    const tick = () => {
+      const r = sec.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      // two states: all problems shown, then all struck and gone at once (devices take over)
+      const stage = p > 0.3 ? N : 0;
+      // devices (scene items) grow through the rest of the scroll
+      const g = Math.min(1, Math.max(0, (p - 0.35) / 0.5));
+      send({ cc: 'grow', ids: devs, k: 0.45 + 0.55 * g * g * (3 - 2 * g) });
+      lines.forEach((el, i) => el.classList.toggle('gone', i < stage));
+      sec.classList.toggle('done', stage === N);
+      if (stage !== last) {
+        last = stage;
+        const hide = lines.slice(0, stage).flatMap((el) => el.dataset.ids!.split(' '));
+        if (stage < N) hide.push(...devs);
+        send({ cc: 'hide', ids: hide, ground: stage < N });
+      }
+    };
+    addEventListener('scroll', tick, { passive: true });
+    frame.addEventListener('load', () => { last = -1; tick(); });
+    tick();
+  });
+</script>
 
-  @media (max-width: 991px) {
-    .problem-content { height: auto; padding-block: 4rem; }
-    .title-wrap { width: 36rem; }
-    .tags { margin-top: 1rem; }
-  }
+<style>
+  /* no own background: the page's grain + gradient shows through, like the other sections */
+  .problem { height: 260vh; padding-inline: 1rem; }
+  /* main.main-wrapper has overflow:hidden, which stops sticky */
+  :global(main.main-wrapper:has(.problem)) { overflow: clip !important; }
+  .pin { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding-top: 6.5rem; }
+  .title { position: relative; z-index: 2; max-width: 32rem; margin: 0 auto; text-align: center; }
+  .stage { position: relative; flex: 1; width: 100%; max-width: 90rem; margin: calc(-3.5rem - 90px) auto 0; }
+  /* thin, faint dashed grid behind the scene, fading out toward the edges */
+  .stage::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M47.5 0V48M0 47.5H48' fill='none' stroke='rgba(255,255,255,0.07)' stroke-dasharray='3 4'/%3E%3C/svg%3E");
+    background-position: center;
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 40%, transparent 100%); }
+  /* the scene page is color-scheme dark: match it, or the browser paints an opaque box behind the iframe */
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; color-scheme: dark; }
+  /* same size and grey as the hero tab descriptions */
+  .line { position: absolute; z-index: 1; width: 15rem; margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--gray-2);
+    text-decoration: line-through; text-decoration-color: transparent; transition: color 0.5s, opacity 0.6s, text-decoration-color 0.5s; }
+  .line.gone { color: var(--gray3); text-decoration-color: #e5484d; opacity: 0.6; }
+  .problem:global(.done) .line { opacity: 0; transition-delay: 0.2s; }
+
   @media (max-width: 767px) {
-    .title-wrap { width: 100%; }
-    .tags { padding-inline: 2rem; }
-  }
-  @media (max-width: 479px) {
-    .problem-content { width: 100%; padding-block: 8.1rem; }
-    .problem-content :global(.globe) { width: 22rem; height: 22rem; }
-    .tags { width: 100%; padding-inline: 0; }
-    .tag { font-size: 0.9rem; }
+    .line { width: 10rem; font-size: 0.85rem; }
   }
 </style>

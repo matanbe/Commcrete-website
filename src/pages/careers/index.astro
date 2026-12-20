@@ -1,0 +1,69 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// Open positions, as on commcrete.com/careers (content in src/content/careers)
+const jobs = (await getCollection('careers')).sort((a, b) => a.data.order - b.data.order);
+const lead = 'We’re looking for talented individuals to join our growing team at Commcrete. Be part of creating life-saving products that revolutionize the communication industry';
+---
+<BaseLayout title="Careers" description={lead}>
+  <section class="section careers">
+    <div class="container-large">
+      <!-- live: h1 148px / 300, then the lead as an h2 (34px / 400), both tan, on the dark page -->
+      <h1 data-scramble="load" class="careers-title">Careers</h1>
+      <p class="careers-lead">{lead}</p>
+
+      <div class="list">
+        {jobs.length ? jobs.map((job) => (
+          <a href={`/careers/${job.id}`} class="row">
+            <span class="title">{job.data.title}</span>
+            <span class="details">
+              <span class="meta">{job.data.department}</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="meta">{job.data.type}</span>
+              <span class="dot" aria-hidden="true"></span>
+              <span class="meta">{job.data.location}</span>
+            </span>
+          </a>
+        )) : <p class="empty">No open positions right now. Send us your CV at <a href="mailto:info@commcrete.com">info@commcrete.com</a>.</p>}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .careers { padding: 7rem 1rem 8rem; }
+  .careers-title { color: var(--tan); font-size: 9.6rem; font-weight: 300; line-height: 1.1; margin: 0; }
+  .careers-lead { color: var(--tan); font-size: 2.2rem; font-weight: 400; line-height: 1.2; margin: 2rem 0 0; }
+  .list { display: flex; flex-direction: column; gap: 1rem; margin-top: 4rem; }
+
+  /* no fill by default; on hover a black fill grows from the edge the pointer came in */
+  .row {
+    display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
+    padding: 1.6rem 1rem;
+    color: var(--tan); text-decoration: none; position: relative; isolation: isolate;
+  }
+  .row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--black); transform: scaleY(0); transform-origin: 50% var(--from, 0%); transition: transform 0.35s cubic-bezier(.4, 0, .2, 1); }
+  .row:hover::before { transform: scaleY(1); }
+  .title { font-size: 1.2rem; line-height: 1.5; }
+  .details { display: flex; align-items: center; gap: 1rem; }
+  .meta { color: #8b8b8b; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; }
+  .dot { width: 4px; height: 4px; background: var(--tan); }
+  .empty { color: var(--tan); font-size: 1.1rem; }
+  .empty a { color: inherit; }
+
+  @media (max-width: 991px) { .careers-title { font-size: 6rem; } }
+  @media (max-width: 767px) {
+    .careers { padding-top: 6rem; }
+    .careers-title { font-size: 4rem; }
+    .careers-lead { font-size: 1.5rem; }
+    .row { gap: 0.75rem; }
+  }
+</style>
+<script>
+  // which edge (top / bottom) the pointer crossed decides where the fill grows from and shrinks to
+  document.querySelectorAll<HTMLElement>('.list .row').forEach((row) => {
+    const edge = (e: PointerEvent) => { const r = row.getBoundingClientRect(); row.style.setProperty('--from', e.clientY < r.top + r.height / 2 ? '0%' : '100%'); };
+    row.addEventListener('pointerenter', edge);
+    row.addEventListener('pointerleave', edge);
+  });
+</script>

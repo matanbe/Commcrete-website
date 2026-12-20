@@ -1,68 +1,213 @@
 ---
-/** Draft "live map" infographic — replaces a stock photo banner with a grid + pulsing
- * responder positions, to sell "everyone knows exactly where everyone is." First pass. */
+/** "See every responder" — live top-down city map: street grid, an incident block, vehicles driving the
+ * streets and crews at the scene, with SOS / text / push-to-talk events reaching the EOC.
+ * Same full-width layout as the network infographics (title, text and CTA over the scene, top left).
+ * Canvas 2D, no libraries. Reduced motion: one still frame. */
 import Button from '../ui/Button.astro';
-interface Props { title: string; text: string; cta?: { label: string; href: string }; points: { label: string; x: number; y: number; hub?: boolean }[] }
-const { title, text, cta, points } = Astro.props;
-const hub = points.find((p) => p.hub) ?? points[0];
-const spokes = points.filter((p) => p !== hub);
+interface Props { title: string; text: string; cta?: { label: string; href: string }; caption?: string; embed?: string; points?: { label: string; x: number; y: number; hub?: boolean }[] }
+const { title, text, cta, caption, embed } = Astro.props;
 ---
 <section class="section">
   <div class="container-large">
-    <div class="grid-wrap" data-fx="grow">
+    <div class="live-wrap">
+      {embed ? <iframe class="live-map scene" src={`/tools/${embed}`} title="" loading="lazy" aria-hidden="true" tabindex="-1"></iframe> : <canvas class="live-map" aria-hidden="true"></canvas>}
       <div class="txt">
-        <h2 data-scramble="scroll" class="h3">{title}</h2>
-        <p class="subtitle align-left">{text}</p>
+        <h2 data-scramble="scroll" class="ttl">{title}</h2>
+        <p class="sub">{text}</p>
         {cta && <Button href={cta.href}>{cta.label}</Button>}
       </div>
-      <div class="panel">
+      <div class="hud" aria-hidden="true">
         <span class="live">● LIVE</span>
-        <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {spokes.map((p) => <line x1={hub.x} y1={hub.y} x2={p.x} y2={p.y} />)}
-        </svg>
-        {points.map((p) => (
-          <div class:list={['dot', { hub: p.hub }]} style={`left:${p.x}%;top:${p.y}%`}>
-            <span class="pulse"></span>
-            <span class="tag">{p.label}</span>
-          </div>
-        ))}
+        <span><b data-n="units">0</b> responders online</span>
+        <span><b data-n="msgs">0</b> messages</span>
+        <span><b data-n="sos">0</b> SOS</span>
       </div>
+      {caption && <p class="cap">{caption}</p>}
     </div>
   </div>
 </section>
 
 <style>
-  .grid-wrap {
-    display: flex; gap: 4rem; align-items: center; margin-bottom: 4rem;
-    padding: 2.5rem; border: 1px solid var(--gray3); border-radius: 4px;
-    background-color: rgba(0, 0, 0, 0.25);
+  .live-wrap {
+    position: relative; width: 100%; aspect-ratio: 1000 / 660; margin-bottom: 4rem; overflow: hidden;
+    border: 1px solid var(--gray3); border-radius: 4px; background-color: #181a20;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M43.5 0V44M0 43.5H44' fill='none' stroke='rgba(255,255,255,0.08)' stroke-dasharray='3 4'/%3E%3C/svg%3E");
+    background-size: 44px 44px; background-position: center;
   }
-  .txt { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; max-width: 26rem; }
-  .panel {
-    position: relative; flex: 1.2; aspect-ratio: 4 / 3; overflow: hidden;
-    border-radius: 4px;
-    background-image: linear-gradient(var(--gray4) 1px, transparent 1px), linear-gradient(90deg, var(--gray4) 1px, transparent 1px);
-    background-size: 12.5% 16.6666%;
+  .live-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .live-map.scene { border: 0; pointer-events: none; left: 200px; transform: scale(1.1); transform-origin: center; }
+  .live-wrap:has(.scene)::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #181a20 0%, rgba(24,26,32,.85) 22%, rgba(24,26,32,0) 48%); }
+  .txt { position: absolute; top: 2.25rem; left: 2.25rem; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; max-width: 26rem; }
+  .ttl { font-size: 2.6rem; font-weight: 400; line-height: 1.1; color: var(--tan-bg); }
+  .sub { color: var(--gray-2); font-size: 1rem; line-height: 1.5; }
+  .hud {
+    position: absolute; bottom: 2.25rem; left: 2.25rem; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem;
+    font-size: 0.75rem; letter-spacing: 0.04em; color: var(--gray-2); text-align: left;
   }
-  .live {
-    position: absolute; top: 0.75rem; left: 0.75rem; z-index: 2;
-    font-size: 0.7rem; letter-spacing: 0.08em; color: var(--orange);
-    background: rgba(0, 0, 0, 0.5); padding: 0.2rem 0.5rem; border-radius: 2px;
-  }
-  .lines { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .lines line { stroke: var(--orange); stroke-width: 0.3; stroke-dasharray: 1.2 1.5; opacity: 0.6; }
-  .dot { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
-  .pulse { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 0 rgba(239, 121, 70, 0.6); animation: pulse 2s infinite; }
-  .dot.hub .pulse { width: 0.9rem; height: 0.9rem; background: #fff; box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); }
-  .tag { font-size: 0.72rem; color: var(--tan-bg); background: rgba(0, 0, 0, 0.6); padding: 0.1rem 0.4rem; border-radius: 2px; white-space: nowrap; }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(239, 121, 70, 0.5); }
-    70% { box-shadow: 0 0 0 10px rgba(239, 121, 70, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(239, 121, 70, 0); }
-  }
-  @media (max-width: 860px) {
-    .grid-wrap { flex-direction: column; gap: 2rem; padding: 1.5rem; }
-    .txt { max-width: none; }
-    .panel { width: 100%; }
+  .hud b { color: var(--tan-bg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .live { color: var(--orange); letter-spacing: 0.1em; margin-bottom: 0.25rem; }
+  .cap { position: absolute; left: 2.25rem; bottom: 1rem; z-index: 2; margin: 0; max-width: 60%; font-size: 0.75rem; color: var(--gray-2); }
+  @media (max-width: 767px) {
+    .live-wrap { aspect-ratio: 4 / 6; }
+    .txt { top: 1.25rem; left: 1.25rem; right: 1.25rem; max-width: none; }
+    .ttl { font-size: 1.8rem; }
+    .hud { bottom: 1rem; left: 1.25rem; }
   }
 </style>
+
+<script>
+  // Top-down city: street grid, one incident block, vehicles driving the streets, crews at the scene,
+  // and one event at a time (SOS / text / push-to-talk) travelling to the EOC.
+  const ORANGE = '#ef7946', TAU = Math.PI * 2;
+  const ink = (a: number) => `rgba(226,220,212,${a.toFixed(3)})`, org = (a: number) => `rgba(239,121,70,${a.toFixed(3)})`;
+  const rng = (s: number) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+
+  function init(wrap: HTMLElement) {
+    const cv = wrap.querySelector('canvas') as HTMLCanvasElement | null;
+    if (!cv) { // 3D scene embed: only the live counters tick
+      const el = (k: string) => wrap.querySelector<HTMLElement>(`[data-n="${k}"]`)!;
+      let msgs = 42, sos = 1; el('units').textContent = '64'; el('sos').textContent = String(sos);
+      const tickN = () => { if (Math.random() < 0.12) sos++; else msgs++; el('msgs').textContent = String(msgs); el('sos').textContent = String(sos); };
+      tickN(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(tickN, 2400);
+      return;
+    }
+    const x = cv.getContext('2d')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const R = rng(11);
+    const COLS = 9, ROWS = 6;                       // street intersections
+    const FIRE = { c: 5, r: 2 };                    // block (between intersections c..c+1, r..r+1)
+    const EOC = { c: 7, r: 4 };
+    // static block contents: building footprints per block
+    const blocks: { c: number; r: number; b: number[][] }[] = [];
+    for (let r = 0; r < ROWS - 1; r++) for (let c = 0; c < COLS - 1; c++) {
+      const b: number[][] = [], n = 1 + ((R() * 3) | 0);
+      for (let i = 0; i < n; i++) { const w = 0.3 + R() * 0.35, h = 0.3 + R() * 0.35; b.push([R() * (1 - w), R() * (1 - h), w, h]); }
+      blocks.push({ c, r, b });
+    }
+    let W = 0, H = 0, P = 0, ox = 0, oy = 0, ST = 0;
+    const node = (c: number, r: number) => [ox + c * P, oy + r * P];
+    function resize() {
+      const b = wrap.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      W = b.width; H = b.height; cv.width = W * dpr; cv.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      P = Math.min(W * 0.62 / (COLS - 1), H * 0.8 / (ROWS - 1)); ST = P * 0.2;
+      ox = W - P * (COLS - 1) - W * 0.06; oy = (H - P * (ROWS - 1)) / 2;
+    }
+    // vehicles drive from intersection to intersection
+    type V = { c: number; r: number; tc: number; tr: number; p: number; sp: number; kind: 'fire' | 'ems' | 'police'; lab?: string; x: number; y: number; dir: number };
+    const fireNodes = [[FIRE.c, FIRE.r], [FIRE.c + 1, FIRE.r], [FIRE.c, FIRE.r + 1], [FIRE.c + 1, FIRE.r + 1]];
+    const vs: V[] = [];
+    const mk = (c: number, r: number, kind: V['kind'], lab?: string) => vs.push({ c, r, tc: c, tr: r, p: 1, sp: 0.00035 + R() * 0.00015, kind, lab, x: 0, y: 0, dir: 0 });
+    mk(0, 1, 'fire', 'Engine 7'); mk(2, 5, 'ems', 'Medic 3'); mk(8, 0, 'police', 'Unit 12');
+    mk(1, 4, 'fire'); mk(4, 0, 'police'); mk(6, 5, 'police'); mk(0, 3, 'ems'); mk(8, 3, 'fire'); mk(3, 2, 'police');
+    function next(v: V) {
+      v.c = v.tc; v.r = v.tr; v.p = 0;
+      const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [v.c + a, v.r + b]).filter(([c, r]) => c >= 0 && r >= 0 && c < COLS && r < ROWS);
+      // fire + EMS head to the incident, police patrol at random
+      let pick = opts[(R() * opts.length) | 0];
+      if (v.kind !== 'police' && R() < 0.75) {
+        const tgt = fireNodes[(R() * 4) | 0];
+        opts.sort((a, b) => Math.hypot(a[0] - tgt[0], a[1] - tgt[1]) - Math.hypot(b[0] - tgt[0], b[1] - tgt[1]));
+        pick = opts[0];
+      }
+      v.tc = pick[0]; v.tr = pick[1];
+    }
+    // crews on foot standing around the incident block
+    const crews = Array.from({ length: 7 }, (_, i) => ({ a: (i / 7) * TAU + R() * 0.3, d: 0.62 + R() * 0.08, x: 0, y: 0 }));
+    type E = { x: number; y: number; kind: 'sos' | 'txt' | 'ptt'; t0: number };
+    const events: E[] = [];
+    const count = { units: vs.length + crews.length, msgs: 42, sos: 0 };
+    let nextEv = 2500, last = 0;
+
+    function tag(s: string, px: number, py: number, o: number, acc = false) {
+      x.font = '600 10px "Space Grotesk", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const w = x.measureText(s).width + 10;
+      x.fillStyle = `rgba(24,26,32,${(0.85 * o).toFixed(3)})`; x.fillRect(px - w / 2, py - 8, w, 16);
+      x.fillStyle = acc ? org(o) : ink(o); x.fillText(s, px, py + 0.5);
+    }
+    function draw(t: number) {
+      x.clearRect(0, 0, W, H);
+      const [x0, y0] = node(0, 0), [x1, y1] = node(COLS - 1, ROWS - 1);
+      // ground
+      x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(x0 - ST, y0 - ST, x1 - x0 + ST * 2, y1 - y0 + ST * 2);
+      // street centre lines
+      x.setLineDash([4, 6]); x.strokeStyle = ink(0.12); x.lineWidth = 1;
+      for (let c = 0; c < COLS; c++) { const [px] = node(c, 0); x.beginPath(); x.moveTo(px, y0 - ST); x.lineTo(px, y1 + ST); x.stroke(); }
+      for (let r = 0; r < ROWS; r++) { const [, py] = node(0, r); x.beginPath(); x.moveTo(x0 - ST, py); x.lineTo(x1 + ST, py); x.stroke(); }
+      x.setLineDash([]);
+      // blocks + buildings
+      const inner = P - ST * 2;
+      for (const bl of blocks) {
+        const [bx, by] = node(bl.c, bl.r), X = bx + ST, Y = by + ST;
+        const fire = bl.c === FIRE.c && bl.r === FIRE.r, eoc = bl.c === EOC.c && bl.r === EOC.r;
+        x.fillStyle = fire ? org(0.1) : 'rgba(34,36,43,.9)'; x.strokeStyle = fire ? org(0.6) : ink(0.14); x.lineWidth = 1;
+        x.fillRect(X, Y, inner, inner); x.strokeRect(X + 0.5, Y + 0.5, inner - 1, inner - 1);
+        if (eoc) { x.fillStyle = ink(0.85); x.fillRect(X + inner * 0.25, Y + inner * 0.25, inner * 0.5, inner * 0.5); continue; }
+        if (fire) {
+          x.fillStyle = org(0.55); x.fillRect(X + inner * 0.2, Y + inner * 0.2, inner * 0.6, inner * 0.6);
+          continue;
+        }
+        x.strokeStyle = ink(0.1);
+        for (const [a, b, w, h] of bl.b) x.strokeRect(X + 4 + a * (inner - 8), Y + 4 + b * (inner - 8), w * (inner - 8), h * (inner - 8));
+      }
+      // incident pulse + label
+      const fx = node(FIRE.c, FIRE.r)[0] + P / 2, fy = node(FIRE.c, FIRE.r)[1] + P / 2;
+      for (let k = 0; k < 2; k++) { const p = (t * 0.00035 + k * 0.5) % 1; x.beginPath(); x.arc(fx, fy, P * 0.35 + p * P * 0.5, 0, TAU); x.strokeStyle = org(0.5 * (1 - p)); x.lineWidth = 1.2; x.stroke(); }
+      tag('STRUCTURE FIRE', fx, fy - P * 0.72, 1, true);
+      // EOC
+      const ex = node(EOC.c, EOC.r)[0] + P / 2, ey = node(EOC.c, EOC.r)[1] + P / 2;
+      tag('EOC', ex, ey - P * 0.5, 1);
+      // event links
+      for (const e of events) {
+        const age = (t - e.t0) / 3000; if (age > 1) continue;
+        const mx = (e.x + ex) / 2, my = Math.min(e.y, ey) - P * 0.8, q = Math.min(1, age * 2);
+        x.beginPath(); x.moveTo(e.x, e.y); x.quadraticCurveTo(mx, my, ex, ey);
+        x.strokeStyle = e.kind === 'sos' ? org(0.85 * (1 - age)) : ink(0.45 * (1 - age)); x.lineWidth = 1.2; x.stroke();
+        if (age < 0.5) { const ax = (1 - q) ** 2 * e.x + 2 * (1 - q) * q * mx + q * q * ex, ay = (1 - q) ** 2 * e.y + 2 * (1 - q) * q * my + q * q * ey; x.beginPath(); x.arc(ax, ay, 2.6, 0, TAU); x.fillStyle = e.kind === 'sos' ? ORANGE : ink(1); x.fill(); }
+      }
+      // crews
+      for (const c of crews) { c.x = fx + Math.cos(c.a) * P * c.d; c.y = fy + Math.sin(c.a) * P * c.d; x.beginPath(); x.arc(c.x, c.y, 2.8, 0, TAU); x.fillStyle = ORANGE; x.fill(); }
+      // vehicles
+      const dt = Math.min(64, t - last); last = t;
+      for (const v of vs) {
+        if (!reduce) { v.p += v.sp * dt; if (v.p >= 1) next(v); }
+        const [ax, ay] = node(v.c, v.r), [bx, by] = node(v.tc, v.tr), e = Math.min(1, v.p);
+        v.x = ax + (bx - ax) * e; v.y = ay + (by - ay) * e;
+        if (bx !== ax || by !== ay) v.dir = Math.atan2(by - ay, bx - ax);
+        x.save(); x.translate(v.x, v.y); x.rotate(v.dir);
+        x.fillStyle = '#181a20'; x.strokeStyle = v.kind === 'fire' ? ORANGE : ink(0.9); x.lineWidth = 1.3;
+        x.fillRect(-7, -3.5, 14, 7); x.strokeRect(-7, -3.5, 14, 7);
+        x.fillStyle = v.kind === 'fire' ? ORANGE : ink(0.9); x.fillRect(3, -3.5, 4, 7);
+        x.restore();
+        if (v.lab) tag(v.lab.toUpperCase(), v.x, v.y - 16, 0.9);
+      }
+      // event marks
+      for (const e of events) {
+        const age = (t - e.t0) / 3000; if (age > 1) continue;
+        if (e.kind === 'sos') for (let k = 0; k < 2; k++) { const p = (age * 2 + k * 0.5) % 1; x.beginPath(); x.arc(e.x, e.y, 5 + p * 20, 0, TAU); x.strokeStyle = org(0.9 * (1 - p) * (1 - age)); x.lineWidth = 1.4; x.stroke(); }
+        tag(e.kind === 'sos' ? 'SOS' : e.kind === 'txt' ? 'TEXT' : 'PUSH-TO-TALK', e.x, e.y + 18, 1 - age, e.kind === 'sos');
+      }
+      // fade the left side so the copy reads
+      x.globalCompositeOperation = 'destination-out';
+      const g = x.createLinearGradient(0, 0, W * 0.5, 0); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.7)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, W * 0.5, H); x.globalCompositeOperation = 'source-over';
+    }
+    const nums = Object.fromEntries([...wrap.querySelectorAll<HTMLElement>('[data-n]')].map((el) => [el.dataset.n!, el]));
+    const show = () => { for (const k in count) if (nums[k]) nums[k].textContent = String((count as any)[k]); };
+    function tick(t: number) {
+      if (t > nextEv) {
+        const r = count.sos === 0 ? 0 : R(), kind = r < 0.15 ? 'sos' : r < 0.6 ? 'txt' : 'ptt';
+        const pool = [...vs, ...crews], u = pool[(R() * pool.length) | 0];
+        events.push({ x: u.x, y: u.y, kind, t0: t }); if (kind === 'sos') count.sos++; else count.msgs++;
+        nextEv = t + 2200 + R() * 900; show(); while (events.length > 3) events.shift();
+      }
+      draw(t);
+    }
+    resize(); show(); vs.forEach(next);
+    new ResizeObserver(() => { resize(); if (reduce) draw(0); }).observe(wrap);
+    if (reduce) { draw(0); return; }
+    let vis = false; const t0 = performance.now();
+    new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe(wrap);
+    (function loop(now: number) { requestAnimationFrame(loop); if (vis) tick(now - t0); else last = now - t0; })(performance.now());
+  }
+  document.querySelectorAll<HTMLElement>('.live-wrap').forEach(init);
+</script>

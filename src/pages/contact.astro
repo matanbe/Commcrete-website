@@ -1,8 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Lottie from '../components/ui/Lottie.astro';
 ---
 <BaseLayout title="Contact" description="Get in touch to learn more and see it in action.">
   <section class="section contact-section" id="Contact">
+    <!-- the homepage contact-banner drawing, local copy with orange dots (public/media/contact-signal-orange.json), half speed -->
+    <Lottie src="/media/contact-signal-orange.json" loop class="contact-lottie" align="xMidYMax meet" speed={0.5} />
     <div class="container-large wrap">
       <div class="text">
         <h1 data-scramble="scroll" class="h3 page-h1">Contact Us</h1>
@@ -64,7 +67,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 </script>
 
 <style>
-  .contact-section { padding-block: 10rem 8rem; }
+  .contact-section { padding-block: 10rem 8rem; position: relative; }
+  .contact-section :global(.contact-lottie) { position: absolute; left: 0; right: 0; bottom: -6px; height: 90vh; z-index: 0; opacity: 0.44; pointer-events: none; }
+  .wrap { position: relative; z-index: 1; }
   .wrap { display: flex; gap: 6rem; align-items: flex-start; }
   .text { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; max-width: 26rem; }
   .emails { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }

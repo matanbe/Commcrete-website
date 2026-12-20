@@ -15,15 +15,15 @@ export type Block =
   | { type: 'cards'; eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; divided?: boolean; items: Card[] }
   | { type: 'accordion'; eyebrow?: string; title: string; text?: string; items: Card[] }
   | { type: 'timeline'; eyebrow?: string; title: string; text?: string; items: { year: string; title: string; points: string[] }[] }
-  | { type: 'bullets'; eyebrow?: string; title: string; text?: string; items: { icon?: IconName; title: string; points: string[] }[] }
-  | { type: 'compare'; eyebrow?: string; title: string; text?: string; columns: { name: string; sub: string; points: string[]; highlight?: boolean }[] }
+  | { type: 'bullets'; eyebrow?: string; title: string; text?: string; layout?: 'list' | 'row'; items: { icon?: IconName; title: string; points: string[] }[] }
+  | { type: 'compare'; eyebrow?: string; title: string; text?: string; columns: { name: string; art: string; highlight?: boolean }[]; criteria: { label: string; short?: string; v: number[]; t: string[] }[] }
   | { type: 'flow'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string; accent?: boolean }[]; caption?: string }
   | { type: 'network'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string; embed?: string }
   | { type: 'steps'; eyebrow?: string; title: string; text?: string; items: Card[] }
-  | { type: 'products'; title: string; items: { slug: string; why: string; image?: string }[] }
+  | { type: 'products'; title: string; items: { slug: string; why: string; image?: string; models?: string[] }[] } // models: 3D devices (public/tools/bittel/devices.js), shown instead of the image
   | { type: 'proof'; items: ({ value: string; label: string } | null)[] }
   | { type: 'banner'; title: string; text: string; image: string; cta?: { label: string; href: string } }
-  | { type: 'mapgrid'; title: string; text: string; cta?: { label: string; href: string }; points: { label: string; x: number; y: number; hub?: boolean }[] };
+  | { type: 'mapgrid'; title: string; text: string; cta?: { label: string; href: string }; embed?: string; points: { label: string; x: number; y: number; hub?: boolean }[] };
 
 export type Vertical = {
   slug: string;
@@ -117,8 +117,8 @@ export const verticals: Vertical[] = [
         type: 'products',
         title: 'Products for defense',
         items: [
-          { slug: 'stardust-bittel', why: 'All-in-one C4I radio for teams, vehicles and HQ', image: '/media/stardust-bittel-military.webp' },
-          { slug: 'flipper', why: 'Bring your own radio: LOS to BLOS in one box', image: '/media/flipper-military.webp' },
+          { slug: 'stardust-bittel', why: 'All-in-one C4I radio for teams, vehicles and HQ', image: '/media/stardust-bittel-military.webp', models: ['stardust-mil', 'bittel-mil'] },
+          { slug: 'flipper', why: 'Bring your own radio: LOS to BLOS in one box', image: '/media/flipper-military.webp', models: ['flipper-mil'] },
         ],
       },
     ],
@@ -137,6 +137,7 @@ export const verticals: Vertical[] = [
       { type: 'proof', items: publicSafetyProof },
       {
         type: 'bullets',
+        layout: 'row',
         eyebrow: 'The challenge',
         title: 'Every disaster breaks communications the same way',
         text: 'SATCOM on the move has barely developed in 20 years. Across wildfires, floods and earthquakes, responders hit the same wall.',
@@ -152,10 +153,20 @@ export const verticals: Vertical[] = [
         title: 'Every tool depends on towers, sky or heavy gear',
         text: 'None of the three tools responders rely on delivers lightweight, reliable SATCOM on the move.',
         columns: [
-          { name: 'Land mobile radio', sub: 'UHF / VHF · P25 · TETRA', points: ['Depends on towers, power and backhaul', 'Gaps in rugged or remote terrain', 'Agency systems often don’t interoperate'] },
-          { name: 'Satellite phones', sub: 'Handheld SATCOM', points: ['Needs a clear view of the sky', 'Mostly one-to-one voice, little data', 'Not linked to radio networks or dispatch'] },
-          { name: 'Mobile repeaters', sub: 'Vehicle or trailer stations', points: ['Large equipment, vehicles and power', 'Hours to deploy and configure', 'Works at the halt, not on the move'] },
-          { name: 'Commcrete', sub: 'L-band SATCOM on the move', highlight: true, points: ['Works under cover, up to 32 dB link budget', 'Tracking, SOS, text, files and PTT', 'Pocket-sized, ready in minutes'] },
+          // stills rendered from the infographic builder (Devices: lmr, satphone; Space & base: sattrailer; stardust)
+          { name: 'Land mobile radio', art: '/media/compare-lmr.png' },
+          { name: 'Satellite phones', art: '/media/compare-satphone.png' },
+          { name: 'Mobile repeaters', art: '/media/compare-repeater.png' },
+          { name: 'Commcrete', art: '/media/compare-stardust.png', highlight: true },
+        ],
+        // DRAFT: criteria wording and 0–5 scores are ours, not the client's — needs Commcrete sign-off
+        criteria: [
+          { label: 'Size & weight', v: [4, 4, 1, 5], t: ['Handheld or desk unit', 'Handheld', 'Vehicle or trailer', 'Pocket-sized'] },
+          { label: 'Mobility', v: [4, 2, 1, 5], t: ['Moves within tower range', 'Stop and point at the sky', 'At the halt only', 'Works on the move'] },
+          { label: 'Reach', v: [2, 4, 2, 5], t: ['Tower range', 'Global, open sky', 'Local area', 'Global, even under cover'] },
+          { label: 'Communication', short: 'Comm', v: [3, 2, 3, 5], t: ['Group voice, PTT', 'One-to-one voice', 'Relays local voice', 'PTT, text, files, SOS, tracking'] },
+          { label: 'Setup time', v: [3, 4, 1, 5], t: ['Needs a working network', 'Minutes', 'Hours', 'Minutes'] },
+          { label: 'Infrastructure', short: 'Infra', v: [1, 4, 2, 5], t: ['Towers, power, backhaul', 'Satellite network', 'Generators and masts', 'None on the ground'] },
         ],
       },
       {
@@ -169,13 +180,14 @@ export const verticals: Vertical[] = [
           { label: 'HQ / EOC', note: 'Live map, SOS, text and PTT' },
         ],
         caption: 'Teams keep using their UHF radios locally; a Flipper relays the group to the satellite net.',
-        embed: 'defense-network.html',
+        embed: 'public-safety-network.html',
       },
       {
         type: 'cards',
         eyebrow: 'Use cases',
         title: 'Built for the worst day',
         columns: 3,
+        divided: true,
         items: [
           { icon: 'search', title: 'Search & rescue', text: 'Real-time coordination in canyons, forests and collapsed areas, with no search delays.' },
           { icon: 'flame', title: 'Wildfire', text: 'See where every crew is, kilometres into the forest where there is no cellular signal.' },
@@ -190,6 +202,7 @@ export const verticals: Vertical[] = [
         title: 'See every responder, anywhere',
         text: 'Blue Force Tracking, SOS, text and push-to-talk over satellite, shown live in the command post or Emergency Operations Center.',
         cta: { label: 'Explore Stardust & Bittel', href: '/products/stardust-bittel' },
+        embed: 'public-safety-city-top.html', // 3D scene from tools/infographic-builder.html; points below are the 2D fallback
         points: [
           { label: 'Team Alpha', x: 20, y: 28 },
           { label: 'Team Bravo', x: 70, y: 18 },
@@ -202,8 +215,8 @@ export const verticals: Vertical[] = [
         type: 'products',
         title: 'Products for public safety',
         items: [
-          { slug: 'stardust-bittel', why: 'Tracking, SOS, text and PTT on every responder', image: '/media/stardust-bittel-civilian.webp' },
-          { slug: 'flipper', why: 'Connect the radios agencies already own over satellite', image: '/media/flipper-civilian.png' },
+          { slug: 'stardust-bittel', why: 'Tracking, SOS, text and PTT on every responder', image: '/media/stardust-bittel-civilian.webp', models: ['stardust', 'bittel-civ'] },
+          { slug: 'flipper', why: 'Connect the radios agencies already own over satellite', image: '/media/flipper-civilian.png', models: ['flipper'] },
         ],
       },
     ],

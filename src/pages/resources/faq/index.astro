@@ -28,7 +28,7 @@ const groups = await Promise.all(
     </div>
   </section>
 
-  <section class="section">
+  <section class="section content-sec">
     <div class="container-large faq">
       {groups.map(({ category, items }) => (
         <div class="group">
@@ -36,11 +36,11 @@ const groups = await Promise.all(
           <div class="accordion">
             {items.map(({ data, Content }) => (
               <div class="item">
-                <button type="button" class="question">
+                <button type="button" class="question" aria-expanded="false">
                   <span>{data.question}</span>
                   <span class="icon" aria-hidden="true"></span>
                 </button>
-                <div class="answer" hidden><div class="answer-inner"><Content /></div></div>
+                <div class="answer" inert><div class="answer-clip"><div class="answer-inner"><Content /></div></div></div>
               </div>
             ))}
           </div>
@@ -54,31 +54,55 @@ const groups = await Promise.all(
   document.querySelectorAll<HTMLButtonElement>('.question').forEach((btn) => {
     btn.addEventListener('click', () => {
       const answer = btn.nextElementSibling as HTMLElement;
-      const open = !answer.hidden;
-      answer.hidden = open;
-      btn.classList.toggle('open', !open);
+      const open = btn.classList.toggle('open');
+      answer.classList.toggle('open', open);
+      answer.inert = !open; // closed answers stay out of tab order / screen readers
+      btn.setAttribute('aria-expanded', String(open));
     });
+    // which edge (top / bottom) the pointer crossed decides where the hover fill grows from and shrinks to
+    const item = btn.closest<HTMLElement>('.item')!;
+    const edge = (e: PointerEvent) => { const r = item.getBoundingClientRect(); item.style.setProperty('--from', e.clientY < r.top + r.height / 2 ? '0%' : '100%'); };
+    item.addEventListener('pointerenter', edge);
+    item.addEventListener('pointerleave', edge);
   });
 </script>
 
 <style>
+  /* 80px less between the page subtitle and the content (desktop) */
+  @media (min-width: 768px) { .section.content-sec { margin-top: calc(5rem - 80px); } }
+  /* whole page sits 80px lower (desktop) */
+  @media (min-width: 768px) { .container-large.page-head { padding-top: calc(10rem + 80px); } }
   .faq { padding-bottom: 8rem; }
   .group + .group { margin-top: 3rem; }
   .group-title { color: var(--black); font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem; }
 
-  .accordion { display: flex; flex-direction: column; gap: 0.75rem; }
-  .item { border: 1px solid rgba(0, 0, 0, 0.1); background: var(--tan); }
+  .accordion { display: flex; flex-direction: column; gap: 0; } /* items stacked flush, one shared border between them */
+  .item { border-bottom: 1px solid rgba(0, 0, 0, 0.12); } /* dividers only, no box */
+  .item:first-child { border-top: 1px solid rgba(0, 0, 0, 0.12); }
   .question {
     width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     padding: 1rem 1.25rem; border: none; background: none; cursor: pointer;
     font-family: inherit; font-size: 1rem; color: var(--black); text-align: left;
   }
-  .icon { position: relative; width: 1.25rem; height: 1.25rem; flex-shrink: 0; transition: transform 0.2s; }
-  .icon::before, .icon::after { content: ''; position: absolute; background: var(--black); }
-  .icon::before { top: 50%; left: 0; width: 100%; height: 2px; transform: translateY(-50%); }
-  .icon::after { left: 50%; top: 0; height: 100%; width: 2px; transform: translateX(-50%); }
+  /* light fill over the whole item (question + open answer): grows from the edge the cursor came in by,
+     leaves by the edge it goes out of (same as the news / blog lists) */
+  .item { position: relative; isolation: isolate; }
+  .item::before { content: ''; position: absolute; inset: 0; z-index: -1; background: rgb(235, 235, 235); transform: scaleY(0); transform-origin: 50% var(--from, 0%); transition: transform 0.3s cubic-bezier(.4, 0, .2, 1); }
+  .item:hover::before { transform: scaleY(1); }
+  .icon { position: relative; width: 0.9rem; height: 0.9rem; flex-shrink: 0; transition: transform 0.2s; }
+  .icon::before, .icon::after { content: ''; position: absolute; background: var(--black); transition: background-color 0.2s; }
+  .item:hover .icon::before, .item:hover .icon::after { background: var(--orange); }
+  .icon::before { top: 50%; left: 0; width: 100%; height: 1.5px; transform: translateY(-50%); }
+  .icon::after { left: 50%; top: 0; height: 100%; width: 1.5px; transform: translateX(-50%); }
   .question.open .icon { transform: rotate(45deg); }
 
+  /* open / close: height animates via grid rows 0fr ⇄ 1fr, text fades in */
+  .answer { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.4s cubic-bezier(.4, 0, .2, 1); }
+  .answer.open { grid-template-rows: 1fr; }
+  .answer-clip { overflow: hidden; min-height: 0; }
+  .answer-inner { opacity: 0; transform: translateY(-6px); transition: opacity 0.3s, transform 0.4s cubic-bezier(.4, 0, .2, 1); }
+  .answer.open .answer-inner { opacity: 1; transform: none; transition-delay: 0.08s; }
+  @media (prefers-reduced-motion: reduce) { .answer, .answer-inner { transition: none; } }
   .answer-inner { padding: 0 1.25rem 1.25rem; color: #323232; line-height: 1.6; }
   .answer-inner :global(> * + *) { margin-top: 0.75em; }
   .answer-inner :global(ul) { padding-left: 1.2em; }

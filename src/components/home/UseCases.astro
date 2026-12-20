@@ -8,7 +8,7 @@ import { useCases } from '../../data/home';
       <ul class="grid">
         {useCases.items.map((u) => (
           <li class="item">
-            <img src={u.icon} alt="" width="40" height="40" loading="lazy" />
+            <span class="ic"><img src={u.icon} alt="" width="24" height="24" loading="lazy" /></span>
             <h3 class="h4">{u.title}</h3>
             <p class="gray">{u.text}</p>
           </li>
@@ -23,6 +23,30 @@ import { useCases } from '../../data/home';
   .grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin: 0; padding: 0; list-style: none; }
   .item { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; width: 23%; }
   .h4 { font-size: 1.25rem; line-height: 1.5; }
+  /* icon in a gray circle, as on the solution pages */
+  .ic { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-bottom: 0.75rem; border: 1px solid var(--gray3); border-radius: 50%; }
+  .ic img { width: 1.5rem; height: 1.5rem; }
+  /* desktop: 4 × 2 grid with fading dividers and orange crosses where they meet (same look as the solution pages' divided cards) */
+  @media (min-width: 992px) {
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+    .item {
+      --g: var(--gray3); --v: none; --h: none;
+      position: relative; width: auto; padding: 2.5rem 2rem;
+      background-image: var(--v), var(--h); background-repeat: no-repeat;
+      background-position: right top, left top; background-size: 1px 100%, 100% 1px;
+    }
+    .item:nth-child(4n + 1) { padding-left: 0; }
+    .item:not(:nth-child(4n)) { --v: linear-gradient(var(--g), var(--g)); }
+    .item:not(:nth-child(4n)):nth-child(-n + 4) { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
+    .item:not(:nth-child(4n)):nth-last-child(-n + 4) { --v: linear-gradient(to bottom, var(--g) 30%, transparent); }
+    .item:nth-child(n + 5) { --h: linear-gradient(var(--g), var(--g)); }
+    .item:nth-child(n + 5):nth-child(4n + 1) { --h: linear-gradient(to right, transparent, var(--g) 70%); }
+    .item:nth-child(n + 5):nth-child(4n) { --h: linear-gradient(to right, var(--g) 30%, transparent); }
+    .item:not(:nth-child(4n)):not(:nth-last-child(-n + 4))::after {
+      content: ''; position: absolute; right: 0; bottom: 0; z-index: 1; width: 15px; height: 15px; transform: translate(50%, 50%);
+      background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
+    }
+  }
   @media (max-width: 991px) { .item { width: 48%; } }
   @media (max-width: 479px) { .item { width: 47%; } }
 </style>

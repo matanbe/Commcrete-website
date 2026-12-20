@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SD-301 stills</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Renders SD-301 stills at the spec viewer's 3/4 angle, on a transparent background.
+// ?mode=wire  → black hidden-line drawing (the card inverts it to white)
+// ?mode=photo → realistic render with the printed front panel
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { lightScene } from './devices.js';
+
+const q = new URLSearchParams(location.search), mode = q.get('mode') || 'photo';
+const W = +(q.get('w') || 1100), H = +(q.get('h') || 700), YAW = +(q.get('yaw') ?? -0.6), PITCH = +(q.get('pitch') ?? 0.28);
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H); document.body.append(R.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(16, W / H, 1, 8000);
+const pivot = new THREE.Group(), spin = new THREE.Group(); pivot.add(spin); scene.add(pivot);
+
+const gltf = await new GLTFLoader().loadAsync('/media/models/sd-301.glb');
+const m = gltf.scene;
+m.traverse((o) => { if (o.isMesh && /PCA|R0402|RESC|CMP-|BOARD/i.test(o.name + (o.parent?.name || ''))) o.visible = false; });
+m.updateMatrixWorld(true);
+const box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+m.position.sub(c); spin.add(m);
+const size = Math.max(s.x, s.y, s.z);
+const nameOf = (o) => (o.name && !/^(part|mesh|Mesh)/i.test(o.name) ? o.name : o.parent?.name || '');
+
+if (mode === 'wire') {
+  const fill = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  const line = new LineMaterial({ color: 0x000000, linewidth: +(q.get('lw') || 1.5) });
+  line.resolution.set(W, H);
+  const ms = []; m.traverse((o) => { if (o.isMesh && o.visible) ms.push(o); });
+  ms.forEach((o) => {
+    o.material = fill;
+    const pos = new THREE.EdgesGeometry(o.geometry, 12).attributes.position.array;
+    o.add(new LineSegments2(new LineSegmentsGeometry().setPositions(pos), line));
+  });
+} else {
+  lightScene(R, scene); R.toneMappingExposure = 1.9;
+  const phys = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, metalness: 0.35, clearcoat: 0.1, ...o });
+  const MAT = {
+    panel: phys(0x4a4743, { roughness: 0.55, metalness: 0.45 }),
+    cover: phys(0x3a3936, { roughness: 0.6, metalness: 0.4 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x101011, roughness: 0.7 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0xb9b9b9, roughness: 0.3, metalness: 1 }),
+    guide: new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.35 }),
+  };
+  let front = null;
+  m.traverse((o) => {
+    if (!o.isMesh) return;
+    const n = nameOf(o);
+    o.material = /Front.Panel/i.test(n) ? MAT.panel : /Cover|Side.Panel|Rear.Panel/i.test(n) ? MAT.cover
+      : /Light.Guide/i.test(n) ? MAT.guide : /RJ-45|N-type|SMA|^part/i.test(n) ? MAT.metal : MAT.dark;
+    if (/Front.Panel/i.test(n)) front = o;
+  });
+  // printed graphics on the front face
+  if (front) {
+    spin.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(spin.matrixWorld).invert();
+    const fb = new THREE.Box3().setFromObject(front).applyMatrix4(inv);
+    const fw = fb.max.x - fb.min.x, fh = fb.max.y - fb.min.y;
+    const CW = 4096, CH = Math.round(CW * fh / fw), cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+    const x = cv.getContext('2d'); const k = CW / 979; // layout measured on the 979 px-wide reference photo
+    await document.fonts.load("500 100px 'Space Grotesk'");
+    const ink = '#d9d9d6', f = (w, px) => `${w} ${px * k}px 'Space Grotesk', Arial, sans-serif`;
+    const X = (v) => v * k, Y = (v) => v * k * (CH / (92 * k));
+    x.fillStyle = ink; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.font = f(500, 22); x.fillText('commcrete', X(131), Y(31));
+    const cw = x.measureText('c').width; x.fillStyle = '#ef5a24'; x.beginPath(); x.arc(X(131) + cw * 0.78, Y(31) - 22 * k * 0.47, 22 * k * 0.085, 0, Math.PI * 2); x.fill();
+    x.fillStyle = ink; x.font = f(600, 15.5); x.fillText('STARDUST', X(131), Y(54)); x.font = f(600, 14); x.fillText('SD-301', X(131), Y(77));
+    x.strokeStyle = ink; x.lineWidth = 2 * k;
+    const bracket = (l, r, t, b, label) => { // box with the label set into the bottom edge
+      x.font = f(600, 10.5); const tw = x.measureText(label).width, mid = (l + r) / 2;
+      x.beginPath(); x.moveTo(X(mid) - tw / 2 - 6 * k, Y(b)); x.lineTo(X(l), Y(b)); x.lineTo(X(l), Y(t)); x.lineTo(X(r), Y(t)); x.lineTo(X(r), Y(b)); x.lineTo(X(mid) + tw / 2 + 6 * k, Y(b)); x.stroke();
+      x.textAlign = 'center'; x.fillText(label, X(mid), Y(b) + 4 * k); x.textAlign = 'left';
+    };
+    [[290, 'SD 1'], [422, 'SD 2'], [554, 'SD 3']].forEach(([l, lab]) => {
+      bracket(l, l + 125, 14, 77, lab);
+      x.font = f(600, 8); x.fillText('RX/TX', X(l + 90), Y(33)); x.fillText('COM', X(l + 92), Y(65)); x.fillText('CH', X(l + 5), Y(49));
+      x.beginPath(); x.moveTo(X(l + 16), Y(32)); x.lineTo(X(l + 13), Y(32)); x.lineTo(X(l + 13), Y(40)); x.moveTo(X(l + 13), Y(56)); x.lineTo(X(l + 13), Y(64)); x.lineTo(X(l + 16), Y(64)); x.stroke();
+    });
+    bracket(705, 759, 14, 77, 'NET'); bracket(786, 841, 14, 77, 'PWR');
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const dec = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
+    dec.position.set((fb.min.x + fb.max.x) / 2, (fb.min.y + fb.max.y) / 2, fb.max.z + 0.05);
+    spin.add(dec);
+    window.__front = { fb: [fb.min.toArray(), fb.max.toArray()] };
+  }
+}
+
+const d = size / 1.1 / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) / Math.min(1, cam.aspect);
+cam.position.set(0, -size * 0.06, d); cam.near = d / 10; cam.far = d * 10; cam.updateProjectionMatrix();
+spin.rotation.y = YAW; pivot.rotation.x = PITCH;
+R.render(scene, cam);
+document.title = 'ready';
+</script>
+</body></html>

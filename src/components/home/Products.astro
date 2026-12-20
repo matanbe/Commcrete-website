@@ -1,6 +1,4 @@
 ---
-import Button from '../ui/Button.astro';
-import BgVideo from '../ui/BgVideo.astro';
 import { products } from '../../data/home';
 import { media } from '../../data/site';
 ---
@@ -9,8 +7,7 @@ import { media } from '../../data/site';
     <div class="wrap">
       <h2 data-scramble="scroll" class="h3">{products.title}</h2>
       <div class="intro-row">
-        <p class="subtitle align-left">{products.text}</p>
-        <Button href={products.cta.href}>{products.cta.label}</Button>
+        {products.text.map((t) => <p class="subtitle align-left">{t}</p>)}
       </div>
       <div class="cards">
         {products.items.map((p) => (
@@ -19,7 +16,7 @@ import { media } from '../../data/site';
               <h3 class="name">{p.name}</h3>
               <div class="tagline">{p.tagline}</div>
             </div>
-            <BgVideo src={p.video} class="card-video" />
+            <div class="card-3d"><span class="dev" data-device3d={p.model}><img src={p.image} alt="" loading="lazy" /></span></div>
             <div class="card-button">
               <span class="card-button-text">Learn more</span>
               <img src={media('67744d1bc9ef6cc3534b5957_plus-black.svg')} width="10" alt="" class="plus" />
@@ -30,16 +27,18 @@ import { media } from '../../data/site';
       </div>
     </div>
   </div>
+  <script type="importmap" is:inline>{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module" src="/tools/bittel/hero.js" is:inline></script>
 </section>
 
 <style>
   .wrap { display: flex; flex-direction: column; align-items: flex-start; }
+  /* two paragraphs side by side, 50-50 */
   .intro-row {
-    display: flex; align-items: flex-end; gap: 8rem;
-    margin: 0.5rem 0 3rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; width: 100%;
+    margin: 0.5rem 0 2rem;
     color: var(--tan-bg); font-size: 1.2rem;
   }
-  .intro-row .subtitle { flex: 1 1 0; }
 
   .cards { display: flex; width: 100%; margin: 3rem 0 7rem; }
   .card {
@@ -51,7 +50,14 @@ import { media } from '../../data/site';
     transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
   }
   .card:hover { background-color: rgb(24, 22, 22); }
-  .card :global(.card-video) { position: absolute; inset: 0; z-index: 1; }
+  /* 3D device (hero.js, slow turn); the image sizes it and stays as fallback */
+  .card-3d { position: absolute; inset: 9rem 0 5rem; z-index: 1; display: flex; align-items: center; justify-content: center; }
+  .card-3d .dev { position: relative; display: block; }
+  .card-3d .dev[data-device3d^='bittel'] { transform: scale(0.88); } /* no antenna: match the others' body height */
+  .card-3d .dev img { display: block; max-height: 22rem; width: auto; transition: opacity 0.6s; }
+  .card-3d .dev :global(canvas.d3d) { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; max-width: none; pointer-events: none; opacity: 0; transition: opacity 0.8s; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
+  .card-3d .dev:global(.d3d-ready) img { opacity: 0; }
+  .card-3d .dev:global(.d3d-ready) :global(canvas.d3d) { opacity: 1; }
   .title { position: absolute; top: 2.5rem; left: 2.5rem; z-index: 11; display: flex; flex-direction: column; gap: 0.1rem; }
   .name { color: var(--tan-bg); font-size: 2rem; font-weight: 300; line-height: 1.1; }
 
@@ -75,7 +81,7 @@ import { media } from '../../data/site';
   .card:hover .plus { transform: rotate(90deg); filter: none; }
 
   @media (max-width: 991px) {
-    .intro-row { flex-direction: column; align-items: flex-start; gap: 2rem; }
+    .intro-row { grid-template-columns: 1fr; gap: 1.5rem; }
     .card { height: 33rem; }
   }
   @media (max-width: 767px) {

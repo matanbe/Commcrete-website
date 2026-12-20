@@ -3,24 +3,53 @@ import SectionHead from '../ui/SectionHead.astro';
 import type { Product } from '../../data/products';
 interface Props { items: NonNullable<Product['software']> }
 const { items } = Astro.props;
+// Placeholder mockups until the client sends real screenshots (marked on each card).
+const kind = (n: string) => /c4i/i.test(n) ? 'laptop' : /tak/i.test(n) ? 'tablet' : /mobile|app/i.test(n) ? 'phone' : 'code';
+const map = (x: number, y: number, w: number, h: number) => `
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2a2d33"/>
+  <path d="M${x} ${y + h * .62} C${x + w * .25} ${y + h * .45} ${x + w * .45} ${y + h * .8} ${x + w * .7} ${y + h * .55} S${x + w} ${y + h * .5} ${x + w} ${y + h * .5}" stroke="#3a3e45" stroke-width="6" fill="none"/>
+  <path d="M${x + w * .15} ${y} L${x + w * .35} ${y + h}" stroke="#34373e" stroke-width="2"/><path d="M${x} ${y + h * .3} L${x + w} ${y + h * .22}" stroke="#34373e" stroke-width="2"/>
+  <circle cx="${x + w * .3}" cy="${y + h * .4}" r="4" fill="#ef7946"/><circle cx="${x + w * .55}" cy="${y + h * .62}" r="4" fill="#ef7946"/><circle cx="${x + w * .72}" cy="${y + h * .35}" r="4" fill="#ef7946"/>
+  <circle cx="${x + w * .55}" cy="${y + h * .62}" r="11" fill="none" stroke="#ef7946" stroke-opacity=".45"/>`;
+const svg: Record<string, string> = {
+  laptop: `<rect x="70" y="14" width="180" height="112" rx="6" fill="#141518" stroke="#4a4d54"/>
+    ${map(78, 22, 120, 96)}<rect x="202" y="22" width="40" height="96" fill="#1f2125"/>
+    <rect x="207" y="30" width="30" height="6" rx="2" fill="#4a4d54"/><rect x="207" y="42" width="24" height="6" rx="2" fill="#3a3d44"/><rect x="207" y="54" width="28" height="6" rx="2" fill="#3a3d44"/>
+    <rect x="207" y="100" width="30" height="12" rx="3" fill="#ef7946"/>
+    <path d="M52 128 H268 L258 138 H62 Z" fill="#2a2c31" stroke="#4a4d54"/>`,
+  tablet: `<rect x="80" y="10" width="160" height="124" rx="10" fill="#141518" stroke="#4a4d54"/>
+    ${map(90, 20, 140, 104)}
+    <path d="M110 40 l6 10 h-12 z" fill="#5aa0ff"/><path d="M180 92 l6 10 h-12 z" fill="#5aa0ff"/>
+    <rect x="96" y="26" width="38" height="8" rx="2" fill="#1f2125" opacity=".9"/>`,
+  phone: `<rect x="128" y="6" width="64" height="132" rx="10" fill="#141518" stroke="#4a4d54"/>
+    ${map(134, 18, 52, 70)}
+    <rect x="136" y="94" width="34" height="9" rx="4" fill="#3a3d44"/><rect x="150" y="107" width="34" height="9" rx="4" fill="#ef7946" opacity=".85"/>
+    <rect x="148" y="122" width="24" height="8" rx="4" fill="#2a2d33"/>`,
+  code: `<rect x="60" y="14" width="200" height="118" rx="6" fill="#141518" stroke="#4a4d54"/>
+    <circle cx="72" cy="25" r="3" fill="#4a4d54"/><circle cx="82" cy="25" r="3" fill="#4a4d54"/>
+    ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${74 + (i % 3) * 10}" y="${40 + i * 14}" width="${[90, 120, 70, 100, 60, 110][i]}" height="6" rx="2" fill="${i === 2 ? '#ef7946' : '#3a3d44'}"/>`).join('')}`,
+};
 ---
 <section class="section py">
   <div class="container-large">
-    <SectionHead eyebrow="Software" title="Works with the tools teams already use" />
+    <SectionHead eyebrow="Software" title="Works with the tools teams already use" center />
     <ul class="sw">
-      {items.map((s) => <li><div class="ph" aria-hidden="true"><span>Image</span></div><h3>{s.name}</h3><p>{s.text}</p></li>)}
+      {items.map((s) => <li><div class="ph" aria-hidden="true"><svg viewBox="0 0 320 144" set:html={svg[kind(s.name)]} /><span class="need">Mockup · client image needed</span></div><h3>{s.name}</h3><p>{s.text}</p></li>)}
     </ul>
   </div>
 </section>
 
 <style>
-  .sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1px; margin: 0 0 4rem; padding: 0; list-style: none; background: var(--gray3); border: 1px solid var(--gray3); }
-  .sw li { background: #222327; padding: 1.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
-  .sw h3 { font-size: 1.2rem; font-weight: 500; color: var(--tan-bg); }
-  .sw p { color: var(--gray-2); }
-  .ph {
-    display: flex; align-items: center; justify-content: center; height: 9rem; margin-bottom: 0.5rem;
-    border: 1px dashed var(--gray3); border-radius: 4px; background: #1b1c1f;
-  }
-  .ph span { color: var(--gray3); font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; }
+  .sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0; margin: 0 0 4rem; padding: 0; list-style: none; }
+  /* fading dividers between cards, like the solution pages' divided grids (no crosses) */
+  .sw li + li { background: linear-gradient(to bottom, transparent, var(--gray3) 30%, var(--gray3) 70%, transparent) left top / 1px 100% no-repeat; }
+  .sw li:first-child { padding-left: 0; }
+  .sw li:last-child { padding-right: 0; }
+  .sw li { padding: 1.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .sw h3 { font-size: 1.25rem; font-weight: 500; color: var(--tan-bg); }
+  .sw p { color: var(--gray-2); font-size: var(--p-size); line-height: var(--p-lh); }
+  .ph { display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; }
+  .ph { position: relative; height: auto; aspect-ratio: 320 / 160; padding: 0.5rem 0 1.25rem; }
+  .ph svg { width: 100%; height: 100%; }
+  .need { position: absolute; right: 0.5rem; bottom: 0.4rem; padding: 2px 6px; border: 1px solid rgba(239, 121, 70, 0.5); border-radius: 2px; color: var(--orange); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; }
 </style>

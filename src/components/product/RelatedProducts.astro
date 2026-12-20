@@ -1,9 +1,10 @@
 ---
 import { products } from '../../data/products';
-interface Props { slugs: string[]; title?: string; why?: Record<string, string>; images?: Record<string, string> }
-const { slugs, title, why = {}, images = {} } = Astro.props;
+interface Props { slugs: string[]; title?: string; why?: Record<string, string>; images?: Record<string, string>; models?: Record<string, string[]> }
+const { slugs, title, why = {}, images = {}, models = {} } = Astro.props;
 const items = slugs.map((s) => products.find((p) => p.slug === s)!).filter(Boolean);
 const single = items.length === 1 ? items[0] : null;
+const any3d = items.some((p) => models[p.slug]?.length);
 ---
 {single ? (
   <section class="section">
@@ -13,10 +14,16 @@ const single = items.length === 1 ? items[0] : null;
         <span class="name" data-scramble="scroll">{single.name}</span>
         <span class="arrow" aria-hidden="true">→</span>
         <div class:list={['devices', { one: single.heroImages.length === 1 }]}>
-          {single.heroImages.map((src) => <img class="device" src={src} alt="" loading="lazy" />)}
+          {single.heroImages.map((src, i) => (
+            <span class="device" data-model3d={single.heroModels?.[i]} data-motion="tilt" data-hover="a.explore" data-fill="#181a20" data-pad="0.22" data-fit="1">
+              <img class:list={['ph', { swap: single.heroWires?.[i] }]} src={single.exploreImages?.[i] ?? src} alt="" loading="lazy" />
+              {single.heroWires?.[i] && <span class="wr" data-wire={single.heroWires[i]} aria-hidden="true"></span>}
+            </span>
+          ))}
         </div>
       </a>
     </div>
+    {single.heroModels && <script type="module" src="/tools/models/view3d.js" is:inline></script>}
   </section>
 ) : (
   <section class="section">
@@ -26,7 +33,11 @@ const single = items.length === 1 ? items[0] : null;
         {items.map((p) => (
           <li>
             <a href={`/products/${p.slug}`}>
-              <div class="img">{(images[p.slug] ?? p.heroImages[0]) ? <img src={images[p.slug] ?? p.heroImages[0]} alt="" loading="lazy" /> : <span>{p.name}</span>}</div>
+              {models[p.slug]?.length ? (
+                <div class:list={['img', 'd3', { pair: models[p.slug].length > 1 }]}>
+                  {models[p.slug].map((id, i) => <span class={`dev r${i}`} data-device3d={id} data-motion="slow"><img src={p.heroImages[i] ?? p.heroImages[0]} alt="" loading="lazy" /></span>)}
+                </div>
+              ) : <div class="img">{(images[p.slug] ?? p.heroImages[0]) ? <img src={images[p.slug] ?? p.heroImages[0]} alt="" loading="lazy" /> : <span>{p.name}</span>}</div>}
               <div class="txt">
                 <h3>{p.name}</h3>
                 <p>{why[p.slug] ?? p.tagline}</p>
@@ -37,8 +48,40 @@ const single = items.length === 1 ? items[0] : null;
         ))}
       </ul>
     </div>
+    {any3d && <>
+      <script type="importmap" is:inline>{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+      <script type="module" src="/tools/bittel/hero.js" is:inline></script>
+    </>}
   </section>
 )}
+
+<script>
+  // Explore banner line drawing: inlined so the body can get a solid fill (hides the lines behind it)
+  // and the strokes can trim-path draw in each time the banner comes into frame.
+  document.querySelectorAll<HTMLElement>('.explore .wr[data-wire]').forEach(async (host) => {
+    const txt = await (await fetch(host.dataset.wire!)).text();
+    host.innerHTML = txt;
+    const svg = host.querySelector('svg'); if (!svg) return;
+    svg.removeAttribute('width'); svg.removeAttribute('height');
+    const strokes = [...svg.querySelectorAll<SVGGeometryElement>('[stroke]')];
+    // body fill: a copy of the largest outline, laid underneath everything
+    let big: SVGGeometryElement | null = null, area = 0;
+    strokes.forEach((el) => { const b = el.getBBox(); if (b.width * b.height > area) { area = b.width * b.height; big = el; } });
+    if (big) {
+      const f = (big as SVGGeometryElement).cloneNode() as SVGGeometryElement;
+      f.removeAttribute('stroke'); f.setAttribute('class', 'wr-fill');
+      (svg.firstElementChild?.tagName === 'g' ? svg.firstElementChild : svg).prepend(f);
+    }
+    strokes.forEach((el, i) => { el.setAttribute('pathLength', '1'); el.classList.add('wr-line'); el.style.setProperty('--i', String(Math.min(i, 60))); });
+    svg.querySelectorAll('[fill="black"],[fill="white"]').forEach((el) => el.classList.add('wr-solid'));
+    const banner = host.closest<HTMLElement>('.explore')!;
+    let t = 0;
+    new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= 0.3 && !banner.classList.contains('drawn')) { banner.classList.add('drawn'); }
+      else if (!e.isIntersecting && banner.classList.contains('drawn')) { clearTimeout(t); banner.classList.remove('drawn'); }
+    }, { threshold: [0, 0.3] }).observe(banner);
+  });
+</script>
 
 <style>
   .rel { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); margin: 2rem 0 6rem; padding: 0; list-style: none; border-top: 1px solid var(--gray3); border-left: 1px solid var(--gray3); }
@@ -47,10 +90,18 @@ const single = items.length === 1 ? items[0] : null;
   .rel a:hover { background: rgb(24, 22, 22); }
   .img { height: calc(25.5rem + 150px); display: flex; align-items: flex-end; justify-content: center; }
   .img img { max-height: 100%; max-width: 92%; object-fit: contain; }
-  .img span { color: var(--gray3); letter-spacing: 0.3em; font-size: 1.3rem; }
+  /* 3D devices (same spinning models as the product hero); the photo sizes the box and stays as fallback */
+  .img.d3 { align-items: center; }
+  .img.d3 .dev { position: relative; display: block; flex: none; }
+  .img.d3 .dev img { display: block; max-height: 22rem; max-width: 100%; width: auto; transition: opacity 0.6s; }
+  .img.d3.pair .r1 { margin-left: -2.5rem; margin-top: 4rem; }
+  .img.d3 .dev :global(canvas.d3d) { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; max-width: none; pointer-events: none; opacity: 0; transition: opacity 0.8s; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
+  .img.d3 .dev:global(.d3d-ready) img { opacity: 0; }
+  .img.d3 .dev:global(.d3d-ready) :global(canvas.d3d) { opacity: 1; }
+  .img > span { color: var(--gray3); letter-spacing: 0.3em; font-size: 1.3rem; }
   .txt { margin-top: 2rem; }
-  .txt h3 { font-size: 1.5rem; font-weight: 300; color: var(--tan-bg); }
-  .txt p { color: var(--gray-2); font-size: 0.95rem; margin-top: 0.25rem; }
+  .txt h3 { font-size: 1.25rem; font-weight: 500; color: var(--tan-bg); }
+  .txt p { color: var(--gray-2); font-size: var(--p-size); line-height: var(--p-lh); margin-top: 0.25rem; }
   .arrow { position: absolute; bottom: 1.5rem; right: 1.5rem; color: var(--orange); font-size: 1.3rem; transition: transform 0.3s; }
   .rel a:hover .arrow { transform: translateX(4px); }
 
@@ -61,22 +112,44 @@ const single = items.length === 1 ? items[0] : null;
     transition: background-color 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
   }
   .explore:hover { background: rgb(24, 22, 22); }
-  .explore .label { color: var(--white); font-size: 2.9rem; font-weight: 300; }
-  .explore .name { font-size: 2.9rem; font-weight: 300; color: var(--tan-bg); }
+  /* same size as the site's section heading (.h3, e.g. "Discover more") */
+  .explore .label { color: var(--white); font-size: 2.6rem; font-weight: 300; }
+  .explore .name { font-size: 2.6rem; font-weight: 300; color: var(--tan-bg); }
   .explore .arrow { position: static; margin-inline-start: auto; margin-inline-end: 20px; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
   .explore:hover .arrow { transform: translateX(6px); }
   .explore .devices {
     position: absolute; right: calc(4rem + 120px); top: 50%; transform: translateY(-50%); height: 147%;
     display: flex; align-items: center; gap: 1rem; pointer-events: none;
   }
-  .explore .device { height: 100%; width: auto; max-width: 15.5rem; object-fit: contain; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
+  .explore .device { position: relative; display: block; flex: none; height: 100%; }
+  .explore .device img { display: block; height: 100%; width: auto; max-width: 15.5rem; object-fit: contain; transition: opacity 0.4s; }
+  .explore .device .ph { filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5)); }
+  .explore .device .ph.swap { opacity: 0; }
+  .explore .device .wr { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; filter: invert(1); opacity: 0.85; transition: opacity 0.4s; }
+  .explore .device .wr :global(svg) { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* body fill: #e7e5df here = near --black after the invert */
+  .explore .device .wr :global(.wr-fill) { fill: #e7e5df; stroke: none; opacity: 0; transition: opacity 0.8s ease 0.9s; }
+  .explore .device .wr :global(.wr-line) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .explore .device .wr :global(.wr-solid) { opacity: 0; transition: opacity 0.6s ease 1.2s; }
+  .explore.drawn .device .wr :global(.wr-line) { animation: wr-draw 1.4s cubic-bezier(.6,0,.2,1) forwards; animation-delay: calc(var(--i) * 14ms); }
+  .explore.drawn .device .wr :global(.wr-fill), .explore.drawn .device .wr :global(.wr-solid) { opacity: 1; }
+  @keyframes wr-draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .explore .device .wr :global(.wr-line) { stroke-dasharray: none; animation: none !important; } }
+  .explore:hover .device .ph.swap { opacity: 1; }
+  /* 3D version (tools/models/view3d.js): line drawing → real model on hover; the images are the fallback */
+  .explore .device:global(.m3d-ready) img, .explore .device:global(.m3d-ready) .wr { visibility: hidden; }
+  .explore:hover .device .wr { opacity: 0; }
   .explore .device:first-child { height: 120%; }
   .explore .device:last-child { margin-top: -20px; }
   .explore .devices.one { right: calc(4rem + 220px); }
-  .explore .devices.one .device { height: 132%; max-width: 17rem; margin-top: 0; }
+  .explore .devices.one .device { height: 132%; margin-top: 0; }
+  .explore .devices.one .device img { max-width: 17rem; }
   @media (max-width: 767px) {
     .explore { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 2rem 1.5rem; }
-    .explore .label, .explore .name { font-size: 1.8rem; }
+    .explore .label, .explore .name { font-size: 2.1rem; }
+  }
+  @media (max-width: 479px) {
+    .explore .label, .explore .name { font-size: 1.9rem; }
     .explore .arrow { margin-inline-start: 0; }
     .explore .devices { display: none; }
   }

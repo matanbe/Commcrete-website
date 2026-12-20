@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Executive team – style A</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --black: #181a20; --tan: #e2dcd4; --gray: #8a8d93; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--black); color: var(--tan); font-family: "Space Grotesk", sans-serif; padding: 64px; }
+  h1 { font-weight: 400; font-size: 40px; margin-bottom: 8px; }
+  .sub { color: var(--gray); margin-bottom: 48px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 48px; max-width: 1200px; }
+  figure { display: flex; flex-direction: column; gap: 6px; }
+  .ph { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 2px; margin-bottom: 12px;
+    background: radial-gradient(60% 45% at 50% 32%, #3a3c42 0%, #23252b 60%, #181a20 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); mask-image: linear-gradient(to bottom, #000 62%, transparent 100%); }
+  .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  figcaption b { display: block; font-weight: 500; color: #fff; }
+  figcaption span { color: var(--gray); font-size: 15px; }
+</style>
+</head>
+<body>
+  <h1>Executive Team</h1>
+  <p class="sub">Style A: background removed, studio-spot dark background. Light shirts recoloured black; suits unchanged.</p>
+  <div class="grid">
+    <figure><div class="ph"><img src="team/itzik-daniel-michaeli.png" alt="Itzik Daniel Michaeli"></div><figcaption><b>Itzik Daniel Michaeli</b><span>Co-Founder &amp; CEO</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/joshua-yedidia.png" alt="Joshua Yedidia"></div><figcaption><b>Joshua Yedidia</b><span>Co-Founder &amp; CTO</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/michael-mor.png" alt="Michael Mor"></div><figcaption><b>Michael Mor</b><span>Co-Founder &amp; COO</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/ofer-kotler.png" alt="Ofer Kotler"></div><figcaption><b>Ofer Kotler</b><span>Deputy CEO &amp; CBO</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/eran-druker.png" alt="Eran Druker"></div><figcaption><b>Eran Druker</b><span>CFO</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/jonathan-yaari.png" alt="Jonathan Yaari"></div><figcaption><b>Jonathan Yaari</b><span>CSO</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/peter-bloom.png" alt="Peter Bloom"></div><figcaption><b>Peter Bloom</b><span>GM, North America</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/vic-edelman.png" alt="Vic Edelman"></div><figcaption><b>Vic Edelman</b><span>SVP Finance</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/rachel-ablov.png" alt="Rachel Ablov"></div><figcaption><b>Rachel Ablov</b><span>VP Marketing</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/shai-hareli.png" alt="Shai Hareli"></div><figcaption><b>Shai Hareli</b><span>VP APAC &amp; UAE</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/ryo-shinoda.png" alt="Ryo Shinoda"></div><figcaption><b>Ryo Shinoda</b><span>Executive Advisor, Asia</span></figcaption></figure>
+    <figure><div class="ph"><img src="team/kelvin-wong.png" alt="Kelvin Wong"></div><figcaption><b>Kelvin Wong</b><span>Director of Business Development, APAC</span></figcaption></figure>
+  </div>
+</body>
+</html>

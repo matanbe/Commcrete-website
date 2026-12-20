@@ -9,7 +9,11 @@ interface Props {
   loop?: boolean;
   trigger?: 'auto' | 'hover';
   class?: string;
+  /** SVG preserveAspectRatio, e.g. 'xMidYMax meet' to sit the drawing on the bottom edge */
+  align?: string;
+  /** playback speed (1 = as authored) */
+  speed?: number;
 }
-const { src, loop = false, trigger = 'auto', class: className } = Astro.props;
+const { src, loop = false, trigger = 'auto', class: className, align, speed } = Astro.props;
 ---
-<div class:list={['lottie', className]} data-lottie={src} data-lottie-loop={loop ? '' : undefined} data-lottie-trigger={trigger} aria-hidden="true"></div>
+<div class:list={['lottie', className]} data-lottie={src} data-lottie-loop={loop ? '' : undefined} data-lottie-trigger={trigger} data-lottie-align={align} data-lottie-speed={speed} aria-hidden="true"></div>

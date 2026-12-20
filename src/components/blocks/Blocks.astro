@@ -33,7 +33,7 @@ const { blocks } = Astro.props;
     case 'mapgrid': return <BlockMapGrid {...b} />;
     case 'products': return (
       <div id="products">
-        <RelatedProducts title={b.title} slugs={b.items.map((i) => i.slug)} why={Object.fromEntries(b.items.map((i) => [i.slug, i.why]))} images={Object.fromEntries(b.items.filter((i) => i.image).map((i) => [i.slug, i.image!]))} />
+        <RelatedProducts title={b.title} slugs={b.items.map((i) => i.slug)} why={Object.fromEntries(b.items.map((i) => [i.slug, i.why]))} images={Object.fromEntries(b.items.filter((i) => i.image).map((i) => [i.slug, i.image!]))} models={Object.fromEntries(b.items.filter((i) => i.models).map((i) => [i.slug, i.models!]))} />
       </div>
     );
   }
