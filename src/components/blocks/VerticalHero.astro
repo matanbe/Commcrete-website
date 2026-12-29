@@ -3,10 +3,12 @@ import Button from '../ui/Button.astro';
 import type { Vertical } from '../../data/verticals';
 interface Props { hero: Vertical['hero'] }
 const { hero } = Astro.props;
+const dev = import.meta.env.DEV;
 ---
-<section class="v-hero">
+<section class="v-hero" style={`--shade:${hero.shade ?? 100}%;--fx:${hero.grid ?? 65}%`}>
   <img src={hero.image} alt="" class="bg" />
   <div class="shade" aria-hidden="true"></div>
+  <div class="fx" data-v="a" aria-hidden="true"><div class="grid"></div><div class="dots"></div></div>
   <div class="container-large inner">
     <h1 data-scramble="load" class="title">{hero.title}</h1>
     <p class="subtitle align-left text">{hero.text}</p>
@@ -14,15 +16,121 @@ const { hero } = Astro.props;
       <Button href="/contact">Talk to us</Button>
     </div>
   </div>
+  {dev && (
+    <div class="fx-switch">
+      <div class="row"><button data-set="a">A · grid</button><button data-set="b">B · dots</button><button data-set="c">C · sweep</button><button data-set="off">off</button></div>
+      <label>Shade <input type="range" min="40" max="180" value="100" data-var="--shade" /><output></output></label>
+      <label>Grid <input type="range" min="30" max="160" value="65" data-var="--fx" /><output></output></label>
+    </div>
+  )}
 </section>
 
+<script>
+  const CELL = 64;
+  const init = () => {
+    document.querySelectorAll<HTMLElement>('.v-hero .fx').forEach((fx) => {
+      const v = new URLSearchParams(location.search).get('grid') || localStorage.getItem('cc-hero-grid') || 'a';
+      fx.dataset.v = v;
+      const dots = fx.querySelector<HTMLElement>('.dots')!;
+      dots.innerHTML = '';
+      const w = fx.clientWidth, h = fx.clientHeight;
+      const cols = Math.floor(w / CELL), rows = Math.floor(h / CELL);
+      for (let i = 0; i < 14; i++) {
+        // bias toward the top-right
+        const c = cols - 1 - Math.floor(Math.random() ** 1.6 * cols * 0.55);
+        const r = 1 + Math.floor(Math.random() ** 1.6 * rows * 0.6);
+        const s = document.createElement('span');
+        s.style.left = c * CELL + 'px';
+        s.style.top = r * CELL + 'px';
+        s.style.animationDelay = (Math.random() * 6).toFixed(2) + 's';
+        s.style.animationDuration = (3 + Math.random() * 4).toFixed(2) + 's';
+        if (Math.random() < 0.25) s.className = 'or';
+        dots.appendChild(s);
+      }
+    });
+    document.querySelectorAll<HTMLButtonElement>('.fx-switch button').forEach((b) => {
+      b.onclick = () => {
+        localStorage.setItem('cc-hero-grid', b.dataset.set!);
+        document.querySelectorAll<HTMLElement>('.v-hero .fx').forEach((fx) => (fx.dataset.v = b.dataset.set!));
+      };
+    });
+  };
+  const sliders = () => {
+    document.querySelectorAll<HTMLInputElement>('.fx-switch input[type=range]').forEach((r) => {
+      const key = 'cc-hero' + r.dataset.var + location.pathname, out = r.nextElementSibling as HTMLOutputElement;
+      const apply = () => {
+        document.querySelectorAll<HTMLElement>('.v-hero').forEach((h) => h.style.setProperty(r.dataset.var!, r.value + '%'));
+        out.textContent = r.value + '%'; localStorage.setItem(key, r.value);
+      };
+      const h0 = document.querySelector<HTMLElement>('.v-hero'); r.value = localStorage.getItem(key) || (h0 ? parseFloat(h0.style.getPropertyValue(r.dataset.var!)) + '' : r.value); apply(); r.oninput = apply;
+    });
+  };
+  init(); sliders();
+  document.addEventListener('astro:page-load', init);
+</script>
+
 <style>
-  .v-hero { position: relative; display: flex; align-items: flex-end; min-height: 100vh; padding: 10rem 1rem 3rem; overflow: hidden; background: var(--black); }
-  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
-  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(24, 26, 32, 0.6) 0%, rgba(24, 26, 32, 0.2) 40%, rgb(24, 27, 32) 100%); }
+  .v-hero { --shade: 100%; --fx: 65%; position: relative; display: flex; align-items: flex-end; min-height: 100vh; padding: 10rem 1rem 3rem; overflow: hidden; background: var(--black); }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* dark only behind the text (bottom-left) + a light top fade for the nav */
+  .shade {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse var(--shade) calc(var(--shade) * 0.9) at 10% 100%, rgba(24, 26, 32, 0.92) 0%, rgba(24, 26, 32, 0.65) 40%, rgba(24, 26, 32, 0) 78%),
+      linear-gradient(180deg, rgba(24, 26, 32, 0.45) 0%, rgba(24, 26, 32, 0) 18%),
+      linear-gradient(0deg, rgb(24, 27, 32) 0%, rgba(24, 27, 32, 0) 12%);
+  }
   .inner { position: relative; display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
   .title { max-width: 32rem; font-size: clamp(2.4rem, 5vw, 4.4rem); font-weight: 300; line-height: 1.02; color: var(--tan-bg); text-wrap: balance; }
   .text { max-width: 32rem; color: var(--white); }
   .buttons { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem; }
+
+  /* ---- overlay fx (top-right) ---- */
+  .fx {
+    position: absolute; inset: 0; pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse var(--fx) calc(var(--fx) * 1.15) at 90% 10%, #000 0%, rgba(0,0,0,.7) 50%, transparent 80%);
+            mask-image: radial-gradient(ellipse var(--fx) calc(var(--fx) * 1.15) at 90% 10%, #000 0%, rgba(0,0,0,.7) 50%, transparent 80%);
+  }
+  .fx[data-v='off'] { display: none; }
+  .grid { position: absolute; inset: 0; mix-blend-mode: difference; }
+  .fx[data-v='a'] .grid,
+  .fx[data-v='c'] .grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.45) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.45) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .fx[data-v='a'] .grid { animation: gridPulse 7s ease-in-out infinite alternate; }
+  .fx[data-v='b'] .grid {
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.5) 1.2px, transparent 1.8px);
+    background-size: 32px 32px;
+    background-position: -16px -16px;
+    animation: gridPulse 5s ease-in-out infinite alternate;
+  }
+  .fx[data-v='c'] .grid {
+    -webkit-mask-image: linear-gradient(115deg, transparent 35%, #000 50%, transparent 65%);
+            mask-image: linear-gradient(115deg, transparent 35%, #000 50%, transparent 65%);
+    -webkit-mask-size: 300% 100%; mask-size: 300% 100%;
+    animation: sweep 9s linear infinite;
+  }
+  .dots :global(span) {
+    position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.55);
+    opacity: 0; animation: blink 5s ease-in-out infinite;
+  }
+  .dots :global(span.or) { background: var(--orange); box-shadow: 0 0 10px 2px rgba(239, 121, 70, 0.6); }
+  .fx[data-v='b'] .dots :global(span) { width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+  @keyframes gridPulse { from { opacity: 0.45; } to { opacity: 1; } }
+  @keyframes sweep { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: -50% 0; mask-position: -50% 0; } }
+  @keyframes blink { 0%, 100% { opacity: 0; transform: scale(0.4); } 15%, 45% { opacity: 0.6; transform: scale(1); } 60% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .grid, .dots :global(span) { animation: none !important; } .dots :global(span) { opacity: 0.8; } }
+
+  .fx-switch { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; font-size: 13px; color: var(--tan-bg); background: rgba(24,26,32,.85); border: 1px solid rgba(226,220,212,.2); }
+  .fx-switch button { font: 13px/1 inherit; color: var(--tan-bg); background: none; border: 0; padding: 8px 12px; border-radius: 99px; cursor: pointer; }
+  .fx-switch .row { display: flex; gap: 4px; }
+  .fx-switch label { display: grid; grid-template-columns: 3.2rem 1fr 2.8rem; align-items: center; gap: 8px; padding: 0 8px; }
+  .fx-switch input { accent-color: var(--orange); width: 100%; }
+  .fx-switch button:hover { background: rgba(226,220,212,.12); }
+
   @media (max-width: 767px) { .v-hero { min-height: 0; padding: 9rem 1rem 4rem; } }
 </style>

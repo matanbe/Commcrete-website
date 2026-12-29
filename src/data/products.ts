@@ -114,9 +114,9 @@ export const products: Product[] = [
       ],
     },
     useCases: [
-      { title: 'Military & Government', text: 'Low-signature tracking, messaging and voice for dismounted teams and vehicles operating beyond line of sight.', image: IMG.vehicle, vertical: 'defense' },
-      { title: 'Search & Rescue SATCOM', text: 'Rescue teams stay tracked and reachable deep in forests, canyons and collapsed areas, with no cellular signal and no towers.', image: IMG.snow, vertical: 'public-safety' },
-      { title: 'Emergency Response / Public Safety', text: 'The command post sees every responder live on the map and keeps text and push-to-talk running when local networks are down.', image: IMG.swat, vertical: 'public-safety' },
+      { title: 'Military & Government', text: 'Low-signature tracking, messaging and voice for dismounted teams and vehicles operating beyond line of sight.', image: '/media/military-gov.webp', vertical: 'defense' },
+      { title: 'Search & Rescue SATCOM', text: 'Rescue teams stay tracked and reachable deep in forests, canyons and collapsed areas, with no cellular signal and no towers.', image: '/media/stardust-search-rescue.webp', vertical: 'public-safety' },
+      { title: 'Emergency Response / Public Safety', text: 'The command post sees every responder live on the map and keeps text and push-to-talk running when local networks are down.', image: '/media/emergency-response.webp', vertical: 'public-safety' },
     ],
     modelsTitle: 'Stardust SD Series & Bittel',
     models: [
@@ -226,8 +226,8 @@ export const products: Product[] = [
       ],
     },
     useCases: [
-      { title: 'Disaster response', text: 'Agencies keep the radios they already use and connect them over satellite when towers and repeaters are down.', image: IMG.swat, vertical: 'public-safety' },
-      { title: 'Search & rescue', text: 'Teams in canyons and forests stay connected to command through their own radios.', image: IMG.snow, vertical: 'public-safety' },
+      { title: 'Disaster response', text: 'Agencies keep the radios they already use and connect them over satellite when towers and repeaters are down.', image: '/media/flipper-disaster-response.webp', vertical: 'public-safety' },
+      { title: 'Search & rescue', text: 'Teams in canyons and forests stay connected to command through their own radios.', image: '/media/flipper-search-rescue.webp', vertical: 'public-safety' },
     ],
     modelsTitle: 'Flipper TS Series',
     models: [

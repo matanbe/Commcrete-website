@@ -3,7 +3,7 @@ import SectionHead from '../ui/SectionHead.astro';
 import type { Product } from '../../data/products';
 interface Props { items: NonNullable<Product['software']> }
 const { items } = Astro.props;
-// Placeholder mockups until the client sends real screenshots (marked on each card).
+// C4I / TAK / mobile cards: graphic 3D devices with animated screens (public/tools/bittel/software.js). Other software (e.g. API/SDK) keeps the placeholder mockup.
 const kind = (n: string) => /c4i/i.test(n) ? 'laptop' : /tak/i.test(n) ? 'tablet' : /mobile|app/i.test(n) ? 'phone' : 'code';
 const map = (x: number, y: number, w: number, h: number) => `
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2a2d33"/>
@@ -34,10 +34,17 @@ const svg: Record<string, string> = {
   <div class="container-large">
     <SectionHead eyebrow="Software" title="Works with the tools teams already use" center />
     <ul class="sw">
-      {items.map((s) => <li><div class="ph" aria-hidden="true"><svg viewBox="0 0 320 144" set:html={svg[kind(s.name)]} /><span class="need">Mockup · client image needed</span></div><h3>{s.name}</h3><p>{s.text}</p></li>)}
+      {items.map((s) => kind(s.name) === 'code'
+        ? <li><div class="ph" aria-hidden="true"><svg viewBox="0 0 320 144" set:html={svg.code} /><span class="need">Mockup · client image needed</span></div><h3>{s.name}</h3><p>{s.text}</p></li>
+        : <li><div class="ph d3" data-sw3d={kind(s.name)} aria-hidden="true"></div><h3>{s.name}</h3><p>{s.text}</p></li>)}
     </ul>
   </div>
 </section>
+
+{items.some((s) => kind(s.name) !== 'code') && <>
+  <script type="importmap" is:inline>{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+  <script type="module" src="/tools/bittel/software.js" is:inline></script>
+</>}
 
 <style>
   .sw { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0; margin: 0 0 4rem; padding: 0; list-style: none; }
@@ -51,5 +58,7 @@ const svg: Record<string, string> = {
   .ph { display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; }
   .ph { position: relative; height: auto; aspect-ratio: 320 / 160; padding: 0.5rem 0 1.25rem; }
   .ph svg { width: 100%; height: 100%; }
+  .ph.d3 { aspect-ratio: 4 / 3; padding: 0; margin: 0 -1rem 0.5rem; }
+  .ph.d3 :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
   .need { position: absolute; right: 0.5rem; bottom: 0.4rem; padding: 2px 6px; border: 1px solid rgba(239, 121, 70, 0.5); border-radius: 2px; color: var(--orange); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; }
 </style>
