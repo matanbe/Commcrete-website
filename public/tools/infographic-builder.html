@@ -259,6 +259,29 @@ const MODELS=[
    const warn=new THREE.Mesh(new THREE.PlaneGeometry(.9,.44),WARNM);warn.userData.raw=true;warn.userData.noOut=true;warn.userData.fade=3600;warn.position.z=.04;scr.add(warn);
 
    return g}],
+ ['gstation','Ground station','Space & base',()=>{const g=new THREE.Group();
+   // large satellite ground-station dish: concrete pad, tapered square pedestal, turntable and yoke, a deep parabolic dish
+   // (solid lathe shell) tilted up at the sky, a back hub, three feed struts holding the feed horn, and a small equipment shelter
+   g.add(at(B(2.6,.2,2.6,'dark'),0,.1,0));
+   g.add(at(Cy(.85,1.15,2.3,'body',4),0,1.35,0,0,Math.PI/4,0));
+   [[.6,.6],[-.6,.6],[.6,-.6],[-.6,-.6]].forEach(([x,z])=>g.add(at(B(.05,1.9,.05,'mid'),x*.98,1.3,z*.98)));
+   g.add(at(B(.5,.5,.06,'dark'),0,1.0,.82));
+   g.add(at(Cy(.8,.8,.22,'mid',24),0,2.6,0));
+   const hd=new THREE.Group();hd.position.y=2.7;hd.userData.sweep=true;g.add(hd);
+   hd.add(at(B(1.3,.55,1.0,'body'),-.25,.45,0));hd.add(at(B(.02,.3,.6,'dark'),-.91,.45,0));
+   [.62,-.62].forEach(z=>hd.add(at(B(.42,1.5,.2,'body'),.2,.95,z)));
+   const dg=new THREE.Group();dg.position.set(.25,1.55,0);dg.rotation.z=-.85;hd.add(dg);
+   const R=2.3,f=1.55,pts=[];for(let i=0;i<=16;i++){const r=R*i/16;pts.push(new THREE.Vector2(r,r*r/(4*f)))}
+   for(let i=16;i>=0;i--){const r=R*i/16;pts.push(new THREE.Vector2(r*.97,r*r/(4*f)-.1-.25*(1-i/16)))}
+   dg.add(m(new THREE.LatheGeometry(pts,48),'body'));
+   const d=R*R/(4*f);dg.add(at(Cy(R+.02,R+.02,.05,'mid',48),0,d,0));
+   dg.add(at(Cy(.5,.75,.55,'mid',20),0,-.5,0));
+   for(let a=0;a<6;a++){const c=Math.cos(a*Math.PI/3),s=Math.sin(a*Math.PI/3);dg.add(rod(V(c*.55,-.3,s*.55),V(c*R*.85,d*.72-.12,s*R*.85),.03,'mid'))}
+   const tip=V(0,f,0);[0,2.094,4.189].forEach(a=>dg.add(rod(V(Math.cos(a)*R*.88,d*.77,Math.sin(a)*R*.88),tip,.04,'body')));
+   dg.add(at(Cy(.13,.24,.55,'body',16),0,f-.05,0));dg.add(at(Cy(.3,.3,.05,'mid',20),0,f+.24,0));
+   dg.add(lampsRow([[0,f+.3,0]],.06));
+   g.add(at(B(1.6,1.05,1.15,'mid'),2.4,.53,1.1));g.add(at(B(1.7,.06,1.25,'dark'),2.4,1.08,1.1));g.add(at(B(.02,.7,.45,'dark'),1.59,.5,1.1));
+   return g}],
  ['satellite','Satellite','Space & base',()=>{const g=new THREE.Group();
    g.add(at(B(.6,.6,.8),0,0,0));g.add(at(B(.62,.08,.82,'mid'),0,.18,0));
    [1,-1].forEach(s=>{g.add(at(Cy(.025,.025,.5,'dark',6),0,0,s*.65,Math.PI/2,0,0));const p=at(B(.5,.03,1.5,'mid'),0,0,s*1.6);p.userData.panel=s;g.add(p);
@@ -722,9 +745,9 @@ const VEH=[
 /* ================= 3D infographic builder ================= */
 const $=id=>document.getElementById(id);
 const STATE_EL=$('ccstate'),EDIT=!STATE_EL;
-const LIBG=[['Air',['helicopter','blackhawk','fighter','transport','crash']],['Military vehicles',['apc','tank','mrap','jeep','truck']],['Civilian vehicles',['pickup','landcruiser','van','boxtruck','ambulance','firetruck','police']],['Sea',['carrier','fac','mothership','patrol','boat','rib','sub']],['Space & base',['satellite','hq','sattrailer','rack']],['Incidents',['burning','carcrash','collapse','storm']],['People',['squad',...PEOPLE.map(p=>p[0])]],['Devices',['bittel','flipper','flipper2','stardust','satphone','lmr','ptt','terminal','vtsant','puck','mast']]];
+const LIBG=[['Air',['helicopter','blackhawk','fighter','transport','crash']],['Military vehicles',['apc','tank','mrap','jeep','truck']],['Civilian vehicles',['pickup','landcruiser','van','boxtruck','ambulance','firetruck','police']],['Sea',['carrier','fac','mothership','patrol','boat','rib','sub']],['Space & base',['satellite','hq','sattrailer','rack','gstation']],['Incidents',['burning','carcrash','collapse','storm']],['People',['squad',...PEOPLE.map(p=>p[0])]],['Devices',['bittel','flipper','flipper2','stardust','satphone','lmr','ptt','terminal','vtsant','puck','mast']]];
 const NAMES=Object.fromEntries([...MODELS.map(M=>[M[0],M[1]]),...PEOPLE,...VEH.map(v=>[v[0],v[1]]),['squad','Ground soldiers']]);
-const SIZE={stardust:2.6,satphone:2.2,lmr:2.8,flipper2:2.6,storm:4,sattrailer:4.4,rack:3.6,helicopter:2.6,blackhawk:2.8,fighter:2.4,transport:3.4,crash:2.6,satellite:2.2,hq:3,apc:2.4,tank:2.6,mrap:2.4,jeep:2.2,truck:2.8,pickup:2.2,landcruiser:2.1,van:2.2,boxtruck:2.6,ambulance:2.4,firetruck:2.9,police:2.1,carrier:7,fac:3.2,mothership:4.2,patrol:3.2,boat:2.4,rib:1.8,sub:3.6,bittel:.6,flipper:.6,ptt:.45,terminal:.6,vtsant:.6,puck:.45,mast:2.6};
+const SIZE={gstation:4.2,stardust:2.6,satphone:2.2,lmr:2.8,flipper2:2.6,storm:4,sattrailer:4.4,rack:3.6,helicopter:2.6,blackhawk:2.8,fighter:2.4,transport:3.4,crash:2.6,satellite:2.2,hq:3,apc:2.4,tank:2.6,mrap:2.4,jeep:2.2,truck:2.8,pickup:2.2,landcruiser:2.1,van:2.2,boxtruck:2.6,ambulance:2.4,firetruck:2.9,police:2.1,carrier:7,fac:3.2,mothership:4.2,patrol:3.2,boat:2.4,rib:1.8,sub:3.6,bittel:.6,flipper:.6,ptt:.45,terminal:.6,vtsant:.6,puck:.45,mast:2.6};
 const ALT={helicopter:2.2,blackhawk:2.2,fighter:3.2,transport:3.6,satellite:5.5};
 const ISP=k=>PP[k]!==undefined||k==='squad';
 const VIEWS={iso:[1,.82,1],tq:[1,.5,.55],low:[1,.28,.7],ground:[1,.07,.75],top:[.25,1,.35]};
@@ -760,8 +783,11 @@ let st;
 try{st=STATE_EL?JSON.parse(STATE_EL.textContent):JSON.parse(localStorage.getItem('cc-scene3d')||'null')}catch(e){}
 if(!st)st=PRESETS['Convoy over satellite']();
 st=Object.assign({},BASE,st);
+// ?solo=<model> shows one model alone to look at; nothing is saved, the saved scene stays as it was
+const SOLO=new URLSearchParams(location.search).get('solo');
+if(SOLO)st=Object.assign({},st,{title:'',sub:'',kicker:'',items:[{id:'solo',k:SOLO,x:0,z:0,alt:0,yaw:0,scale:1,label:'',sub:'',pulse:false,showLabel:false}],links:[]});
 let sel=null,connect=false,linkFrom=null;
-const save=()=>{if(!EDIT)return;try{localStorage.setItem('cc-scene3d',JSON.stringify(st))}catch(e){}};
+const save=()=>{if(!EDIT||SOLO)return;try{localStorage.setItem('cc-scene3d',JSON.stringify(st))}catch(e){}};
 
 /* ---------- renderer & scene ---------- */
 const stage=$('stage'),cv=$('gl');
@@ -1202,7 +1228,7 @@ function exportHTML(){const css=$('stagecss').textContent,mod=[...document.query
 if(!EDIT||matchMedia('(prefers-reduced-motion: reduce)').matches){if(matchMedia('(prefers-reduced-motion: reduce)').matches)st.motion=false}
 rebuildAll();hint('');panel();
 let hadSaved=false;try{hadSaved=!!localStorage.getItem('cc-scene3d')}catch(e){}
-requestAnimationFrame(()=>{if(!EDIT||!hadSaved)fit();requestAnimationFrame(frame)});
+requestAnimationFrame(()=>{if(!EDIT||!hadSaved||SOLO)fit();requestAnimationFrame(frame)});
 addEventListener('resize',()=>{if(!EDIT)fit()});
 }
 </script>

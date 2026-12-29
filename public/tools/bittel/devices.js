@@ -44,7 +44,7 @@ function wordmarkL(x,l,y,size,color='#f2f2f2'){drawLogo(x,l,y,size,color);x.text
 function wordmark(x,cx,y,size,color='#e9e9e9'){drawLogo(x,cx-size*4.75/2,y,size,color);x.textAlign='center'}
 const bittelLogo=(x,W)=>{
  wordmark(x,W/2,440,170,'#f2f4f5');x.fillStyle='#f2f4f5';x.font=font(600,130);x.textAlign='center';x.fillText('Bittel',W/2,630);
- x.font=font(600,82);x.fillText('BT-100',W/2,1330);
+ x.font=font(600,82);x.fillText('BT-100',W/2,1341);
 };
 // Rear label sticker
 const bittelLabel=(x,W,H)=>{
@@ -89,11 +89,11 @@ export const DEVICES={
  ...['civ','mil'].reduce((o,v)=>{const mil=v==='mil',ink=mil?'#262626':'#e9e9e9',sfx=mil?' military':'';
   o['flipper'+(mil?'-mil':'')]={label:'Flipper'+sfx,glb:'hts-100.glb',ref:mil?'/media/flipper-military.webp':'/media/flipper-civilian.png',
    mat:(i,n)=>{const k=((i,n)=>/army|Feed|Rear|USB_cover/i.test(n)?'black':/SMA|tnc_for|^tnc|pin/i.test(n)?'gold':/light_pipe/i.test(n)?'pipe':/o_ring/i.test(n)?'rubber':/FISCHER/i.test(n)?'dark':!n?'gunmetal':'black')(i,n);return mil&&k==='black'?'tan':k},
-   panel:/army_color/,decal:{w:.8,dy:.02,H:1600,draw:(x,W)=>{wordmark(x,W/2,560,150,ink);x.fillStyle=ink;x.font=font(600,130);x.fillText('Flipper',W/2,730);x.font=font(500,80);x.fillText('HTS-100',W/2,1390)}},
+   panel:/army_color/,decal:{w:.8,dy:0,fit:true,draw:(x,W,H)=>{wordmark(x,W/2,H*.337,169,ink);x.fillStyle=ink;x.font=font(600,129);x.fillText('Flipper',W/2,H*.414);x.font=font(600,81);x.fillText('HTS-100',W/2,H*.936)}},
    screws:FL_SCREWS,backZ:-12.5,sideScrews:[[29.5,-20.8,-4.78],[29.5,6.2,-4.78]],/* USB cover plate */back:{w:.5,dy:-.06,H:1500,draw:flipperLabel}};
   o['stardust'+(mil?'-mil':'')]={label:'Stardust'+sfx,glb:'sd-100.glb',ref:mil?'/media/stardust-bittel-military.webp':'/media/stardust-sd100-civilian.png',
    mat:(i,n)=>{const k=((i,n)=>/Body|Cover/i.test(n)?'body':/Button/i.test(n)&&!/Insert/i.test(n)?'orange':/tnc-mcx|tnc_mcx/i.test(n)?'gunmetal':/o_ring/i.test(n)?'rubber':/FISCHER/i.test(n)?'metal':/Radome/i.test(n)?'dark':/Light_Guide/i.test(n)?'slot':/Separ|Insert/i.test(n)?'dark':!n?'metal':'body')(i,n);return mil&&k==='body'?'tan':mil&&k==='orange'?'gunGray':k},
-   panel:/Body/,decal:{w:.8,dy:0,H:1600,draw:(x,W)=>{wordmark(x,W/2,620,150,ink);x.fillStyle=ink;x.font=font(600,130);x.textAlign='center';x.fillText('Stardust',W/2,790);x.font=font(500,80);x.fillText('SD-100',W/2,1420)}},
+   panel:/Body/,decal:{w:.8,dy:0,fit:true,draw:(x,W,H)=>{wordmark(x,W/2,H*.318,169,ink);x.fillStyle=ink;x.font=font(600,129);x.textAlign='center';x.fillText('Stardust',W/2,H*.395);x.font=font(600,81);x.fillText('SD-100',W/2,H*.935)}},
    screws:SD_SCREWS,backZ:-16,back:{w:.48,dy:.02,H:1050,draw:stardustBack}};
   return o},{}),
 };
@@ -117,7 +117,8 @@ export async function buildDevice(id,{debug=false,labels=[]}={}){
  const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3());m.position.sub(c);piv.add(m);
  if(!debug&&panel&&D.decal){
   piv.updateMatrixWorld(true);const pb=new THREE.Box3().setFromObject(panel);
-  const W=1024,H=D.decal.H,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const x=cv2.getContext('2d');
+  // fit: the canvas spans the panel's full height, so draw() places text at fractions of the face (y = H*f)
+  const W=1024,H=D.decal.fit?Math.round(W*(pb.max.y-pb.min.y)/((pb.max.x-pb.min.x)*D.decal.w)):D.decal.H,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const x=cv2.getContext('2d');
   await Promise.all([document.fonts.load(font(600,100)),...LOGO_COLORS.map(logoFor)]);D.decal.draw(x,W,H);
   const tex=new THREE.CanvasTexture(cv2);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
   const w=(pb.max.x-pb.min.x)*D.decal.w,h=w*H/W;

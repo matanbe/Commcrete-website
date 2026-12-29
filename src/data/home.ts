@@ -24,12 +24,12 @@ export const showreel = {
 export const problem = {
   // 3D scene of the traditional setup (builder preset "Limits – triangle"); one sentence placed by each problem area
   scene: '/tools/limits-triangle.html',
-  // ids = scene items that sink away when this line is struck; devices = scene items shown at the end
+  // ids = scene items that sink away when this line is struck; target = the icon the orange leader line runs to; devices = scene items shown at the end
   devices: ['bit', 'sd', 'flip'],
   lines: [
-    { key: 'sky', ids: ['cloud1', 'cloud2', 'cloud3', 'cloud4', 'ubem9y', 'cjgm9y'], text: 'Clear sky dependencies, bad weather and fragile links', pos: { left: '61%', top: '33%' } },
-    { key: 'infra', ids: ['ucjrm8'], text: 'Never-ending installs, complex infrastructure and heavy deployments', pos: { left: '3%', top: '56%' } },
-    { key: 'deps', ids: ['racks'], text: 'Server dependencies and termination protocol dependencies', pos: { left: '77%', top: '58%' } },
+    { key: 'sky', ids: ['cloud1', 'cloud2', 'cloud3', 'cloud4', 'ubem9y', 'cjgm9y'], text: 'Clear sky dependencies, bad weather and fragile links', pos: { left: '61%', top: '33%' }, target: { link: 'ucjrm8-ubem9y', at: 0.9 } },
+    { key: 'infra', ids: ['ucjrm8'], text: 'Never-ending installs, complex infrastructure and heavy deployments', pos: { left: '3%', top: '56%' }, target: { id: 'ucjrm8', local: [0.75, 3.6, 0] } },
+    { key: 'deps', ids: ['racks', 'gs'], text: 'Server dependencies and termination protocol dependencies', pos: { left: '80%', top: '44%' }, target: { id: 'racks', local: [0, 3.4, 0] } },
   ],
   video: 'https://storage.googleapis.com/commcrete_media/Globe-main_1.mp4',
   highlight: 'Removing',

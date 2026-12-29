@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orthographic sheets — Commcrete devices</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#181a20;--card:#22252d;--line:#33363f;--ink:#e2dcd4;--mute:#9a958e;--or:#ef7946}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Space Grotesk",system-ui,sans-serif}
+header{padding:32px 20px 8px}
+h1{font-size:clamp(28px,4vw,44px);font-weight:500;line-height:1.05;margin:0 0 8px}
+header p{color:var(--mute);margin:0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 20px;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+.bar a,.bar button{font:inherit;font-size:15px;min-height:44px;display:inline-grid;place-items:center;padding:0 16px;border-radius:99px;border:1px solid var(--line);color:var(--ink);background:none;text-decoration:none;cursor:pointer}
+.bar a.on{background:var(--or);border-color:var(--or);color:var(--bg)}
+.bar button{border-color:var(--or);color:var(--or);border-radius:8px}
+.bar .sp{flex:1}
+main{padding:20px}
+#sheet{width:100%;height:auto;display:block;border-radius:10px}
+.views{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:20px}
+.views figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.views img{width:100%;display:block;border-radius:6px}
+.views figcaption{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);margin-top:6px;direction:ltr}
+.views figcaption a{color:var(--or)}
+#st{color:var(--mute)}
+</style>
+<script type="importmap">{"imports":{"three":"/vendor/three@0.170.0/build/three.module.js","three/addons/":"/vendor/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<header>
+<h1>פריסה אורתוגרפית של המכשירים</h1>
+<p>10 זוויות לכל מכשיר, מהמודלים התלת-ממדיים, ברקע ניטרלי. מצרפים את הגיליון או את הזוויות הבודדות למודל התמונות כרפרנס.</p>
+</header>
+<div class="bar" id="bar"></div>
+<main>
+<p id="st">טוען מודל…</p>
+<canvas id="sheet"></canvas>
+<div class="views" id="views"></div>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { buildDevice, lightScene } from './devices.js';
+
+const LIST = [
+ ['stardust','Stardust SD-100'],['stardust-mil','Stardust military'],
+ ['bittel-civ','Bittel BT-100'],['bittel-mil','Bittel military'],
+ ['flipper','Flipper HTS-100'],['flipper-mil','Flipper military']
+];
+const q = new URLSearchParams(location.search), id = LIST.some(l => l[0] === q.get('id')) ? q.get('id') : 'stardust';
+const label = LIST.find(l => l[0] === id)[1];
+document.getElementById('bar').innerHTML = LIST.map(([k, t]) => `<a href="?id=${k}" class="${k === id ? 'on' : ''}">${t}</a>`).join('') +
+ '<span class="sp"></span><button id="dl" type="button">הורדת הגיליון</button>';
+
+// camera direction (where the camera sits), up vector; device front faces +Z
+const V = [
+ ['Front',            [0, 0, 1],     [0, 1, 0]],
+ ['Back',             [0, 0, -1],    [0, 1, 0]],
+ ['Left side',        [-1, 0, 0],    [0, 1, 0]],
+ ['Right side',       [1, 0, 0],     [0, 1, 0]],
+ ['Top',              [0, 1, 0],     [0, 0, -1]],
+ ['Bottom',           [0, -1, 0],    [0, 0, 1]],
+ ['3/4 front left',   [-1, .45, 1],  [0, 1, 0]],
+ ['3/4 front right',  [1, .45, 1],   [0, 1, 0]],
+ ['3/4 back left',    [-1, .45, -1], [0, 1, 0]],
+ ['3/4 back right',   [1, .45, -1],  [0, 1, 0]]
+];
+const CELL = 800, LAB = 56, COLS = 5, ROWS = 2, HEAD = 90, BG = '#e4e2df';
+
+const st = document.getElementById('st');
+const { group, box } = await buildDevice(id);
+const size = box.getSize(new THREE.Vector3()), r = size.length() / 2;
+
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(CELL, CELL); R.setClearColor(BG, 1);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(BG);
+const { key, rim } = lightScene(R, scene);
+scene.environmentIntensity = .55; R.toneMappingExposure = 1.0;
+key.intensity = 2.2; rim.intensity = 1.0;
+const fill = new THREE.DirectionalLight(0xffffff, .5); scene.add(fill);
+scene.add(group);
+
+const axisHalf = Math.max(size.x, size.y, size.z) / 2 * 1.12, diagHalf = r * 1.0;
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, r * 20);
+
+const sheet = document.getElementById('sheet');
+sheet.width = CELL * COLS; sheet.height = HEAD + (CELL + LAB) * ROWS;
+const x = sheet.getContext('2d'); x.direction = 'ltr'; sheet.dir = 'ltr';
+await document.fonts.load('500 40px "Space Grotesk"');
+x.fillStyle = BG; x.fillRect(0, 0, sheet.width, sheet.height);
+x.fillStyle = '#181a20'; x.font = '500 44px "Space Grotesk"'; x.textAlign = 'left';
+x.fillText(`${label} — orthographic reference sheet`, 32, 58);
+x.font = '400 26px "Space Grotesk"'; x.fillStyle = '#6b6862'; x.textAlign = 'right';
+x.fillText(`${Math.round(size.x)} × ${Math.round(size.y)} × ${Math.round(size.z)} mm (W × H × D)`, sheet.width - 32, 58);
+
+const shots = [];
+V.forEach(([name, dir, up], i) => {
+ const d = new THREE.Vector3(...dir).normalize();
+ const h = i < 6 ? axisHalf : diagHalf; Object.assign(cam, {left: -h, right: h, top: h, bottom: -h}); cam.updateProjectionMatrix();
+ cam.position.copy(d.clone().multiplyScalar(r * 6)); cam.up.set(...up); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+ const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), upv = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+ key.position.copy(d.clone().multiplyScalar(400).add(upv.clone().multiplyScalar(260)).add(right.clone().multiplyScalar(-200)));
+ rim.position.copy(d.clone().multiplyScalar(-300).add(upv.clone().multiplyScalar(120)).add(right.clone().multiplyScalar(240)));
+ fill.position.copy(d.clone().multiplyScalar(300).add(right.clone().multiplyScalar(260)).add(upv.clone().multiplyScalar(-100)));
+ R.render(scene, cam);
+ const cx = (i % COLS) * CELL, cy = HEAD + Math.floor(i / COLS) * (CELL + LAB);
+ x.drawImage(R.domElement, cx, cy);
+ x.fillStyle = '#181a20'; x.font = '500 30px "Space Grotesk"'; x.textAlign = 'center';
+ x.fillText(name, cx + CELL / 2, cy + CELL + 38);
+ shots.push([name, R.domElement.toDataURL('image/png')]);
+});
+x.strokeStyle = 'rgba(0,0,0,.08)'; x.lineWidth = 2;
+for (let c = 1; c < COLS; c++) { x.beginPath(); x.moveTo(c * CELL, HEAD); x.lineTo(c * CELL, sheet.height); x.stroke(); }
+x.beginPath(); x.moveTo(0, HEAD + CELL + LAB); x.lineTo(sheet.width, HEAD + CELL + LAB); x.stroke();
+
+const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+document.getElementById('views').innerHTML = shots.map(([n, u]) =>
+ `<figure><img src="${u}" alt="${n}"><figcaption><span>${n}</span><a href="${u}" download="${id}-${slug(n)}.png">PNG</a></figcaption></figure>`).join('');
+document.getElementById('dl').onclick = () => { const a = document.createElement('a'); a.href = sheet.toDataURL('image/png'); a.download = `${id}-ortho-sheet.png`; a.click(); };
+st.textContent = '';
+document.title = 'ready';
+window.__sheet = () => sheet.toDataURL('image/png');
+window.__shots = () => shots;
+</script>
+</body></html>

@@ -10,9 +10,13 @@ import { problem } from '../../data/home';
       <span class="orange-text">{problem.highlight}</span> {problem.title}
     </h2>
     <div class="stage">
+      <!-- orange right-angle leader lines from each sentence to its icon; drawn under the iframe so the icon covers the line's end -->
+      <svg class="leaders" aria-hidden="true">
+        {problem.lines.map((l) => <path data-g={l.key} />)}
+      </svg>
       <iframe src={problem.scene} title="" tabindex="-1" aria-hidden="true"></iframe>
       {problem.lines.map((l) => (
-        <p class="line" data-g={l.key} data-ids={l.ids.join(' ')} style={`left:${l.pos.left};top:${l.pos.top}`}>{l.text}</p>
+        <p class="line" data-g={l.key} data-ids={l.ids.join(' ')} data-target={JSON.stringify(l.target)} style={`left:${l.pos.left};top:${l.pos.top}`}>{l.text}</p>
       ))}
     </div>
   </div>
@@ -42,6 +46,33 @@ import { problem } from '../../data/home';
         send({ cc: 'hide', ids: hide, ground: stage < N });
       }
     };
+    // leader lines: ask the scene where each icon is on screen, then draw text edge -> across -> down/up to the icon
+    const stage = sec.querySelector<HTMLElement>('.stage')!;
+    const paths = Object.fromEntries([...sec.querySelectorAll<SVGPathElement>('.leaders path')].map((p) => [p.dataset.g!, p]));
+    const draw = (el: HTMLElement, x: number, y: number) => {
+      const p = paths[el.dataset.g!];
+      if (!p) return;
+      const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const tx = x * s.width, ty = y * s.height, gap = 10;
+      const L = r.left - s.left, R = r.right - s.left, T = r.top - s.top, B = r.bottom - s.top, mid = T + 11;
+      let d: string;
+      if (tx > R + gap) d = `M${R + gap},${mid} H${tx} V${ty}`;
+      else if (tx < L - gap) d = `M${L - gap},${mid} H${tx} V${ty}`;
+      else d = `M${tx},${ty > B ? B + gap : T - gap} V${ty}`;
+      p.setAttribute('d', d);
+    };
+    addEventListener('message', (e) => {
+      if (e.source !== frame.contentWindow || e.data?.cc !== 'pos') return;
+      const el = lines.find((l) => l.dataset.g === e.data.key);
+      if (el) draw(el, e.data.x, e.data.y);
+    });
+    let live = false;
+    const ask = () => {
+      if (!live) return;
+      lines.forEach((el) => send({ cc: 'where', key: el.dataset.g, ...JSON.parse(el.dataset.target || '{}') }));
+      requestAnimationFrame(ask);
+    };
+    new IntersectionObserver(([en]) => { const was = live; live = en.isIntersecting; if (live && !was) ask(); }).observe(sec);
     addEventListener('scroll', tick, { passive: true });
     frame.addEventListener('load', () => { last = -1; tick(); });
     tick();
@@ -62,6 +93,9 @@ import { problem } from '../../data/home';
     background-position: center;
     -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 40%, transparent 100%); }
   /* the scene page is color-scheme dark: match it, or the browser paints an opaque box behind the iframe */
+  .leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .leaders path { fill: none; stroke: var(--orange); stroke-width: 1; opacity: 0.8; transition: opacity 0.6s; }
+  .problem:global(.done) .leaders path { opacity: 0; }
   .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; color-scheme: dark; }
   /* same size and grey as the hero tab descriptions */
   .line { position: absolute; z-index: 1; width: 15rem; margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--gray-2);

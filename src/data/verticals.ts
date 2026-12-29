@@ -56,7 +56,7 @@ export const verticals: Vertical[] = [
       eyebrow: 'Solutions · Defense',
       title: 'SATCOM that keeps up with the mission',
       text: 'Beyond-line-of-sight voice, data and tracking for dismounted teams, vehicles and HQ: on the move, under cover and under electronic attack.',
-      image: '/media/defense-hero.webp',
+      image: '/media/defense-hero-ai.webp',
     },
     blocks: [
       { type: 'proof', items: coreProof.slice(0, 3) },
@@ -131,7 +131,7 @@ export const verticals: Vertical[] = [
       eyebrow: 'Solutions · Public Safety',
       title: 'Connectivity when the towers go down',
       text: 'Track every responder and keep voice and text running through disasters, wildfires and search & rescue. No cellular network, no towers, no heavy equipment.',
-      image: '/media/public-safety-hero.webp',
+      image: '/media/public-safety-hero-ai.webp',
     },
     blocks: [
       { type: 'proof', items: publicSafetyProof },
