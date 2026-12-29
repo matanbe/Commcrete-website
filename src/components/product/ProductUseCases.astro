@@ -2,6 +2,7 @@
 import type { Product } from '../../data/products';
 import { verticals } from '../../data/verticals';
 import Icon from '../ui/Icon.astro';
+import Chevron from '../ui/Chevron.astro';
 // eyebrow: label above the text · fit 'contain': image sits whole on a black panel with a gray grid (app / device shots)
 // auto: ms per item, steps through the items on its own (stops once the visitor picks one)
 interface Props { items: NonNullable<Product['useCases']>; id: string; eyebrow?: string; fit?: 'cover' | 'contain'; auto?: number; bare?: boolean }
@@ -18,7 +19,7 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
             <div class="body" hidden={i !== 0} data-uc-body id={`${id}-uc-${i}`} role="tabpanel">
               <h3>{u.title}</h3>
               <p>{u.text}</p>
-              {u.vertical && u.vertical !== 'unmanned' && <a class="more" href={`/solutions/${u.vertical}`}>{vName(u.vertical)} solutions →</a>}
+              {u.vertical && u.vertical !== 'unmanned' && <a class="more" href={`/solutions/${u.vertical}`}>{vName(u.vertical)} solutions <Chevron /></a>}
             </div>
           ))}
         </div>
@@ -70,11 +71,11 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
   .media { position: relative; background: var(--gray4); overflow: hidden; }
   .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .media img[hidden] { display: none; }
-  /* faint dashed grid (same as the hero stage) and a soft orange glow behind the picture */
+  /* faint dashed grid (same as the hero stage) behind the picture */
   .contain .media { background-color: var(--black);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M43.5 0V44M0 43.5H44' fill='none' stroke='rgba(255,255,255,0.06)' stroke-dasharray='3 4'/%3E%3C/svg%3E");
     background-size: 44px 44px; background-position: center; }
-  .contain .media img { inset: 8%; width: 84%; height: 84%; object-fit: contain; filter: drop-shadow(0 0 2.5rem rgba(239, 121, 70, 0.35)); }
+  .contain .media img { inset: 8%; width: 84%; height: 84%; object-fit: contain; }
   .panel { display: flex; flex-direction: column; justify-content: space-between; background: transparent; border-right: 1px solid var(--gray3); }
   .head { padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
   .eyebrow { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-2); }

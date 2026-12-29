@@ -3,34 +3,24 @@ import Button from '../ui/Button.astro';
 import type { Vertical } from '../../data/verticals';
 interface Props { hero: Vertical['hero'] }
 const { hero } = Astro.props;
-const dev = import.meta.env.DEV;
 ---
 <section class="v-hero" style={`--shade:${hero.shade ?? 100}%;--fx:${hero.grid ?? 65}%`}>
   <img src={hero.image} alt="" class="bg" />
   <div class="shade" aria-hidden="true"></div>
-  <div class="fx" data-v="a" aria-hidden="true"><div class="grid"></div><div class="dots"></div></div>
+  <div class="fx" data-v={hero.gridStyle ?? 'c'} aria-hidden="true"><div class="grid"></div><div class="dots"></div></div>
   <div class="container-large inner">
-    <h1 data-scramble="load" class="title">{hero.title}</h1>
+    <h1 data-scramble="load" class:list={['title', { lines: hero.title.includes('\n') }]}>{hero.title.split('\n').map((l, i) => <>{i > 0 && <br />}{l}</>)}</h1>
     <p class="subtitle align-left text">{hero.text}</p>
     <div class="buttons">
       <Button href="/contact">Talk to us</Button>
     </div>
   </div>
-  {dev && (
-    <div class="fx-switch">
-      <div class="row"><button data-set="a">A · grid</button><button data-set="b">B · dots</button><button data-set="c">C · sweep</button><button data-set="off">off</button></div>
-      <label>Shade <input type="range" min="40" max="180" value="100" data-var="--shade" /><output></output></label>
-      <label>Grid <input type="range" min="30" max="160" value="65" data-var="--fx" /><output></output></label>
-    </div>
-  )}
 </section>
 
 <script>
   const CELL = 64;
   const init = () => {
     document.querySelectorAll<HTMLElement>('.v-hero .fx').forEach((fx) => {
-      const v = new URLSearchParams(location.search).get('grid') || localStorage.getItem('cc-hero-grid') || 'a';
-      fx.dataset.v = v;
       const dots = fx.querySelector<HTMLElement>('.dots')!;
       dots.innerHTML = '';
       const w = fx.clientWidth, h = fx.clientHeight;
@@ -48,24 +38,8 @@ const dev = import.meta.env.DEV;
         dots.appendChild(s);
       }
     });
-    document.querySelectorAll<HTMLButtonElement>('.fx-switch button').forEach((b) => {
-      b.onclick = () => {
-        localStorage.setItem('cc-hero-grid', b.dataset.set!);
-        document.querySelectorAll<HTMLElement>('.v-hero .fx').forEach((fx) => (fx.dataset.v = b.dataset.set!));
-      };
-    });
   };
-  const sliders = () => {
-    document.querySelectorAll<HTMLInputElement>('.fx-switch input[type=range]').forEach((r) => {
-      const key = 'cc-hero' + r.dataset.var + location.pathname, out = r.nextElementSibling as HTMLOutputElement;
-      const apply = () => {
-        document.querySelectorAll<HTMLElement>('.v-hero').forEach((h) => h.style.setProperty(r.dataset.var!, r.value + '%'));
-        out.textContent = r.value + '%'; localStorage.setItem(key, r.value);
-      };
-      const h0 = document.querySelector<HTMLElement>('.v-hero'); r.value = localStorage.getItem(key) || (h0 ? parseFloat(h0.style.getPropertyValue(r.dataset.var!)) + '' : r.value); apply(); r.oninput = apply;
-    });
-  };
-  init(); sliders();
+  init();
   document.addEventListener('astro:page-load', init);
 </script>
 
@@ -82,6 +56,7 @@ const dev = import.meta.env.DEV;
   }
   .inner { position: relative; display: flex; flex-direction: column; gap: 1.5rem; align-items: flex-start; }
   .title { max-width: 32rem; font-size: clamp(2.4rem, 5vw, 4.4rem); font-weight: 300; line-height: 1.02; color: var(--tan-bg); text-wrap: balance; }
+  .title.lines { max-width: none; text-wrap: initial; }
   .text { max-width: 32rem; color: var(--white); }
   .buttons { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 0.5rem; }
 
@@ -125,12 +100,6 @@ const dev = import.meta.env.DEV;
   @keyframes blink { 0%, 100% { opacity: 0; transform: scale(0.4); } 15%, 45% { opacity: 0.6; transform: scale(1); } 60% { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .grid, .dots :global(span) { animation: none !important; } .dots :global(span) { opacity: 0.8; } }
 
-  .fx-switch { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; font-size: 13px; color: var(--tan-bg); background: rgba(24,26,32,.85); border: 1px solid rgba(226,220,212,.2); }
-  .fx-switch button { font: 13px/1 inherit; color: var(--tan-bg); background: none; border: 0; padding: 8px 12px; border-radius: 99px; cursor: pointer; }
-  .fx-switch .row { display: flex; gap: 4px; }
-  .fx-switch label { display: grid; grid-template-columns: 3.2rem 1fr 2.8rem; align-items: center; gap: 8px; padding: 0 8px; }
-  .fx-switch input { accent-color: var(--orange); width: 100%; }
-  .fx-switch button:hover { background: rgba(226,220,212,.12); }
 
   @media (max-width: 767px) { .v-hero { min-height: 0; padding: 9rem 1rem 4rem; } }
 </style>

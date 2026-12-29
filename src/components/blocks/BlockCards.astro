@@ -1,6 +1,7 @@
 ---
 import SectionHead from '../ui/SectionHead.astro';
 import Icon from '../ui/Icon.astro';
+import Chevron from '../ui/Chevron.astro';
 import type { IconName } from '../../data/products';
 interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; divided?: boolean; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
 const { eyebrow, title, text, columns = 3, numbered = false, divided = false, items } = Astro.props;
@@ -17,7 +18,7 @@ const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           {c.meta && (isLink(c.meta)
-            ? <a class="meta link" href={`/solutions/${c.meta}`}>Learn more →</a>
+            ? <a class="meta link" href={`/solutions/${c.meta}`}>Learn more <Chevron /></a>
             : <p class="meta">{c.meta}</p>)}
         </li>
       ))}

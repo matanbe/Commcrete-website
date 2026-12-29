@@ -27,7 +27,7 @@ const news = defineCollection({
     category: z.enum(['News', 'Media']).default('News'),
     source: z.string().optional(),
     author: z.string().optional(),
-    externalUrl: z.string().url().optional(),
+    externalUrl: z.string().optional(), // full URL or a local /media path
     cover: z.string().optional(),
   }),
 });

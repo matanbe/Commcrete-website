@@ -4,7 +4,6 @@ export const hero = {
   title: 'A new class of tactical SATCOM for critical missions',
   text: 'Resilient voice and data satellite connectivity solutions for on-the-move teams that can’t stop or wait.',
   primary: { label: 'Contact us', href: '/contact' },
-  secondary: { label: 'View products', href: '/products' },
 };
 
 // Homepage hero scenes — exported from the infographic builder (presets "Homepage – …").

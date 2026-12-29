@@ -2,11 +2,13 @@
 // so it can later be swapped for Storyblok (or Astro content collections) without
 // touching the components.
 
-/** Webflow CDN base — replace with '/media' once assets are moved into /public/media */
 /** Hidden for now (Matan): the Unmanned Systems page is not part of the current site — nav links removed, page not built. */
 export const HIDDEN_VERTICALS = ['unmanned'];
-export const CDN = 'https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d';
-export const media = (file: string) => `${CDN}/${file}`;
+/** Former Webflow CDN assets, now hosted in /public/media/wf. Takes the original CDN file name
+ *  (hash prefix, %-encoding and all) and returns the local, cleaned-up path. */
+export const media = (file: string) =>
+  '/media/wf/' + decodeURIComponent(file.replace(/^[0-9a-f]{24}_/, '').replace(/^[0-9a-f]{32}_/, ''))
+    .toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/-\./g, '.').replace(/^[-_]+/, '');
 
 export const site = {
   name: 'Commcrete',
@@ -16,21 +18,21 @@ export const site = {
   linkedin: 'https://www.linkedin.com/company/commcrete/',
 };
 
-export type NavLink = { label: string; href: string; note?: string };
+export type NavLink = { label: string; href: string; note?: string; image?: string; render?: boolean };
 
 export const mainNav: (NavLink | { label: string; children: NavLink[] })[] = [
   {
     label: 'Products',
     children: [
-      { label: 'Stardust & Bittel', href: '/products/stardust-bittel', note: 'All-in-one SATCOM C4I' },
-      { label: 'Flipper', href: '/products/flipper', note: 'Any radio to BLOS SATCOM' },
+      { label: 'Stardust & Bittel', href: '/products/stardust-bittel', note: 'All-in-one SATCOM C4I', image: '/media/stardust-bittel-hero.webp', render: true },
+      { label: 'Flipper', href: '/products/flipper', note: 'Any radio to BLOS SATCOM', image: '/media/flipper-hero.png', render: true },
     ],
   },
   {
     label: 'Solutions',
     children: [
-      { label: 'Defense', href: '/solutions/defense', note: 'Tactical SATCOM for every echelon' },
-      { label: 'Public Safety', href: '/solutions/public-safety', note: 'Responders connected when towers go down' },
+      { label: 'Defense', href: '/solutions/defense', note: 'Tactical SATCOM for every echelon', image: '/media/defense-hero-ai.webp' },
+      { label: 'Public Safety', href: '/solutions/public-safety', note: 'Responders connected when towers go down', image: '/media/public-safety-hero-ai.webp' },
     ],
   },
   { label: 'About', href: '/about' },

@@ -26,8 +26,8 @@
   --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --noise: url('https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/67740e0fa2fc1533cf666955_Noise.png');
-  --noise-strong: url('https://cdn.prod.website-files.com/67459fee93c5418c12c1be0d/6789014d9ab8f563a4c2ce55_noise-strong.png');
+  --noise: url('/media/wf/noise.png');
+  --noise-strong: url('/media/wf/noise-strong.png');
 }
 
 /* Fluid root size (from the Webflow "global-styles" embed) */
@@ -150,3 +150,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* text selection: brand orange */
 ::selection { background: var(--orange); color: var(--black); }
+
+/* Site-wide arrow (components/ui/Chevron.astro): cut chevron; on hover of its link/button an orange one slides out behind */
+.chev { display: inline-block; width: 1.25em; height: 1em; flex: none; vertical-align: -0.12em; overflow: visible; }
+.chev path { fill: none; stroke-width: 7; stroke-linecap: butt; stroke-linejoin: bevel; transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s; }
+.chev-main { stroke: currentColor; }
+.chev-ghost { stroke: var(--orange); opacity: 0; transform: translateX(10px); }
+:is(a, button, .chev-host):hover .chev-ghost { opacity: 1; transform: none; }
+:is(a, button, .chev-host):hover .chev-main { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .chev path { transition: none; } }

@@ -2,3 +2,9 @@ node_modules
 dist
 .astro
 .DS_Store
+
+# Local-only: lab pages and the internal tools menu (H key)
+src/pages/lab/
+src/components/dev/
+_incoming/
+public/_tmp-*

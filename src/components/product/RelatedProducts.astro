@@ -1,5 +1,6 @@
 ---
 import { products } from '../../data/products';
+import Chevron from '../ui/Chevron.astro';
 interface Props { slugs: string[]; title?: string; why?: Record<string, string>; images?: Record<string, string>; models?: Record<string, string[]> }
 const { slugs, title, why = {}, images = {}, models = {} } = Astro.props;
 const items = slugs.map((s) => products.find((p) => p.slug === s)!).filter(Boolean);
@@ -12,7 +13,7 @@ const any3d = items.some((p) => models[p.slug]?.length);
       <a class="explore" href={`/products/${single.slug}`}>
         <span class="label">Explore</span>
         <span class="name" data-scramble="scroll">{single.name}</span>
-        <span class="arrow" aria-hidden="true">→</span>
+        <span class="arrow"><Chevron /></span>
         <div class:list={['devices', { one: single.heroImages.length === 1 }]}>
           {single.heroImages.map((src, i) => (
             <span class="device" data-model3d={single.heroModels?.[i]} data-motion="tilt" data-hover="a.explore" data-fill="#181a20" data-pad="0.22" data-fit="1">
@@ -42,7 +43,7 @@ const any3d = items.some((p) => models[p.slug]?.length);
                 <h3>{p.name}</h3>
                 <p>{why[p.slug] ?? p.tagline}</p>
               </div>
-              <span class="arrow" aria-hidden="true">→</span>
+              <span class="arrow"><Chevron /></span>
             </a>
           </li>
         ))}
@@ -103,7 +104,6 @@ const any3d = items.some((p) => models[p.slug]?.length);
   .txt h3 { font-size: 1.25rem; font-weight: 500; color: var(--tan-bg); }
   .txt p { color: var(--gray-2); font-size: var(--p-size); line-height: var(--p-lh); margin-top: 0.25rem; }
   .arrow { position: absolute; bottom: 1.5rem; right: 1.5rem; color: var(--orange); font-size: 1.3rem; transition: transform 0.3s; }
-  .rel a:hover .arrow { transform: translateX(4px); }
 
   .explore {
     position: relative; display: flex; align-items: center; gap: 0.75rem;
@@ -116,7 +116,6 @@ const any3d = items.some((p) => models[p.slug]?.length);
   .explore .label { color: var(--white); font-size: 2.6rem; font-weight: 300; }
   .explore .name { font-size: 2.6rem; font-weight: 300; color: var(--tan-bg); }
   .explore .arrow { position: static; margin-inline-start: auto; margin-inline-end: 20px; align-self: center; color: var(--orange); font-size: 1.6rem; transition: transform 0.3s; z-index: 1; }
-  .explore:hover .arrow { transform: translateX(6px); }
   .explore .devices {
     position: absolute; right: calc(4rem + 120px); top: 50%; transform: translateY(-50%); height: 147%;
     display: flex; align-items: center; gap: 1rem; pointer-events: none;

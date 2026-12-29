@@ -1,0 +1,13 @@
+---
+/**
+ * Site-wide arrow: a cut chevron in the stroke of the logo's C.
+ * On hover of the surrounding link / button a second, orange chevron slides out behind it.
+ * Styles live in global.css (.chev) so any parent's :hover can drive it.
+ */
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<svg class:list={['chev', className]} viewBox="0 12 50 40" aria-hidden="true" focusable="false">
+  <path class="chev-ghost" d="M6 16 L22 32 L6 48" />
+  <path class="chev-main" d="M28 16 L44 32 L28 48" />
+</svg>

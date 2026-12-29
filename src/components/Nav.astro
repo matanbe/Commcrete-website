@@ -1,6 +1,7 @@
 ---
 import Button from './ui/Button.astro';
 import Lottie from './ui/Lottie.astro';
+import Chevron from './ui/Chevron.astro';
 import { mainNav, mobileNav, site, media } from '../data/site';
 
 interface Props { theme?: 'dark' | 'light' }
@@ -24,9 +25,13 @@ const path = Astro.url.pathname;
             </button>
             <div class="dropdown-list" hidden>
               {item.children.map((c) => (
-                <a href={c.href} class:list={['menu-item', { rich: c.note }]} aria-current={path === c.href ? 'page' : undefined}>
-                  <span class="mi-label">{c.label}</span>
-                  {c.note && <span class="mi-note">{c.note}</span>}
+                <a href={c.href} class:list={['menu-item', { rich: c.image }]} aria-current={path === c.href ? 'page' : undefined}>
+                  {c.image && <span class:list={['mi-th', { render: c.render }]}><img src={c.image} alt="" loading="lazy" /></span>}
+                  <span class="mi-tx">
+                    <span class="mi-label">{c.label}</span>
+                    {c.note && <span class="mi-note">{c.note}</span>}
+                  </span>
+                  {c.image && <span class="mi-arr"><Chevron /></span>}
                 </a>
               ))}
             </div>
@@ -38,6 +43,7 @@ const path = Astro.url.pathname;
       <Button href="/contact" variant="nav">Contact Us</Button>
     </nav>
 
+    <Button href="/contact" variant="nav" class="mobile-cta">Contact Us</Button>
     <button class="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
       <img src={media('676e668ca3814d746d7fb1f7_MENU%20ICON.svg')} alt="" width="48" height="48" />
     </button>
@@ -90,6 +96,18 @@ const path = Astro.url.pathname;
       }
     });
     dd.addEventListener('keydown', (e) => e.key === 'Escape' && (closeAll(), btn.focus()));
+    // open on hover (mouse only); a short delay on leave so the gap to the panel doesn't close it
+    let t = 0;
+    const canHover = matchMedia('(hover: hover)').matches;
+    dd.addEventListener('mouseenter', () => {
+      if (!canHover) return;
+      clearTimeout(t); closeAll();
+      btn.setAttribute('aria-expanded', 'true'); list.hidden = false;
+    });
+    dd.addEventListener('mouseleave', () => {
+      if (!canHover) return;
+      t = window.setTimeout(() => { btn.setAttribute('aria-expanded', 'false'); list.hidden = true; }, 180);
+    });
   });
   document.addEventListener('click', closeAll);
 
@@ -160,25 +178,38 @@ const path = Astro.url.pathname;
     transition: transform 0.2s;
   }
   [aria-expanded='true'] .chevron { transform: translateY(15%) rotate(225deg); }
+  /* dark panel; product / solution links get a square thumbnail (version D) */
   .dropdown-list {
-    position: absolute; top: 100%; left: 0; z-index: 10;
-    min-width: 100%;
+    position: absolute; top: calc(100% + 0.5rem); left: 0; z-index: 10;
+    min-width: 12rem; padding: 0.6rem;
     display: flex; flex-direction: column;
-    background-color: var(--gray-2);
+    border: 1px solid rgba(226, 220, 212, 0.12); border-radius: 0.5rem;
+    background: #1c1e24 var(--noise);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   }
   .dropdown-list[hidden] { display: none; }
+  .dropdown-list::before { content: ''; position: absolute; left: 0; right: 0; top: -0.6rem; height: 0.6rem; }
   .menu-item {
-    padding: 10px 20px; white-space: nowrap;
-    color: var(--black); text-decoration: none;
-    transition: background-color 0.2s cubic-bezier(0.445, 0.05, 0.55, 0.95);
+    padding: 0.6rem 0.75rem; white-space: nowrap; border-radius: 0.35rem;
+    color: var(--tan-bg); text-decoration: none;
+    transition: background-color 0.2s;
   }
-  .menu-item:hover { background-color: var(--tan-bg); }
-  .menu-item.rich { display: flex; flex-direction: column; gap: 0.1rem; padding: 12px 20px; min-width: 17rem; }
-  .mi-note { font-size: 0.8rem; color: var(--gray3); }
-  .menu-item[aria-current='page'] { background-color: var(--tan-bg); }
+  .menu-item:hover, .menu-item[aria-current='page'] { background-color: rgba(226, 220, 212, 0.06); }
+  .menu-item.rich { display: flex; align-items: center; gap: 1rem; min-width: 22rem; padding: 0.6rem; }
+  .mi-th { position: relative; flex: none; width: 3.75rem; height: 3.75rem; overflow: hidden; border-radius: 0.35rem; background: #22242a; }
+  .mi-th img { width: 100%; height: 100%; object-fit: cover; }
+  .mi-th.render { background: radial-gradient(circle at 50% 65%, rgba(239, 121, 70, 0.22), transparent 60%), #22242a; }
+  .mi-th.render img { object-fit: contain; padding: 8%; }
+  .mi-tx { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; }
+  .mi-label { font-weight: 500; }
+  .mi-note { font-size: 0.82rem; color: var(--gray-2); }
+  .mi-arr { color: var(--gray-2); transition: transform 0.2s, color 0.2s; }
+  .menu-item:hover .mi-arr { color: var(--tan-bg); }
 
   /* Mobile */
   .menu-trigger { display: none; }
+  .nav-container > :global(.mobile-cta) { display: none; }
   .menu-trigger img { padding: 12px; }
   .mobile-menu {
     position: absolute; inset: 0.5rem 0.5rem auto auto; z-index: 4;
@@ -203,6 +234,7 @@ const path = Astro.url.pathname;
   @media (max-width: 767px) {
     .nav-links { display: none; }
     .menu-trigger { display: block; }
+    .nav-container > :global(.mobile-cta) { display: inline-flex; margin-left: auto; margin-right: 0.25rem; }
   }
   @media (max-width: 479px) {
     .navbar { backdrop-filter: blur(8px); }

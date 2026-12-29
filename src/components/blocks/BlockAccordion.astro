@@ -3,6 +3,7 @@
  *  (orange bar fills), then the next opens. Any click stops the autoplay. */
 import SectionHead from '../ui/SectionHead.astro';
 import Icon from '../ui/Icon.astro';
+import Chevron from '../ui/Chevron.astro';
 import type { IconName } from '../../data/products';
 interface Props { eyebrow?: string; title: string; text?: string; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
 const { eyebrow, title, text, items } = Astro.props;
@@ -22,7 +23,7 @@ const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
           <div class="panel">
             <div class="inner">
               <p>{c.text}</p>
-              {c.meta && isLink(c.meta) && <a class="link" href={`/solutions/${c.meta}`}>Learn more →</a>}
+              {c.meta && isLink(c.meta) && <a class="link" href={`/solutions/${c.meta}`}>Learn more <Chevron /></a>}
             </div>
           </div>
           <span class="bar" aria-hidden="true"><span class="fill"></span></span>

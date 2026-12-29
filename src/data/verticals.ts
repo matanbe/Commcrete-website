@@ -29,7 +29,7 @@ export type Vertical = {
   slug: string;
   name: string;
   menuText: string;
-  hero: { eyebrow: string; title: string; text: string; image: string; shade?: number; grid?: number }; // shade/grid: % size of the dark corner gradient and the top-right grid overlay
+  hero: { eyebrow: string; title: string; text: string; image: string; shade?: number; grid?: number; gridStyle?: 'a' | 'b' | 'c' }; // shade/grid: % size of the dark corner gradient and the top-right grid overlay
   blocks: Block[];
 };
 
@@ -57,8 +57,9 @@ export const verticals: Vertical[] = [
       title: 'SATCOM that keeps up with the mission',
       text: 'Beyond-line-of-sight voice, data and tracking for dismounted teams, vehicles and HQ: on the move, under cover and under electronic attack.',
       image: '/media/defense-hero-ai.webp',
-      shade: 90,
-      grid: 91,
+      shade: 95,
+      grid: 95,
+      gridStyle: 'a',
     },
     blocks: [
       { type: 'proof', items: coreProof.slice(0, 3) },
@@ -131,11 +132,12 @@ export const verticals: Vertical[] = [
     menuText: 'Responders connected when towers go down',
     hero: {
       eyebrow: 'Solutions · Public Safety',
-      title: 'Connectivity when the towers go down',
+      title: 'Connectivity\nwhen the towers\ngo down',
       text: 'Track every responder and keep voice and text running through disasters, wildfires and search & rescue. No cellular network, no towers, no heavy equipment.',
       image: '/media/public-safety-hero-ai.webp',
-      shade: 99,
-      grid: 88,
+      shade: 85,
+      grid: 78,
+      gridStyle: 'b',
     },
     blocks: [
       { type: 'proof', items: publicSafetyProof },
