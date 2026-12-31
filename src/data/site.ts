@@ -18,7 +18,7 @@ export const site = {
   linkedin: 'https://www.linkedin.com/company/commcrete/',
 };
 
-export type NavLink = { label: string; href: string; note?: string; image?: string; render?: boolean };
+export type NavLink = { label: string; href: string; note?: string; image?: string; render?: boolean; soon?: boolean }; // soon: shown greyed out with a 'Coming soon' tag, not a link
 
 export const mainNav: (NavLink | { label: string; children: NavLink[] })[] = [
   {
@@ -33,6 +33,7 @@ export const mainNav: (NavLink | { label: string; children: NavLink[] })[] = [
     children: [
       { label: 'Defense', href: '/solutions/defense', note: 'Tactical SATCOM for every echelon', image: '/media/defense-hero-ai.webp' },
       { label: 'Public Safety', href: '/solutions/public-safety', note: 'Responders connected when towers go down', image: '/media/public-safety-hero-ai.webp' },
+      { label: 'Unmanned Platforms C2', href: '/solutions/unmanned', note: 'Resilient C2 for UAVs, UGVs and USVs', image: media('697b745fc4394f9c89da99d5_edbc9b2ae1ed91de54d9eeabe52c4cc6_05%20Periodic%20Tracking.jpg'), soon: true },
     ],
   },
   { label: 'About', href: '/about' },
@@ -65,71 +66,26 @@ export const mobileNav: { title?: string; links: NavLink[] }[] = [
   ] },
 ];
 
-// Footer link columns follow the main nav: Products (+ Solutions), Company (+ Resources).
+// Footer: row 1 = Products, Solutions, Company, Resources (links from mainNav so they never drift); row 2 = Contact, Legal.
 // Links come from mainNav so the two never drift apart.
 const navGroup = (label: string) =>
-  (mainNav.find((n) => n.label === label && 'children' in n) as { children: NavLink[] }).children.map(({ label, href }) => ({ label, href }));
+  (mainNav.find((n) => n.label === label && 'children' in n) as { children: NavLink[] }).children.filter((c) => !c.soon).map(({ label, href }) => ({ label, href }));
 
 export const footer = {
   columns: [
-    {
-      title: 'PRODUCTS',
-      groups: [
-        { links: navGroup('Products') },
-        { title: 'Solutions', links: navGroup('Solutions') },
-      ],
-    },
+    { title: 'PRODUCTS', groups: [{ links: navGroup('Products') }] },
+    { title: 'SOLUTIONS', groups: [{ links: navGroup('Solutions') }] },
     {
       title: 'COMPANY',
-      groups: [
-        {
-          links: [
-            { label: 'About', href: '/about' },
-            { label: 'Careers', href: '/careers' },
-            { label: 'Contact', href: '/contact' },
-          ],
-        },
-        { title: 'Resources', links: navGroup('Resources') },
-      ],
+      groups: [{
+        links: [
+          { label: 'About', href: '/about' },
+          { label: 'Careers', href: '/careers' },
+          { label: 'Contact', href: '/contact' },
+        ],
+      }],
     },
-    {
-      title: 'CONTACT',
-      groups: [
-        {
-          links: [
-            { label: 'Linkedin', href: 'https://www.linkedin.com/company/commcrete/', external: true },
-            { label: '+972-8-6686244', href: 'tel:+972-8-6686244' },
-          ],
-        },
-        {
-          title: 'Email',
-          links: [
-            { label: 'info@commcrete.com', href: 'mailto:info@commcrete.co.il?subject=Hey%20Commcrete' },
-            { label: 'support@commcrete.com', href: 'mailto:support@commcrete.com?subject=Hey%20Commcrete' },
-          ],
-        },
-        {
-          title: 'US Office',
-          links: [
-            {
-              label: '⚲ Commcrete Inc. 6903 Rockledge Drive.<br>Suite 660 | Bethesda, MD 20817',
-              href: 'https://www.google.com/maps/place/6903+Rockledge+Dr+%23660,+Bethesda,+MD+20817,+USA',
-              external: true,
-            },
-          ],
-        },
-        {
-          title: 'Israel Office',
-          links: [
-            {
-              label: '⚲ Commcrete Ltd. 11 Shaked St,<br>Hevel Modi’im, Israel 7319900',
-              href: "https://www.google.com/maps/search/11+Shaked+St,+Hevel+Modi'im,+Israel",
-              external: true,
-            },
-          ],
-        },
-      ],
-    },
+    { title: 'RESOURCES', groups: [{ links: navGroup('Resources') }] },
     {
       title: 'LEGAL',
       groups: [
@@ -140,6 +96,47 @@ export const footer = {
             { label: 'Accessibility statement', href: '/accessibility-statement' },
             { label: 'Cookie Preferences', href: '#cookie-preferences' },
             { label: 'Commcrete Inc.<br>EIN: 36-5130156.', href: '/accessibility-statement' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'CONTACT',
+      groups: [
+        {
+          links: [
+            { label: 'Linkedin', href: 'https://www.linkedin.com/company/commcrete/', external: true },
+            { label: '+972-8-6686244', href: 'tel:+972-8-6686244' },
+            { label: 'info@commcrete.com', href: 'mailto:info@commcrete.co.il?subject=Hey%20Commcrete' },
+            { label: 'support@commcrete.com', href: 'mailto:support@commcrete.com?subject=Hey%20Commcrete' },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'US OFFICE',
+      groups: [
+        {
+          links: [
+            {
+              label: '⚲ Commcrete Inc. 6903 Rockledge Drive.<br>Suite 660 | Bethesda, MD 20817',
+              href: 'https://www.google.com/maps/place/6903+Rockledge+Dr+%23660,+Bethesda,+MD+20817,+USA',
+              external: true,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'ISRAEL OFFICE',
+      groups: [
+        {
+          links: [
+            {
+              label: '⚲ Commcrete Ltd. 11 Shaked St,<br>Hevel Modi’im, Israel 7319900',
+              href: "https://www.google.com/maps/search/11+Shaked+St,+Hevel+Modi'im,+Israel",
+              external: true,
+            },
           ],
         },
       ],

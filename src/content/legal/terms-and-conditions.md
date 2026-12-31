@@ -39,7 +39,7 @@ No transfer or grant of any rights by Company is made or is to be implied by any
 
 ## Privacy
 
-Company’s privacy practices are governed by the Company’s website privacy policy, the most updated copy of which can be found at: [www.commcrete.com/privacy-policy](http://www.commcrete.com/privacy-policy) (“Privacy Policy“).
+Company’s privacy practices are governed by the Company’s website privacy policy, the most updated copy of which can be found at: [www.commcrete.com/privacy-policy](/privacy-policy) (“Privacy Policy“).
 
 ## Disclaimer
 

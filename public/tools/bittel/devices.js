@@ -59,14 +59,15 @@ const bittelLabel=(x,W,H)=>{
 // Generic rear label sticker: black rounded card, wordmark, product line, spec lines, FC/CE + QR at the bottom
 function qr(x,q,qy,size){let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,c=size/21;x.fillStyle='#f2f2f2';
  for(let i=0;i<21;i++)for(let j=0;j<21;j++){const f=(i<7&&j<7)||(i>13&&j<7)||(i<7&&j>13);const on=f?((i%14===0||i%14===6||j%14===0||j%14===6)||(i%14>1&&i%14<5&&j%14>1&&j%14<5)):rnd()>.5;if(on)x.fillRect(q+i*c,qy+j*c,c,c)}}
-const sticker=(title,lines,{gap=95,fs=66}={})=>(x,W,H)=>{
+const sticker=(title,lines,{gap=95,fs=66,sub}={})=>(x,W,H)=>{
  x.fillStyle='#0d0d0d';x.beginPath();x.roundRect(0,0,W,H,40);x.fill();
  const L=80;x.textAlign='left';wordmarkL(x,L,210,150);x.fillStyle='#f2f2f2';x.font=font(700,92);x.fillText(title,L,360);
- x.font=font(500,fs);lines.forEach((t,i)=>x.fillText(t,L,500+i*gap));
+ if(sub){x.font=font(700,58);x.fillText(sub,L,445);}
+ x.font=font(500,fs);lines.forEach((t,i)=>x.fillText(t,L,(sub?600:500)+i*gap));
  x.font=font(700,150);x.fillText('FC',L,H-110);x.font=font(500,150);x.fillText('CE',L+230,H-110);qr(x,W-L-240,H-330,240)};
 const flipperLabel=sticker('Flipper TS Series',['Model: HTS-100','Type: Handheld','DC Power In: 6-14V','Max RF Power In: 5W','FCC ID: 2BBUK-FLIPPERHTS100'],{gap:92,fs:60});
 const bittelBack=sticker('Bittel Communicator',['Model','  BT-100','Frequency','  Rx: 1,525-1,559 MHz','  Tx: 1,626.5-1,660.5 MHz','RF Power','  2W (max)','Internal Battery','  Li-ion 7.4V, 1,200mAh'],{gap:100});
-const stardustBack=sticker('Stardust SD Series',['Model: SD-100']);/* short card: no further specs on file */
+const stardustBack=sticker('Stardust SD Series',['Model','  SD-100','Frequency','  Rx: 1,525-1,559 MHz','  Tx: 1,626.5-1,660.5 MHz','RF Power','  2W (max)','DC Power','  6-20V, 15W (max)'],{gap:100,sub:'Bittel Core Technology'});
 // Rear screws measured from a depth render of each back cover (tools/bittel/_holes.html), mm in model space
 const FL_SCREWS=[[12.56,-44.56],[-12.44,-44.56],[25.81,-34.94],[-25.68,-34.94],[12.11,-29.06],[-11.99,-29.06],[25.86,-16.05],[-25.73,-16.05],[25.86,0.97],[-25.73,0.97],[25.85,17.98],[-25.73,17.98],[25.81,34.86],[-25.68,34.86],[0.06,44.51]];
 const SD_SCREWS=[[15.28,-43.72],[-15.1,-43.72],[26.23,-36.39],[-26.05,-36.39],[26.34,-16.05],[-26.16,-16.05],[26.33,4.47],[-26.15,4.47],[26.33,33.48],[-26.15,33.48],[17.57,44.73],[0.09,44.74],[-17.39,44.73]];
@@ -94,7 +95,7 @@ export const DEVICES={
   o['stardust'+(mil?'-mil':'')]={label:'Stardust'+sfx,glb:'sd-100.glb',ref:mil?'/media/stardust-bittel-military.webp':'/media/stardust-sd100-civilian.png',
    mat:(i,n)=>{const k=((i,n)=>/Body|Cover/i.test(n)?'body':/Button/i.test(n)&&!/Insert/i.test(n)?'orange':/tnc-mcx|tnc_mcx/i.test(n)?'gunmetal':/o_ring/i.test(n)?'rubber':/FISCHER/i.test(n)?'metal':/Radome/i.test(n)?'dark':/Light_Guide/i.test(n)?'slot':/Separ|Insert/i.test(n)?'dark':!n?'metal':'body')(i,n);return mil&&k==='body'?'tan':mil&&k==='orange'?'gunGray':k},
    panel:/Body/,decal:{w:.8,dy:0,fit:true,draw:(x,W,H)=>{wordmark(x,W/2,H*.318,169,ink);x.fillStyle=ink;x.font=font(600,129);x.textAlign='center';x.fillText('Stardust',W/2,H*.395);x.font=font(600,81);x.fillText('SD-100',W/2,H*.935)}},
-   screws:SD_SCREWS,backZ:-16,back:{w:.48,dy:.02,H:1050,draw:stardustBack}};
+   screws:SD_SCREWS,backZ:-16,back:{w:.48,dy:.02,H:2050,draw:stardustBack}};
   return o},{}),
 };
 

@@ -77,12 +77,18 @@ function createViewer(mount, { fill = '#181a20', ink = 0xffffff, ui: showUi = tr
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: `uniform vec3 ink; uniform sampler2D tDepth; uniform vec2 px; uniform float near, far; varying vec2 vUv;
       float lin(vec2 uv){ float z = texture2D(tDepth, uv).x * 2.0 - 1.0; return 2.0 * near * far / (far + near - z * (far - near)); }
+      float edge(vec2 uv){
+        float c = lin(uv);
+        float l = lin(uv - vec2(px.x, 0.0)), r = lin(uv + vec2(px.x, 0.0)), d = lin(uv - vec2(0.0, px.y)), u = lin(uv + vec2(0.0, px.y));
+        return max(abs(l + r - 2.0 * c), abs(u + d - 2.0 * c)) / min(c, far * 0.5);
+      }
       void main(){
-        float c = lin(vUv);
-        float l = lin(vUv - vec2(px.x, 0.0)), r = lin(vUv + vec2(px.x, 0.0)), d = lin(vUv - vec2(0.0, px.y)), u = lin(vUv + vec2(0.0, px.y));
-        float e = max(abs(l + r - 2.0 * c), abs(u + d - 2.0 * c)) / min(c, far * 0.5);
-        float a = smoothstep(0.004, 0.012, e);
+        float a = smoothstep(0.004, 0.012, edge(vUv));
         if (a < 0.01) discard;
+        // a real contour carries on past a few pixels; an isolated speck (a screw pit) doesn't: drop it
+        float k = 0.0;
+        for (int i = 0; i < 8; i++) { float t = float(i) * 0.7853982; k += step(0.004, edge(vUv + vec2(cos(t), sin(t)) * px * 3.5)); }
+        if (k < 1.0) discard;
         gl_FragColor = vec4(ink, a * 0.95);
       }`,
   });
@@ -131,9 +137,17 @@ function createViewer(mount, { fill = '#181a20', ink = 0xffffff, ui: showUi = tr
     const g = new THREE.Group(); m.position.sub(c); g.add(m);
     const meshes = []; m.traverse((o) => { if (o.isMesh) meshes.push(o); });
     lines.length = 0;
+    m.updateMatrixWorld(true);
+    const big = Math.max(s.x, s.y, s.z), sc = new THREE.Vector3();
+    const bs = new THREE.Vector3();
     meshes.forEach((o) => {
+      // tiny parts (screws) show as stray dots: leave them out
+      if (Math.max(...new THREE.Box3().setFromObject(o).getSize(bs).toArray()) < big * 0.02) { o.visible = false; return; }
       o.material = fillMat;
-      const pos = new THREE.EdgesGeometry(o.geometry, 12).attributes.position.array;
+      o.matrixWorld.decompose(new THREE.Vector3(), new THREE.Quaternion(), sc);
+      // screw holes / LED pits draw as stray white dots: drop line groups under 2% of the device size
+      const pos = dropSpecks(new THREE.EdgesGeometry(o.geometry, 12).attributes.position.array, (big * 0.02) / Math.max(sc.x, sc.y, sc.z));
+      if (!pos.length) return;
       const ls = new LineSegments2(new LineSegmentsGeometry().setPositions(pos), line);
       o.add(ls); lines.push(ls);
     });
@@ -245,3 +259,17 @@ document.querySelectorAll('[data-cd-mount]').forEach((mount) => {
   mount.cdViewer = viewer;
   if (mount.dataset.cdInitial) viewer.setDrawing(mount.dataset.cdInitial);
 });
+
+// Edge segments that form a small closed group (a screw hole, an LED pit) read as stray dots: keep only groups at least `min` across (local units).
+function dropSpecks(a, min) {
+  const n = a.length / 6, key = new Map(), par = [];
+  const find = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+  const id = (o) => { const k = `${a[o].toFixed(4)},${a[o + 1].toFixed(4)},${a[o + 2].toFixed(4)}`; let v = key.get(k); if (v === undefined) { v = key.size; key.set(k, v); par[v] = v; } return v; };
+  const ends = []; for (let i = 0; i < n; i++) { const p = id(i * 6), q = id(i * 6 + 3); ends.push(p); par[find(p)] = find(q); }
+  const box = new Map();
+  for (let i = 0; i < n; i++) { const r = find(ends[i]); let b = box.get(r); if (!b) box.set(r, (b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9])); for (const o of [i * 6, i * 6 + 3]) for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], a[o + k]); b[k + 3] = Math.max(b[k + 3], a[o + k]); } }
+  // drop a group when it's small, or when it's a narrow short tube (a screw hole runs into the depth and reads as a dot from the front)
+  const keep = (b) => { const d = [b[3] - b[0], b[4] - b[1], b[5] - b[2]].sort((x, y) => x - y); return d[2] >= min && !(d[1] < min && d[2] < min * 7.5); };
+  const out = []; for (let i = 0; i < n; i++) { if (keep(box.get(find(ends[i])))) for (let k = 0; k < 6; k++) out.push(a[i * 6 + k]); }
+  return new Float32Array(out);
+}

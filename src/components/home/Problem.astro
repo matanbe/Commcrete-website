@@ -16,7 +16,16 @@ import { problem } from '../../data/home';
       </svg>
       <iframe src={problem.scene} title="" tabindex="-1" aria-hidden="true"></iframe>
       {problem.lines.map((l) => (
-        <p class="line" data-g={l.key} data-ids={l.ids.join(' ')} data-target={JSON.stringify(l.target)} style={`left:${l.pos.left};top:${l.pos.top}`}>{l.text}</p>
+        <p class="line" data-g={l.key} data-ids={l.ids.join(' ')} data-target={JSON.stringify(l.target)} style={`left:${l.pos.left};top:${l.pos.top}`}>
+          {/* mobile only: the same badge the scene shows on that area */}
+          <svg class="badge" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="11" />
+            {l.icon === 'nosignal' && <g><path d="M6.5 10.5a8 8 0 0 1 11 0M8.5 13a5 5 0 0 1 7 0M10.7 15.4a2 2 0 0 1 2.6 0" /><path class="o" d="M6.5 6.5l11 11" /></g>}
+            {l.icon === 'wrench' && <path d="M14.5 6.2a3.6 3.6 0 0 0-4.3 4.6L6.3 14.7a1.4 1.4 0 0 0 2 2l3.9-3.9a3.6 3.6 0 0 0 4.6-4.3l-2.1 2.1-1.9-.4-.4-1.9z" />}
+            {l.icon === 'warn' && <g><path d="M12 6.5l6 10.5H6z" /><path d="M12 10.5v3M12 15.2v.3" /></g>}
+          </svg>
+          <span>{l.text}</span>
+        </p>
       ))}
     </div>
   </div>
@@ -100,10 +109,24 @@ import { problem } from '../../data/home';
   /* same size and grey as the hero tab descriptions */
   .line { position: absolute; z-index: 1; width: 15rem; margin: 0; font-size: 0.9rem; line-height: 1.4; color: var(--gray-2);
     text-decoration: line-through; text-decoration-color: transparent; transition: color 0.5s, opacity 0.6s, text-decoration-color 0.5s; }
+  .badge { display: none; }
   .line.gone { color: var(--gray3); text-decoration-color: #e5484d; opacity: 0.6; }
   .problem:global(.done) .line { opacity: 0; transition-delay: 0.2s; }
 
+  /* mobile: no room for sentences around the scene — the three sit in a row above it (no leader lines);
+     on scroll they strike and fade, and the devices grow in the scene below */
   @media (max-width: 767px) {
-    .line { width: 10rem; font-size: 0.85rem; }
+    .pin { height: auto; padding-bottom: 1rem; }
+    .problem { height: 200vh; }
+    /* stage only as tall as the sentence row + the square scene: no empty grid below */
+    .stage { flex: none; height: calc(100vw + 3rem); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.9rem; margin-top: 1.5rem; }
+    .leaders { display: none; }
+    /* same size / weight as the other section titles (.h3) */
+    .title.title { font-size: 2.1rem; font-weight: 300; line-height: 1.15; text-align: left; margin: 0; max-width: none; }
+    .line { position: relative; left: auto !important; top: auto !important; width: auto; display: flex; align-items: center; gap: 0.8rem; font-size: 0.95rem; line-height: 1.35; }
+    .badge { display: block; flex: none; width: 2rem; height: 2rem; fill: none; stroke: var(--tan-bg); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .badge circle { stroke: var(--orange); fill: rgba(239, 121, 70, 0.12); }
+    .badge .o { stroke: var(--orange); }
+    .stage iframe { top: 4.5rem; height: auto; aspect-ratio: 1; }
   }
 </style>

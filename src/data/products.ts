@@ -18,6 +18,7 @@ export type Model = {
   drawing?: string;
   /** 3D model id (public/tools/models/catalog.js): replaces drawing/image with a live line drawing that turns real on hover */
   model3d?: string;
+  fit?: number; // 3D model size in its box (default 0.72), to keep devices at a true scale side by side
   spec3d?: string; // 3D model in the spec-table header only (cards keep their drawing)
   specs: Spec[];
   datasheet?: string;
@@ -81,7 +82,7 @@ export const products: Product[] = [
     name: 'Stardust & Bittel',
     ghost: ['Stardust', '& Bittel'],
     series: 'Stardust SD Series & Bittel',
-    tagline: 'All-in-one SATCOM C4I. Multi‑channel satellite radio.',
+    tagline: 'All-in-one SATCOM C4I Multi‑channel satellite radio.',
     heroImages: ['/media/stardust-sd100-civilian-alpha.png', '/media/bittel-civilian-alpha.png'],
     heroWires: ['/media/wire/sd-100.svg', '/media/wire/bt-100.svg'],
     exploreImages: ['/media/explore-stardust.webp', '/media/explore-bittel.webp'],
@@ -94,7 +95,7 @@ export const products: Product[] = [
       { label: 'File Transfer', icon: 'file' },
       { label: 'Voice PTT', icon: 'mic' },
       { label: 'Blue Force Tracking', icon: 'pin' },
-      { label: 'Emergency messages', icon: 'sos' },
+      { label: 'SOS mode', icon: 'sos' },
       { label: 'Text messages', icon: 'chat' },
     ],
     stats: [
@@ -114,14 +115,14 @@ export const products: Product[] = [
       ],
     },
     useCases: [
-      { title: 'Military & Government', text: 'Low-signature tracking, messaging and voice for dismounted teams and vehicles operating beyond line of sight.', image: '/media/military-gov.webp', vertical: 'defense' },
+      { title: 'Military & Government', text: 'Low-signature tracking, messaging and voice for dismounted teams and vehicles operating beyond line of sight.', image: '/media/stardust-military-gov.webp', vertical: 'defense' },
       { title: 'Search & Rescue SATCOM', text: 'Rescue teams stay tracked and reachable deep in forests, canyons and collapsed areas, with no cellular signal and no towers.', image: '/media/stardust-search-rescue.webp', vertical: 'public-safety' },
-      { title: 'Emergency Response / Public Safety', text: 'The command post sees every responder live on the map and keeps text and push-to-talk running when local networks are down.', image: '/media/emergency-response.webp', vertical: 'public-safety' },
+      { title: 'Emergency Response / Public Safety', text: 'The command post sees every responder live on the map and keeps text and push-to-talk running when local networks are down.', image: '/media/stardust-emergency-response.jpg', vertical: 'public-safety' },
     ],
     modelsTitle: 'Stardust SD Series & Bittel',
     models: [
       {
-        id: 'bt-100', model3d: 'bittel-civ', name: 'Bittel BT-100', type: 'Handheld (On-body)',
+        id: 'bt-100', model3d: 'bittel-civ', fit: 0.64, name: 'Bittel BT-100', type: 'Handheld (On-body)',
         description: 'Multipurpose L-band communicator for SOS, asset tracking, text and voice PTT. Easy to carry and run from an Android or iOS app.',
         image: media('69d4241415621ec80adf2a4e_Bittel%203.1%20with%20alpha.png'),
         drawing: '/media/bt-100-outline.svg',
@@ -180,8 +181,8 @@ export const products: Product[] = [
     ],
     software: [
       { name: 'C4I PRO', text: 'Commcrete’s command app for PC and Android: map, tracking, messaging and PTT.' },
-      { name: 'ATAK / WinTAK', text: 'Plugin that brings satellite positions and messages into the TAK picture.' },
-      { name: 'Mobile app', text: 'Bittel runs from a phone app on Android and iOS.' },
+      { name: 'WinTAK / TAKX', text: 'Plugin that brings satellite positions and messages into the TAK picture.' },
+      { name: 'ATAK', text: 'Bittel runs from a phone app on Android and iOS.' },
     ],
     datasheet: STARDUST_DS,
     appNotes: media('6a58b521ab8075834d13516f_Bittel%20%26%20Stardust%20Application%20Notes-26.pdf'),
@@ -191,7 +192,7 @@ export const products: Product[] = [
     name: 'Flipper',
     ghost: ['Flipper'],
     series: 'Flipper TS Series',
-    tagline: 'Turns any line-of-sight radio into beyond‑line‑of‑sight SATCOM.',
+    tagline: 'Turns any line-of-sight radio into beyond-line-of-sight SATCOM.',
     heroImages: ['/media/flipper-hero.png'],
     heroWires: ['/media/wire/hts-100.svg'],
     exploreImages: ['/media/explore-flipper.webp'],
@@ -204,7 +205,7 @@ export const products: Product[] = [
       { label: 'Any radio', icon: 'radio' },
       { label: 'Any waveform', icon: 'link' },
       { label: 'Keeps crypto', icon: 'shield' },
-      { label: 'One-to-many net', icon: 'globe' },
+      { label: 'One-to-many network', icon: 'globe' },
       { label: 'Voice PTT', icon: 'mic' },
     ],
     stats: [
@@ -226,8 +227,8 @@ export const products: Product[] = [
       ],
     },
     useCases: [
-      { title: 'Disaster response', text: 'Agencies keep the radios they already use and connect them over satellite when towers and repeaters are down.', image: '/media/flipper-disaster-response.webp', vertical: 'public-safety' },
-      { title: 'Search & rescue', text: 'Teams in canyons and forests stay connected to command through their own radios.', image: '/media/flipper-search-rescue.webp', vertical: 'public-safety' },
+      { title: 'Disaster response', text: 'Agencies keep the radios they already use and connect them over satellite when towers and repeaters are down.', image: '/media/flipper-disaster-response.webp', pos: '85% center', vertical: 'public-safety' },
+      { title: 'Search & rescue', text: 'Teams in canyons, forests and flooded disaster zones stay connected to command through their own radios.', image: '/media/flipper-search-rescue.webp', vertical: 'public-safety' },
     ],
     modelsTitle: 'Flipper TS Series',
     models: [
@@ -241,7 +242,7 @@ export const products: Product[] = [
         specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Active'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 43 mm']] },
       { id: 'ats-500', model3d: 'ats-500', name: 'ATS-500', type: 'Aeronautical (Aircraft)', description: 'For avionics, with an omni-directional antenna (passive with the FE-300 front end).', image: media('6774ecc5b3fb42e0aa8dd7e1_ats_500%20with%20alpha.png'), drawing: '/media/ats-500-outline.svg', datasheet: FLIPPER_DS,
         specs: [['Op. temperature', '−30°C – 60°C'], ['Power', '9–48 V'], ['Antenna', 'Passive'], ['Band support', '50–950 MHz'], ['Dimensions', '150 × 145 × 43 mm']] },
-      { id: 'ats-502', model3d: 'ats-502', name: 'FE-300', type: 'Active Front End', description: 'Active RF front end for extended deployments and any L-band passive antenna.', image: media('69de27e2de11e05a52ab5602_Flipper-ats_502%20with%20alpha.png'), drawing: '/media/ats-502-outline.svg', datasheet: FLIPPER_DS,
+      { id: 'ats-502', model3d: 'ats-502', name: 'FE-300', type: 'Active Front End', description: 'Active RF front end for extended deployments and any L-band passive antenna.', image: '/media/wf/fe-300.png', drawing: '/media/ats-502-outline.svg', datasheet: FLIPPER_DS,
         specs: [['Op. temperature', '−30°C – 60°C'], ['Power', 'By Flipper unit'], ['Front end', 'Active'], ['Band support', '50–950 MHz'], ['Dimensions', '115 × 100 × 40 mm']] },
     ],
     datasheet: FLIPPER_DS,

@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { buildDevice, lightScene } from './devices.js';
 const q = new URLSearchParams(location.search), id = q.get('id') || 'stardust', H = +(q.get('h') || 1600);
 const { group, box } = await buildDevice(id);
+group.rotation.y = +(q.get('ry') || 0) * Math.PI / 180; // ?ry=180 shows the back
 const s = box.getSize(new THREE.Vector3()), W = Math.round(H * (s.x / s.y) * 1.3);
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 R.setPixelRatio(1); R.setSize(W, H); document.body.append(R.domElement);

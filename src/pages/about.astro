@@ -51,7 +51,7 @@ import { about } from '../data/about';
 
   <ContactCta />
 
-  <div class="modal" id="member-modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal" id="member-modal" role="dialog" aria-modal="true" data-lenis-prevent hidden>
     <div class="sweep" aria-hidden="true"><div class="glow"></div></div>
     <div class="modal-inner">
       <button type="button" class="modal-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
@@ -66,6 +66,7 @@ import { about } from '../data/about';
 </BaseLayout>
 
 <script>
+  import { reveal, lineReveal } from '../scripts/scramble';
   const TEAM = JSON.parse(document.getElementById('team-data')!.textContent!);
   const modal = document.getElementById('member-modal') as HTMLElement;
   const photo = modal.querySelector('.modal-photo') as HTMLImageElement;
@@ -89,10 +90,12 @@ import { about } from '../data/about';
     return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
   };
   const texts = () => [nameEl, roleEl, bioEl, close_].filter((el) => !el.hidden);
+  let stopText: (() => void)[] = []; // running text reveals (name / role scramble like headings, bio like body text)
 
   const open = (i: number, btn: HTMLElement) => {
     if (busy) return;
     const person = TEAM[i];
+    stopText.forEach((f) => f()); stopText = [];
     photo.src = person.photo;
     photo.alt = person.name;
     nameEl.textContent = person.name;
@@ -110,9 +113,9 @@ import { about } from '../data/about';
     glow.animate([{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, transform: 'none' }], { duration: 1800, delay: 300, easing: OUT, fill: 'both' });
     Promise.all([photo.animate([{ transform: flip(btn) }, { transform: 'none' }], { duration: 1000, easing: EASE, fill: 'both' }).finished])
       .then(() => { busy = false; inner.style.overflow = ''; });
-    texts().forEach((el, k) =>
-      el.animate([{ opacity: 0, transform: 'translateX(3rem)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 600 + k * 90, easing: OUT, fill: 'both' })
-    );
+    close_.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 600, easing: OUT, fill: 'both' });
+    stopText = [reveal(nameEl, { stagger: 0.03, delay: 0.55 }), reveal(roleEl, { stagger: 0.02, delay: 0.7 })];
+    if (!bioEl.hidden) stopText.push(lineReveal(bioEl, 0.85));
   };
   const close = () => {
     if (modal.hidden || busy) return;
@@ -261,7 +264,7 @@ import { about } from '../data/about';
     }
   }
   @media (max-width: 860px) { .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .logo-wrap { height: 7rem; } }
-  @media (max-width: 479px) { .logos { grid-template-columns: 1fr; } }
+  @media (max-width: 479px) { .logo-wrap { height: 6rem; padding: 0.5rem; } .logo-wrap img { height: 100%; max-width: 100%; transform: scale(1.25); } }
 
   .modal {
     position: fixed; inset: 0; z-index: 200; overflow: hidden;
@@ -279,8 +282,8 @@ import { about } from '../data/about';
   }
   .modal-photo { width: 12rem; height: 16rem; object-fit: cover; border-radius: 2px; flex-shrink: 0; transform-origin: 0 0; }
   .modal-text { display: flex; flex-direction: column; gap: 0.5rem; }
-  .modal-name { color: var(--white); font-weight: 500; font-size: 1.3rem; }
-  .modal-role { font-size: 0.95rem; }
+  .modal-name { color: var(--white); font-weight: 400; font-size: 2.4rem; line-height: 1.1; }
+  .modal-role { font-size: 1.15rem; }
   .modal-bio { margin-top: 0.75rem; color: var(--gray-2); line-height: 1.6; white-space: pre-line; }
   .modal-close {
     position: absolute; top: 0; right: 0;
@@ -295,8 +298,12 @@ import { about } from '../data/about';
     .team { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 767px) {
-    .team { grid-template-columns: 1fr; gap: 1.5rem; max-width: 20rem; margin-inline: auto; }
-    .modal-inner { flex-direction: column; max-height: 90vh; }
-    .modal-photo { width: 100%; height: 14rem; }
+    .team { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+    .person { font-size: 0.9rem; }
+    .modal { padding: 0; }
+    .modal-inner { flex-direction: column; gap: 1.5rem; max-height: 100dvh; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 3.5rem 1.25rem 2.5rem; }
+    .modal-photo { width: 60%; height: auto; aspect-ratio: 3 / 4; object-position: center top; }
+    .modal-name { font-size: 1.9rem; }
+    .modal-close { top: 0.5rem; right: 0.5rem; }
   }
 </style>

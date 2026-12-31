@@ -13,7 +13,9 @@ interface Props {
   align?: string;
   /** playback speed (1 = as authored) */
   speed?: number;
+  /** static first-frame image shown until the animation is ready (avoids a blank flash) */
+  poster?: string;
 }
-const { src, loop = false, trigger = 'auto', class: className, align, speed } = Astro.props;
+const { src, loop = false, trigger = 'auto', class: className, align, speed, poster } = Astro.props;
 ---
-<div class:list={['lottie', className]} data-lottie={src} data-lottie-loop={loop ? '' : undefined} data-lottie-trigger={trigger} data-lottie-align={align} data-lottie-speed={speed} aria-hidden="true"></div>
+<div class:list={['lottie', className]} data-lottie={src} data-lottie-loop={loop ? '' : undefined} data-lottie-trigger={trigger} data-lottie-align={align} data-lottie-speed={speed} style={poster ? "position:relative" : undefined} aria-hidden="true">{poster && <img src={poster} alt="" class="lottie-poster" style="position:absolute;inset:0;width:100%;height:100%" />}</div>

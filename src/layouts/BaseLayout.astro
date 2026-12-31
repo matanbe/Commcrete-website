@@ -25,6 +25,16 @@ const fullTitle = title ? `${title} | ${site.name}` : site.name;
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <!-- text reveals: hide page text until scramble.ts has set it up, so load-time text never shows, vanishes and comes back -->
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('sx-wait');
+        setTimeout(() => document.documentElement.classList.remove('sx-wait'), 4000); // fallback if scripts fail
+        // line icons start hidden and draw in on scroll (scripts/icon-trim.ts); shown plainly if that script never runs
+        document.documentElement.classList.add('trim-on');
+        setTimeout(() => { if (!window.__trim) document.documentElement.classList.remove('trim-on'); }, 4000);
+      }
+    </script>
     <!-- Analytics / HubSpot / GTM go here (see README → "Third-party scripts") -->
   </head>
   <body>

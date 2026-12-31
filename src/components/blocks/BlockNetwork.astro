@@ -2,17 +2,20 @@
 /** "How it works" illustration: the 3D infographic builder (public/tools/infographic-builder.html).
  * Once a scene is finalized in the builder, export it ("Export embed") and set `embed` to the
  * exported filename under public/tools/ — that static scene already bakes in its own
- * kicker/title/subtitle (set to match eyebrow/title/text), so no separate heading is rendered here.
+ * kicker/title/subtitle; it is loaded with ?nocap and the heading is drawn here (SceneCaption) so it matches the site.
  * Blocks with no `embed` yet show the live builder so Matan can keep tuning the scene in place.
  * `nodes` is kept for the data shape but unused. */
-interface Props { eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string; embed?: string }
-const { embed, caption } = Astro.props;
+import SceneCaption from '../ui/SceneCaption.astro';
+interface Props { eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string; badge?: string; embed?: string }
+const { embed, caption, badge, title, text } = Astro.props;
 ---
 <section class="section">
   <div class="container-large">
     <div class="net-wrap">
-      <iframe class={`net-frame${embed ? ' frozen' : ''}`} src={embed ? `/tools/${embed}` : '/tools/infographic-builder.html'} title="Infographic builder" loading="lazy"></iframe>
+      <iframe class={`net-frame${embed ? ' frozen' : ''}`} src={embed ? `/tools/${embed}?nocap` : '/tools/infographic-builder.html'} title="Infographic builder" loading="lazy"></iframe>
+      {embed && <SceneCaption title={title} text={text} width="44%" />}
       {caption && <p class="cap">{caption}</p>}
+      {badge && <p class="badge"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>{badge}</p>}
     </div>
   </div>
 </section>
@@ -29,8 +32,18 @@ const { embed, caption } = Astro.props;
     margin: 0; max-width: 60%; font-size: 0.75rem; line-height: 1.4;
     color: var(--gray-2); pointer-events: none;
   }
+  /* one statement for the whole network (instead of a label on a single link) */
+  .badge {
+    position: absolute; right: 1rem; bottom: 0.75rem; z-index: 1; margin: 0;
+    display: flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.6rem;
+    border: 1px solid rgba(239, 121, 70, 0.5); border-radius: 2px;
+    color: var(--orange); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; pointer-events: none;
+  }
+  .badge svg { width: 0.85rem; height: 0.85rem; fill: none; stroke: currentColor; stroke-width: 1.4; }
   @media (max-width: 767px) {
-    .net-wrap { aspect-ratio: 4 / 5; }
+    .badge { left: 1rem; right: auto; bottom: 4.25rem; font-size: 0.6rem; }
+    .net-wrap { aspect-ratio: 4 / 6.8; }
+    .cap { bottom: 1rem; }
     .cap { max-width: 80%; }
   }
 </style>

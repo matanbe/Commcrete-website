@@ -92,13 +92,32 @@ import { hero, heroScenes } from '../../data/home';
   .hs-tab.on .d { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .hs-tab.on .fill { animation: none; transform: scaleX(1); } }
 
+  /* opening: headline scrambles in first (scramble.ts), then the scene fades up behind it,
+     then the button and the three tabs rise in from below, one after another */
+  @media (prefers-reduced-motion: no-preference) {
+    .hs-stage { animation: hs-scene-in 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
+    .hs-text .buttons, .hs-tab { animation: hs-up 1s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 1.2s) both; }
+    .hs-tab:nth-child(1) { --d: 1.5s; }
+    .hs-tab:nth-child(2) { --d: 1.62s; }
+    .hs-tab:nth-child(3) { --d: 1.74s; }
+  }
+  @keyframes hs-scene-in { from { opacity: 0; transform: translateY(2.5rem) scale(0.97); } to { opacity: 1; transform: none; } }
+  @keyframes hs-up { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+
   @media (max-width: 991px) {
-    .hs { height: auto; min-height: 0; }
-    .hs-stage { position: relative; inset: auto; aspect-ratio: 1; order: 2; }
+    /* order on small screens: headline, scene, tabs — the inner wrapper steps aside so the three can be ordered */
+    .hs { height: auto; min-height: 0; display: flex; flex-direction: column; padding-top: 7.5rem; padding-bottom: 3rem; }
+    .hs-inner { display: contents; }
+    .hs-text { order: 1; position: relative; z-index: 2; }
+    .hs-stage { position: relative; inset: auto; aspect-ratio: 1; order: 2; margin: calc(0.5rem - 75px) -1rem calc(1rem - 35px); }
+    .hs-tabs { order: 3; position: relative; z-index: 2; }
+    /* centred: drop the desktop sideways nudge and fade all edges evenly */
+    .hs-scene { transform: none !important;
+      -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); }
     .hs::before { display: none; }
-    .hs-inner { padding-top: 8rem; gap: 2rem; }
     .hs-text, .h1-hero { width: 100%; }
-    .hs-tabs { position: static; grid-template-columns: 1fr; gap: 1.25rem; }
+    .hs-tabs { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .hs-tab .t { font-size: 0.95rem; line-height: 1.25; }
     .hs-tab .d { display: none; }
   }
 </style>

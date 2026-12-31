@@ -41,6 +41,11 @@ const ART: Record<string, string> = { radio, satphone, repeater };
 </section>
 
 <script>
+  // drop the right-edge fade once the table is scrolled to its end
+  document.querySelectorAll<HTMLElement>('.sc-scroll').forEach((el) => {
+    const upd = () => el.classList.toggle('at-end', el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    el.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  });
   // Match the pinned column to the page gradient (main: #181b20 → #423e3c over its full height) at this block's position
   const mix = (a: number[], b: number[], t: number) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const paint = () => {
@@ -83,7 +88,15 @@ const ART: Record<string, string> = { radio, satphone, repeater };
   /* Narrow screens: same table, label column pinned, the rest scrolls sideways */
   @media (max-width: 991px) {
     .sc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-right: calc(-1 * var(--container-pad, 1.25rem)); }
+    /* soft fade on the right edge so it reads as scrollable; gone once scrolled to the end */
+    .sc-scroll { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 4.5rem), transparent); }
+    .sc-scroll.at-end { -webkit-mask-image: none; mask-image: none; }
     .sc { grid-template-columns: min-content repeat(var(--n), 11rem); width: max-content; }
+    /* scrollbar sits right under the table; the section gap goes below it */
+    .sc { margin-bottom: 0.75rem; }
+    .sc-scroll { margin-bottom: 6rem; scrollbar-width: thin; scrollbar-color: var(--gray3) transparent; }
+    .sc-scroll::-webkit-scrollbar { height: 3px; }
+    .sc-scroll::-webkit-scrollbar-thumb { background: var(--gray3); }
     /* page background = noise over a tall gradient; --sc-bg is the gradient colour at this block (set by the script) */
     .sc-corner, .sc-l { position: sticky; left: 0; z-index: 2; background: url('/media/wf/noise-strong.png'), var(--sc-bg, #2a2a2c); }
     .sc-l { padding-right: 0.6rem; font-size: 0.65rem; letter-spacing: 0.08em; line-height: 1.3; }

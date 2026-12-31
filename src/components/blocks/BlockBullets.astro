@@ -1,5 +1,5 @@
 ---
-import Icon from '../ui/Icon.astro';
+import LineIcon from '../ui/LineIcon.astro';
 import type { IconName } from '../../data/products';
 // layout 'row': heading on top, items side by side with fading vertical dividers (like the divided cards, without the crosses)
 interface Props { eyebrow?: string; title: string; text?: string; layout?: 'list' | 'row'; items: { icon?: IconName; title: string; points: string[] }[] }
@@ -12,10 +12,10 @@ const { title, text, layout = 'list', items } = Astro.props;
         <h2 data-scramble="scroll" class="h3">{title}</h2>
         {text && <p class="subtitle align-left">{text}</p>}
       </div>
-      <ul class="bl">
+      <ul class="bl" data-stagger style={`--n:${items.length}`}>
         {items.map((e) => (
           <li>
-            {e.icon && <span class="icon-wrap"><Icon name={e.icon} size={layout === 'row' ? 24 : 26} /></span>}
+            {e.icon && <span class="icon-wrap"><LineIcon label={e.title} fallback={e.icon} size={40} /></span>}
             <div class="bl-content">
               <h3>{e.title}</h3>
               <ul class="points">{e.points.map((p) => <li>{p}</li>)}</ul>
@@ -36,9 +36,7 @@ const { title, text, layout = 'list', items } = Astro.props;
   .bl > li { display: flex; align-items: flex-start; gap: 1.25rem; padding: 1.5rem 0; border-top: 1px solid var(--gray3); }
   .icon-wrap {
     flex-shrink: 0;
-    display: flex; align-items: center; justify-content: center;
-    width: 2.75rem; height: 2.75rem; border-radius: 50%;
-    color: var(--orange); border: 1px solid var(--orange);
+    display: flex; justify-content: flex-start; color: var(--tan-bg);
   }
   .bl-content { display: flex; flex-direction: column; gap: 0.75rem; }
   h3 { font-size: 1.4rem; font-weight: 400; color: var(--tan-bg); line-height: 1.2; }
@@ -50,7 +48,7 @@ const { title, text, layout = 'list', items } = Astro.props;
   /* row layout */
   .row { grid-template-columns: 1fr; gap: 3rem; }
   .row .bl-head { max-width: 50rem; }
-  .row .bl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .row .bl { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
   .row .bl > li {
     --g: var(--gray3);
     flex-direction: column; gap: 1.25rem; padding: 2.5rem 2rem; border-top: 0;
@@ -58,7 +56,6 @@ const { title, text, layout = 'list', items } = Astro.props;
   }
   .row .bl > li:first-child { padding-left: 0; }
   .row .bl > li:last-child { padding-right: 0; background: none; }
-  .row .icon-wrap { width: 2.5rem; height: 2.5rem; border-color: var(--gray3); }
   .row h3 { font-size: 1.35rem; }
   @media (max-width: 991px) {
     .row .bl { grid-template-columns: 1fr; }

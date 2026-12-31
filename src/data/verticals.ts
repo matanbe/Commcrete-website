@@ -5,10 +5,10 @@ import type { IconName } from './products';
  * Solutions pages, one per vertical (/solutions/<slug>).
  * A page is a list of blocks. Each block type maps to one component in
  * src/components/blocks, the same shape Storyblok "bloks" will take later.
- * Draft copy written from the AUSA, FEMA, Partnerships and Anduril decks (Oct 2026).
+ * Copy written from the AUSA, FEMA, Partnerships and Anduril decks (Oct 2026); approved by the client.
  */
 
-type Card = { title: string; text: string; meta?: string; icon?: IconName };
+type Card = { title: string; text: string; meta?: string; icon?: IconName; soon?: boolean }; // soon: orange "Coming soon" tag
 
 export type Block =
   | { type: 'tags'; eyebrow?: string; title: string; text?: string; groups: { title: string; items: string[] }[] }
@@ -18,7 +18,7 @@ export type Block =
   | { type: 'bullets'; eyebrow?: string; title: string; text?: string; layout?: 'list' | 'row'; items: { icon?: IconName; title: string; points: string[] }[] }
   | { type: 'compare'; eyebrow?: string; title: string; text?: string; columns: { name: string; art: string; highlight?: boolean }[]; criteria: { label: string; short?: string; v: number[]; t: string[] }[] }
   | { type: 'flow'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string; accent?: boolean }[]; caption?: string }
-  | { type: 'network'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string; embed?: string }
+  | { type: 'network'; eyebrow?: string; title: string; text?: string; nodes: { label: string; note?: string }[]; caption?: string; badge?: string; embed?: string }
   | { type: 'steps'; eyebrow?: string; title: string; text?: string; items: Card[] }
   | { type: 'products'; title: string; items: { slug: string; why: string; image?: string; models?: string[] }[] } // models: 3D devices (public/tools/bittel/devices.js), shown instead of the image
   | { type: 'proof'; items: ({ value: string; label: string } | null)[] }
@@ -29,7 +29,7 @@ export type Vertical = {
   slug: string;
   name: string;
   menuText: string;
-  hero: { eyebrow: string; title: string; text: string; image: string; shade?: number; grid?: number; gridStyle?: 'a' | 'b' | 'c' }; // shade/grid: % size of the dark corner gradient and the top-right grid overlay
+  hero: { eyebrow: string; title: string; text: string; image: string; shade?: number; grid?: number; gridStyle?: 'a' | 'b' | 'c'; mobileFocus?: string }; // shade/grid: % size of the dark corner gradient and the top-right grid overlay
   blocks: Block[];
 };
 
@@ -57,6 +57,7 @@ export const verticals: Vertical[] = [
       title: 'SATCOM that keeps up with the mission',
       text: 'Beyond-line-of-sight voice, data and tracking for dismounted teams, vehicles and HQ: on the move, under cover and under electronic attack.',
       image: '/media/defense-hero-ai.webp',
+      mobileFocus: '78% center', // phones: keep the soldiers in frame
       shade: 95,
       grid: 95,
       gridStyle: 'a',
@@ -65,6 +66,7 @@ export const verticals: Vertical[] = [
       { type: 'proof', items: coreProof.slice(0, 3) },
       {
         type: 'bullets',
+        layout: 'row',
         eyebrow: 'The challenge',
         title: 'Traditional SATCOM was not built for the tactical edge',
         text: '21st-century operations need reliable, beyond-line-of-sight communications on every platform. Legacy SATCOM breaks in both modes troops actually use.',
@@ -99,6 +101,7 @@ export const verticals: Vertical[] = [
           { label: 'HQ', note: 'Stardust SD-301 · Flipper VTS-301' },
         ],
         caption: 'Long Sleeve extends command and control range for HQ over the IP network.',
+        badge: 'All links encrypted',
         embed: 'defense-network.html',
       },
       {
@@ -113,7 +116,7 @@ export const verticals: Vertical[] = [
           { title: 'Combat search & rescue', text: 'Locate and talk to isolated personnel in obstructed terrain, with airframe integration.', icon: 'search' },
           { title: 'Special operations', text: 'Low-signature, resilient voice and data for high-risk missions.', icon: 'shield' },
           { title: 'Existing radio fleets', text: 'Flipper turns the radios units already carry into BLOS radios, keeping crypto and waveform.', icon: 'radio' },
-          { title: 'Unmanned platform C2', text: 'A satellite control path for drones and robots when the datalink drops.', meta: 'unmanned', icon: 'drone' },
+          { title: 'Unmanned platform C2', soon: true, text: 'A satellite control path for drones and robots when the datalink drops.', icon: 'drone' },
         ],
       },
       {
@@ -135,6 +138,7 @@ export const verticals: Vertical[] = [
       title: 'Connectivity\nwhen the towers\ngo down',
       text: 'Track every responder and keep voice and text running through disasters, wildfires and search & rescue. No cellular network, no towers, no heavy equipment.',
       image: '/media/public-safety-hero-ai.webp',
+      mobileFocus: '80% center', // phones: keep the responder on the roof in frame
       shade: 85,
       grid: 78,
       gridStyle: 'b',

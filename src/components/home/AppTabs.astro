@@ -2,7 +2,7 @@
 import ProductUseCases from '../product/ProductUseCases.astro';
 import { appTabs } from '../../data/home';
 // Same layout as the use cases on product / solution pages: text + list on the left, full-height picture on the right
-const items = appTabs.tabs.map((t) => ({ title: t.label, text: t.text, image: t.image, icon: t.icon }));
+const items = [...appTabs.videos, ...appTabs.tabs].map((t) => ({ title: t.label, text: t.text, image: t.image, icon: t.icon, video: 'video' in t ? t.video : undefined }));
 ---
 <section class="section">
   <div class="container-large">
@@ -18,4 +18,5 @@ const items = appTabs.tabs.map((t) => ({ title: t.label, text: t.text, image: t.
   /* subtitle sits right next to the title, on its baseline */
   .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.25rem; margin-bottom: 2.5rem; }
   .head :global(.h3) { margin-bottom: 0; }
+  @media (max-width: 767px) { .head { margin-bottom: 1.25rem; } }
 </style>

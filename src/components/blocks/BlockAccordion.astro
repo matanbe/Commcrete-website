@@ -2,7 +2,7 @@
 /** Title on the left, auto-advancing accordion on the right. Each item stays open 7s
  *  (orange bar fills), then the next opens. Any click stops the autoplay. */
 import SectionHead from '../ui/SectionHead.astro';
-import Icon from '../ui/Icon.astro';
+import LineIcon from '../ui/LineIcon.astro';
 import Chevron from '../ui/Chevron.astro';
 import type { IconName } from '../../data/products';
 interface Props { eyebrow?: string; title: string; text?: string; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
@@ -16,7 +16,7 @@ const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
       {items.map((c) => (
         <li class="item">
           <button class="trigger" type="button" aria-expanded="false">
-            {c.icon && <span class="icon-wrap"><Icon name={c.icon} size={24} /></span>}
+            {c.icon && <span class="icon-wrap"><LineIcon label={c.title} fallback={c.icon} size={24} /></span>}
             <span class="t">{c.title}</span>
             <span class="plus" aria-hidden="true"></span>
           </button>

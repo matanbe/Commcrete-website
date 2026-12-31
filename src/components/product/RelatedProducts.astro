@@ -36,7 +36,7 @@ const any3d = items.some((p) => models[p.slug]?.length);
             <a href={`/products/${p.slug}`}>
               {models[p.slug]?.length ? (
                 <div class:list={['img', 'd3', { pair: models[p.slug].length > 1 }]}>
-                  {models[p.slug].map((id, i) => <span class={`dev r${i}`} data-device3d={id} data-motion="slow"><img src={p.heroImages[i] ?? p.heroImages[0]} alt="" loading="lazy" /></span>)}
+                  {models[p.slug].map((id, i) => <span class={`dev r${i}`} data-device3d={id} data-motion="slow" data-span="112"><img src={p.heroImages[i] ?? p.heroImages[0]} alt="" loading="lazy" /></span>)}
                 </div>
               ) : <div class="img">{(images[p.slug] ?? p.heroImages[0]) ? <img src={images[p.slug] ?? p.heroImages[0]} alt="" loading="lazy" /> : <span>{p.name}</span>}</div>}
               <div class="txt">
@@ -94,7 +94,9 @@ const any3d = items.some((p) => models[p.slug]?.length);
   /* 3D devices (same spinning models as the product hero); the photo sizes the box and stays as fallback */
   .img.d3 { align-items: center; }
   .img.d3 .dev { position: relative; display: block; flex: none; }
-  .img.d3 .dev img { display: block; max-height: 22rem; max-width: 100%; width: auto; transition: opacity 0.6s; }
+  /* every card device gets the same box + data-span, so Bittel (no antenna) stays true to scale next to Stardust and Flipper */
+  .img.d3 .dev { height: 22rem; aspect-ratio: 0.6; }
+  .img.d3 .dev img { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.6s; }
   .img.d3.pair .r1 { margin-left: -2.5rem; margin-top: 4rem; }
   .img.d3 .dev :global(canvas.d3d) { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; max-width: none; pointer-events: none; opacity: 0; transition: opacity 0.8s; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
   .img.d3 .dev:global(.d3d-ready) img { opacity: 0; }
@@ -138,7 +140,7 @@ const any3d = items.some((p) => models[p.slug]?.length);
   /* 3D version (tools/models/view3d.js): line drawing → real model on hover; the images are the fallback */
   .explore .device:global(.m3d-ready) img, .explore .device:global(.m3d-ready) .wr { visibility: hidden; }
   .explore:hover .device .wr { opacity: 0; }
-  .explore .device:first-child { height: 120%; }
+  .explore .device:first-child { height: 112%; } /* Stardust: taller box for its antennas, so both bodies read the same size */
   .explore .device:last-child { margin-top: -20px; }
   .explore .devices.one { right: calc(4rem + 220px); }
   .explore .devices.one .device { height: 132%; margin-top: 0; }
@@ -146,10 +148,24 @@ const any3d = items.some((p) => models[p.slug]?.length);
   @media (max-width: 767px) {
     .explore { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 2rem 1.5rem; }
     .explore .label, .explore .name { font-size: 2.1rem; }
+    /* product cards: smaller models, one shared size on every page */
+    .img { height: 19rem; }
+    .img.d3 .dev { height: 13rem; }
+    .img.d3.pair .r1 { margin-left: -1.75rem; margin-top: 2.5rem; }
   }
   @media (max-width: 479px) {
     .explore .label, .explore .name { font-size: 1.9rem; }
-    .explore .arrow { margin-inline-start: 0; }
-    .explore .devices { display: none; }
+    /* square card: "Explore Flipper" on top, the real product photo below */
+    .explore { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; row-gap: 0; padding: 2.5rem 1.25rem 1.75rem; line-height: 1.1; margin-inline: calc(50% - 50vw); border: 0; border-radius: 0; background: var(--black); }
+    .explore { justify-content: center; text-align: center; }
+    .explore .arrow { position: absolute; right: 1.25rem; bottom: 1.75rem; margin: 0; }
+    .explore .devices, .explore .devices.one { position: static; transform: none; order: 3; width: 100%; height: 13rem; margin: 3.5rem 0 2.75rem; justify-content: center; align-items: flex-end; gap: 0.75rem; }
+    .explore .devices:not(.one) { height: 10.5rem; }
+    .explore .device:last-child { margin-top: 0; }
+    .explore .devices:not(.one) .device:first-child { height: 116%; }
+    .explore .device, .explore .device:first-child, .explore .devices.one .device { height: 100%; margin-top: 0; }
+    .explore .device img, .explore .devices.one .device img { max-width: 100%; }
+    .explore .device .ph.swap, .explore .device:global(.m3d-ready) img.ph { opacity: 1; visibility: visible; }
+    .explore .device .wr, .explore .device :global(canvas) { display: none; }
   }
 </style>

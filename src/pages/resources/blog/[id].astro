@@ -10,7 +10,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 <BaseLayout title={post.data.title} description={post.data.excerpt} theme="light">
-  <article class="section">
+  <article class="section" data-no-scramble>
     <div class="container-large post">
       <h1 class="page-title title">{post.data.title}</h1>
       {post.data.author && (

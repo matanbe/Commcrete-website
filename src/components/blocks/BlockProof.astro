@@ -29,4 +29,12 @@ const { items } = Astro.props;
     .proof div:nth-child(3) { border-left: 0; padding-left: 0; }
     .proof div:nth-child(n + 3) { border-top: 1px solid var(--gray3); }
   }
+  /* phone: one stat per row, a single divider between rows, number and label side by side */
+  @media (max-width: 600px) {
+    .proof { grid-template-columns: 1fr; margin-bottom: 4rem; }
+    .proof div, .proof div:first-child, .proof div:nth-child(3) { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.25rem 0; border-left: 0; }
+    .proof div + div { border-top: 1px solid var(--gray3); }
+    dd { font-size: 2rem; order: 0; }
+    dt { text-align: right; max-width: 11rem; }
+  }
 </style>

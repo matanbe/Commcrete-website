@@ -1,0 +1,24 @@
+---
+/** Heading + text laid over a full-width scene (3D infographic embeds, live map), top left.
+ * Same type and animations as every SectionHead (h2.h3 scramble, .subtitle lead), so these headings match the rest of the site.
+ * The scene iframe is loaded with ?nocap so it doesn't draw its own caption. */
+interface Props { title: string; text?: string; width?: string }
+const { title, text, width = '26rem' } = Astro.props;
+---
+<div class="scene-cap" style={`--w:${width}`}>
+  <h2 data-scramble="scroll" class="h3">{title.split('\n').map((t, i) => <>{i > 0 && <br />}{t}</>)}</h2>
+  {text && <p class="subtitle align-left">{text}</p>}
+  <slot />
+</div>
+
+<style>
+  .scene-cap {
+    position: absolute; top: 2.25rem; left: 2.25rem; z-index: 2; max-width: var(--w);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem; pointer-events: none;
+  }
+  .scene-cap :global(.h3) { margin-bottom: 0; }
+  .scene-cap :global(a) { pointer-events: auto; margin-top: 0.25rem; }
+  @media (max-width: 767px) {
+    .scene-cap { top: 1.25rem; left: 1.25rem; right: 1.25rem; max-width: none; }
+  }
+</style>

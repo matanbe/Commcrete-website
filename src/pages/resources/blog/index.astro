@@ -4,17 +4,17 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
 ---
 <BaseLayout title="Blog" description="Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication." theme="light">
-  <section class="section">
+  <section class="section" data-no-scramble>
     <div class="container-large page-head">
       <h1 data-scramble="load" class="page-title">Commcrete Blog</h1>
       <p class="page-subtitle">Stay updated with the latest news, events, and innovations from Commcrete, shaping the future of tactical communication.</p>
     </div>
   </section>
 
-  <section class="section content-sec">
-    <div class="container-large list">
+  <section class="section content-sec" data-no-scramble>
+    <div class="container-large list" data-no-scramble>
       {posts.map((p) => (
-        <a href={`/resources/blog/${p.id}`} class="row">
+        <a href={`/resources/blog/${p.id}`} class="row" data-fi>
           {p.data.cover && <img src={p.data.cover} alt="" class="cover" loading="lazy" />}
           <div class="text">
             <h2 class="title">{p.data.title}</h2>

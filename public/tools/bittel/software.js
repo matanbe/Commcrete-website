@@ -1,4 +1,4 @@
-// Software section: graphic 3D devices (monitor, rugged ATAK device, Android phone) with live animated screens. Used by src/components/product/ProductSoftware.astro
+// Software section: graphic 3D devices (monitor, rugged ATAK device, laptop, Android phone) with live animated screens. Used by src/components/product/ProductSoftware.astro
 
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -104,6 +104,20 @@ function makeLaptop(){ // desktop monitor
  g.position.y=-6;
  g.userData.screens=[sc];return g;
 }
+function makeNotebook(){ // open laptop (WinTAK / TAKX): screen lid over a keyboard deck
+ const g=new THREE.Group(), W=30, D=19, LH=19;
+ const base=rb(W,1.2,D,.5,MAT.alu);g.add(base);
+ const deck=new THREE.Mesh(new THREE.PlaneGeometry(W-1.6,D-1.6),MAT.deck);deck.rotation.x=-Math.PI/2;deck.position.y=.61;deck.userData.noEdge=true;g.add(deck);
+ for(let r=0;r<5;r++)for(let k=0;k<12;k++){const key=rb(1.7,.3,1.5,.15,MAT.key);key.userData.noEdge=true;key.position.set(-10.45+k*1.9,.72,-6.9+r*1.85);g.add(key)}
+ const space=rb(9,.3,1.5,.15,MAT.key);space.userData.noEdge=true;space.position.set(0,.72,2.35);g.add(space);
+ const pad=rb(9,.12,5,.3,MAT.pad);pad.position.set(0,.66,5.9);g.add(pad);
+ const lid=new THREE.Group();lid.position.set(0,.6,-D/2+.4);lid.rotation.x=-.28;g.add(lid);
+ const shell=rb(W,LH,.8,.5,MAT.alu);shell.position.y=LH/2;lid.add(shell);
+ const gl=new THREE.Mesh(new THREE.PlaneGeometry(W-1.2,LH-1.2),MAT.glass);gl.position.set(0,LH/2,.41);gl.userData.noEdge=true;lid.add(gl);
+ const sc=screen(W-2,(W-2)*10/16,1280,800,drawTablet);sc.position.set(0,LH/2+.1,.42);lid.add(sc);
+ g.position.y=-8;g.rotation.x=.12;
+ g.userData.screens=[sc];return g;
+}
 function rrShape(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
 const ext=(shape,depth,mat,bevel=.35)=>{const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelThickness:bevel,bevelSize:bevel,bevelSegments:1,curveSegments:16});geo.translate(0,0,-depth/2);return new THREE.Mesh(geo,mat)};
 function makeTablet(){ // rugged ATAK end-user device
@@ -149,7 +163,7 @@ function stage(el,obj,{rotY,camZ,camY=0,sway=.18}){
  return t=>{if(!vis)return;const rc=el.getBoundingClientRect(),k=MOUSE.x==null?0:Math.max(-1,Math.min(1,(MOUSE.x-(rc.left+rc.width/2))/(rc.width*.75)));pivot.rotation.y+=(rotY+k*MAX-pivot.rotation.y)*.08;obj.userData.screens.forEach(s=>s.userData.tick(reduce?3:t));R.render(scene,cam)};
 }
 await document.fonts.ready;
-const MAKE={laptop:[makeLaptop,{rotY:0,camZ:66,camY:6}],tablet:[makeTablet,{rotY:0,camZ:58,camY:10}],phone:[makePhone,{rotY:0,camZ:40,camY:4}]};
+const MAKE={laptop:[makeLaptop,{rotY:0,camZ:66,camY:6}],tablet:[makeTablet,{rotY:0,camZ:58,camY:10}],phone:[makePhone,{rotY:0,camZ:40,camY:4}],notebook:[makeNotebook,{rotY:0,camZ:66,camY:14}]};
 const loops=[...document.querySelectorAll('[data-sw3d]')].map(el=>{const m=MAKE[el.dataset.sw3d];if(!m)return null;const l=stage(el,m[0](),m[1]);el.classList.add('ready');return l}).filter(Boolean);
 const clock=new THREE.Clock();
 if(loops.length)(function f(){loops.forEach(l=>l(clock.getElapsedTime()));requestAnimationFrame(f)})();

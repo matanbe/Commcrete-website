@@ -53,7 +53,7 @@ import { media } from '../../data/site';
   /* 3D device (hero.js, slow turn); the image sizes it and stays as fallback */
   .card-3d { position: absolute; inset: 9rem 0 5rem; z-index: 1; display: flex; align-items: center; justify-content: center; }
   .card-3d .dev { position: relative; display: block; }
-  .card-3d .dev[data-device3d^='bittel'] { transform: scale(0.88); } /* no antenna: match the others' body height */
+  .card-3d .dev[data-device3d^='bittel'] { transform: scale(0.88); transform-origin: 50% 100%; } /* no antenna: match the others' body height; scaled from the bottom so it stands on the same line */
   .card-3d .dev img { display: block; max-height: 22rem; width: auto; transition: opacity 0.6s; }
   .card-3d .dev :global(canvas.d3d) { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; max-width: none; pointer-events: none; opacity: 0; transition: opacity 0.8s; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.45)); }
   .card-3d .dev:global(.d3d-ready) img { opacity: 0; }
@@ -90,7 +90,10 @@ import { media } from '../../data/site';
   }
   @media (max-width: 479px) {
     .card { height: 35rem; }
-    .title { top: 1rem; left: 1rem; }
+    .title { top: 1.75rem; left: 1rem; }
     .card-button { padding-inline: 1rem; }
+    /* smaller device, with clear room above the Learn more bar */
+    .card-3d { inset: 6.5rem 0 7rem; }
+    .card-3d .dev img { max-height: 15rem; }
   }
 </style>

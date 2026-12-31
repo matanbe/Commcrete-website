@@ -159,3 +159,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :is(a, button, .chev-host):hover .chev-ghost { opacity: 1; transform: none; }
 :is(a, button, .chev-host):hover .chev-main { transform: translateX(4px); }
 @media (prefers-reduced-motion: reduce) { .chev path { transition: none; } }
+
+/* text reveal (scripts/scramble.ts): fixed-width letters while scrambling, scrambling ones in orange */
+.sx-w { display: inline-block; white-space: nowrap; }
+.sx-c { display: inline-block; text-align: center; white-space: pre; }
+.sx-on { color: var(--orange); }
+
+/* body-text reveal (scramble.ts lineReveal): text painted by a gradient, orange at the wipe front */
+.lx-l { --g: 130%; color: transparent; -webkit-background-clip: text; background-clip: text; }
+.sx-wait :is(main, footer) :is(h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, td, th, [data-scramble], [data-sx]) { visibility: hidden; }
+
+/* line icons (LineIcon.astro): hidden until scripts/icon-trim.ts draws them in, stroke by stroke */
+.trim-on [data-trim]:not(.is-drawn) path { opacity: 0; }
+
+/* resource lists (news, blog, FAQ): items fade in one after another, top to bottom (scripts/fade-in.ts) */
+.trim-on [data-fi] { opacity: 0; transition: opacity 0.9s ease; }
+.trim-on [data-fi].fi-on { opacity: 1; }

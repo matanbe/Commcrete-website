@@ -15,19 +15,19 @@ const hasPulse = (i: number) => rand(i + 100) < 0.4;
 ---
 <section class="p-hero" data-p-hero>
   <svg class="wires-bot" aria-hidden="true">
-    {bottom.map((i) => <path class="w" data-i={i} />)}
+    {bottom.map((i) => <path class="w" data-i={i} pathLength="100" style={`--d:${(0.9 + Math.abs(i - (BOT_N - 1) / 2) * 0.05).toFixed(2)}s`} />)}
     {bottom.map((i) => hasPulse(i + 20) && <path class="pulse" data-i={i} pathLength="100" style={pulse(i + 20)} />)}
   </svg>
   <div class="container-large inner">
     <div class:list={['renders', { pair: p.heroImages.length > 1 }]}>
       <svg class="wires wires-top" viewBox="0 0 300 1000" aria-hidden="true">
-        {top.map((x) => <line class="w" x1={x} y1="0" x2={x} y2="1000" />)}
+        {top.map((x, i) => <line class="w" x1={x} y1="0" x2={x} y2="1000" pathLength="100" style={`--d:${(Math.abs(i - (TOP_N - 1) / 2) * 0.05).toFixed(2)}s`} />)}
         {top.map((x, i) => hasPulse(i) && <line class="pulse" x1={x} y1="0" x2={x} y2="1000" pathLength="100" style={pulse(i)} />)}
       </svg>
       <div class:list={['ghost', { multi: p.ghost.length > 1 }]} aria-hidden="true">{p.ghost.map((l) => <span>{l}</span>)}</div>
       {p.heroImages.length > 0
         ? p.heroImages.map((src, i) => p.heroModels?.[i]
-            ? <span class={`dev r${i}`} data-device3d={p.heroModels[i]}><img src={src} alt={`${p.name} device ${i + 1}`} /></span>
+            ? <span class={`dev r${i}`} data-device3d={p.heroModels[i]} data-span="112"><img src={src} alt={`${p.name} device ${i + 1}`} /></span>
             : <img src={src} alt={`${p.name} device ${i + 1}`} class={`r${i}`} />)
         : (
           <svg class="chip" viewBox="0 0 240 240" role="img" aria-label="HORNET chipset">
@@ -82,19 +82,44 @@ const hasPulse = (i: number) => rand(i + 100) < 0.4;
   .pulse { fill: none; stroke: var(--orange); stroke-width: 1.5; stroke-dasharray: 2.5 200; stroke-dashoffset: 2.5; animation: wire-run linear infinite; }
   @keyframes wire-run { to { stroke-dashoffset: -100; } }
   @media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } }
+
+  /* page opening: the ghost name appears bright and dims, the wires draw top to bottom, the device rises in — all together */
+  @media (prefers-reduced-motion: no-preference) {
+    .ghost span {
+      display: block; color: transparent; -webkit-background-clip: text; background-clip: text;
+      background-image: linear-gradient(90deg, rgba(226, 220, 212, 0.05) calc(var(--gg) - 35%), rgba(239, 121, 70, 0.6) var(--gg));
+      animation: ghost-rise 1.1s cubic-bezier(0.215, 0.61, 0.355, 1) both, ghost-cool 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    }
+    .ghost span:nth-child(2) { animation-delay: 0.12s, 0.12s; }
+    .w { stroke-dasharray: 100; animation: wire-draw 1.4s cubic-bezier(0.5, 0, 0.2, 1) var(--d, 0s) both; }
+    .renders .dev, .renders > img, .chip { animation: dev-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both; }
+    .pulse { transition: opacity 0.8s; }
+    .p-hero:not(.is-in) .pulse { opacity: 0; }
+  }
+  /* same as the paragraph line reveal (scripts/scramble.ts lineReveal): each line slides up and is wiped in
+     from the left (no slide up here), orange at the front of the wipe and cooling to the ghost colour behind it */
+  @property --gg { syntax: '<percentage>'; inherits: false; initial-value: 130%; }
+  @keyframes ghost-rise { from { clip-path: inset(-20% 100% -30% 0); } to { clip-path: inset(-20% 0 -30% 0); } }
+  @keyframes ghost-cool { from { --gg: 0%; } to { --gg: 130%; } }
+  @keyframes wire-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+  @keyframes dev-in { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
   .chip { width: min(22rem, 80vw); height: auto; }
   .caption { position: relative; z-index: 2; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-top: 2rem; }
   .title { font-size: 1rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); width: 100%; }
   /* same as the site's section heading (.h3 / "Discover more") */
   .tagline { font-size: 2.6rem; font-weight: 300; line-height: 1.15; color: var(--tan-bg); max-width: 52rem; }
   @media (max-width: 767px) { .tagline { font-size: 2.1rem; } }
-  @media (max-width: 479px) { .tagline { font-size: 1.9rem; } }
+  @media (max-width: 479px) { .tagline { font-size: 1.75rem; } }
   .buttons { display: flex; flex-wrap: wrap; gap: 1rem; }
   @media (max-width: 767px) {
     .p-hero { padding-top: 8rem; }
     .renders { min-height: 0; }
-    .renders img { max-height: 15rem; max-width: 80%; }
+    .renders img { max-height: 19rem; max-width: 80%; } /* single device: bigger */
+    .renders.pair img { max-height: 15rem; } /* two devices: a bit smaller */
     .renders.pair .r1 { margin-left: -2rem; margin-top: 2.5rem; }
+    .p-hero:has(.pair) { padding-top: 6.5rem; }
+    .ghost { font-size: 26vw; }
+    .ghost.multi { font-size: 23.5vw; }
   }
 </style>
 
@@ -122,6 +147,8 @@ const hasPulse = (i: number) => rand(i + 100) < 0.4;
       });
     };
     draw();
+    // orange pulses join once the wires have drawn in (opening, see CSS)
+    setTimeout(() => hero.classList.add('is-in'), 2200);
     const ro = new ResizeObserver(draw);
     ro.observe(hero); ro.observe(renders); if (box) ro.observe(box);
     if (next) ro.observe(next);

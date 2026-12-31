@@ -1,20 +1,21 @@
 ---
 import SectionHead from '../ui/SectionHead.astro';
-import Icon from '../ui/Icon.astro';
+import LineIcon from '../ui/LineIcon.astro';
 import Chevron from '../ui/Chevron.astro';
 import type { IconName } from '../../data/products';
-interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; divided?: boolean; items: { title: string; text: string; meta?: string; icon?: IconName }[] }
+interface Props { eyebrow?: string; title: string; text?: string; columns?: 2 | 3; numbered?: boolean; divided?: boolean; items: { title: string; text: string; meta?: string; icon?: IconName; soon?: boolean }[] }
 const { eyebrow, title, text, columns = 3, numbered = false, divided = false, items } = Astro.props;
 const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
 ---
 <section class="section">
   <div class="container-large">
     <SectionHead eyebrow={eyebrow} title={title} text={text} />
-    <ul class:list={['cards', `c${columns}`, { num: numbered, divided }]}>
+    <ul data-stagger class:list={['cards', `c${columns}`, { num: numbered, divided }]}>
       {items.map((c, i) => (
         <li>
+          {c.soon && <span class="soon">Coming soon</span>}
           {numbered && <span class="n">{String(i + 1).padStart(2, '0')}</span>}
-          {c.icon && <span class="icon-wrap"><Icon name={c.icon} size={24} /></span>}
+          {c.icon && <span class="icon-wrap"><LineIcon label={c.title} fallback={c.icon} size={40} /></span>}
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           {c.meta && (isLink(c.meta)
@@ -36,14 +37,15 @@ const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
   .c2.num h3 { margin-top: auto; }
   .n { color: var(--orange); font-size: 0.95rem; }
   .icon-wrap {
-    display: flex; align-items: center; justify-content: center;
-    width: 2.5rem; height: 2.5rem; border-radius: 50%;
-    color: var(--orange); border: 1px solid var(--orange); margin-bottom: 0.25rem;
+    display: flex; justify-content: flex-start; color: var(--tan-bg); margin-bottom: 0.25rem;
   }
   h3 { font-size: 1.35rem; font-weight: 400; color: var(--tan-bg); line-height: 1.25; }
   p { color: var(--gray-2); }
   .meta { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--gray4); color: var(--orange); font-size: 0.9rem; }
   .link { text-decoration: none; }
+  li { position: relative; }
+  .soon { position: absolute; top: 2rem; right: 2rem; padding: 0.2rem 0.5rem; border: 1px solid var(--orange); color: var(--orange); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; white-space: nowrap; }
+  @media (max-width: 991px) { .divided .soon { top: 1.5rem; right: 1.25rem; } .divided li:nth-child(even) .soon { right: 0; } }
   .link:hover { text-decoration: underline; }
   .divided { border: 0; }
   .divided li {
@@ -53,7 +55,6 @@ const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
     background-position: right top, left top; background-size: 1px 100%, 100% 1px;
   }
   .divided li:hover { background-color: transparent; }
-  .divided .icon-wrap { border-color: var(--gray3); }
   @media (min-width: 992px) {
     .divided.c3 li:not(:nth-child(3n)) { --v: linear-gradient(var(--g), var(--g)); }
     .divided.c3 li:not(:nth-child(3n)):nth-child(-n + 3) { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
@@ -68,11 +69,22 @@ const isLink = (m?: string) => m === 'defense' || m === 'public-safety';
       background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
     }
   }
-  @media (max-width: 991px) {
-    .divided li + li { --h: linear-gradient(to right, transparent, var(--g) 20%, var(--g) 80%, transparent); }
-    .divided.c3 { grid-template-columns: 1fr; }
-    .divided li { padding-inline: 0; }
-  }
   @media (max-width: 991px) { .c3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .c3, .c2 { grid-template-columns: 1fr; } }
+  /* tablet / mobile: 2 per row, lines fade at the outer edges, orange cross where they meet (same as the homepage use cases) */
+  @media (max-width: 991px) {
+    .divided.c3, .divided.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .divided li { position: relative; gap: 0.5rem; padding: 1.5rem 0 1.5rem 1.25rem; }
+    .divided li:nth-child(odd) { padding: 1.5rem 1.25rem 1.5rem 0; --v: linear-gradient(var(--g), var(--g)); }
+    .divided li:nth-child(odd):nth-child(-n + 2) { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
+    .divided li:nth-child(odd):nth-last-child(-n + 2) { --v: linear-gradient(to bottom, var(--g) 30%, transparent); }
+    .divided li:nth-child(n + 3):nth-child(odd) { --h: linear-gradient(to right, transparent, var(--g) 70%); }
+    .divided li:nth-child(n + 3):nth-child(even) { --h: linear-gradient(to right, var(--g) 30%, transparent); }
+    .divided li:nth-child(odd):not(:nth-last-child(-n + 2))::after {
+      content: ''; position: absolute; right: 0; bottom: 0; z-index: 1; width: 15px; height: 15px; transform: translate(50%, 50%);
+      background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
+    }
+    .divided h3 { font-size: 1.1rem; }
+    .divided p { font-size: 0.875rem; }
+  }
 </style>

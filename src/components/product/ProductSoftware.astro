@@ -4,7 +4,7 @@ import type { Product } from '../../data/products';
 interface Props { items: NonNullable<Product['software']> }
 const { items } = Astro.props;
 // C4I / TAK / mobile cards: graphic 3D devices with animated screens (public/tools/bittel/software.js). Other software (e.g. API/SDK) keeps the placeholder mockup.
-const kind = (n: string) => /c4i/i.test(n) ? 'laptop' : /tak/i.test(n) ? 'tablet' : /mobile|app/i.test(n) ? 'phone' : 'code';
+const kind = (n: string) => /c4i/i.test(n) ? 'laptop' : /takx/i.test(n) ? 'notebook' : /^atak$|mobile|app/i.test(n) ? 'phone' : /tak/i.test(n) ? 'tablet' : 'code';
 const map = (x: number, y: number, w: number, h: number) => `
   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#2a2d33"/>
   <path d="M${x} ${y + h * .62} C${x + w * .25} ${y + h * .45} ${x + w * .45} ${y + h * .8} ${x + w * .7} ${y + h * .55} S${x + w} ${y + h * .5} ${x + w} ${y + h * .5}" stroke="#3a3e45" stroke-width="6" fill="none"/>
@@ -58,7 +58,15 @@ const svg: Record<string, string> = {
   .ph { display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; }
   .ph { position: relative; height: auto; aspect-ratio: 320 / 160; padding: 0.5rem 0 1.25rem; }
   .ph svg { width: 100%; height: 100%; }
-  .ph.d3 { aspect-ratio: 4 / 3; padding: 0; margin: 0 -1rem 0.5rem; }
+  /* fixed height (not aspect-ratio): the middle card has padding on both sides, so a ratio made it shorter and its text sat higher */
+  .ph.d3 { aspect-ratio: auto; height: clamp(13rem, 21vw, 21rem); padding: 0; margin: 0 -1rem 0.5rem; }
   .ph.d3 :global(canvas) { width: 100% !important; height: 100% !important; display: block; }
+  /* phone: stacked boxes with thin grey lines, touching */
+  @media (max-width: 767px) {
+    .sw { grid-template-columns: 1fr; border: 1px solid var(--gray3); margin-top: -1rem; }
+    .sw li, .sw li:first-child, .sw li:last-child { padding: 1rem 1.25rem 1.5rem; background: none; }
+    .sw li + li { border-top: 1px solid var(--gray3); }
+    .ph.d3 { aspect-ratio: 16 / 10; height: auto; margin: 0 -0.5rem 0.25rem; }
+  }
   .need { position: absolute; right: 0.5rem; bottom: 0.4rem; padding: 2px 6px; border: 1px solid rgba(239, 121, 70, 0.5); border-radius: 2px; color: var(--orange); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; }
 </style>

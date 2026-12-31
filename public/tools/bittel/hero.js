@@ -46,7 +46,8 @@ async function mount(el) {
   const variants = [group];
   if (alt) { alt.group.visible = false; spin.add(alt.group); variants.push(alt.group); }
   let shown = 0;
-  const h = box.max.y - box.min.y;
+  // data-span: model units (mm) that fill the box height. Give devices one shared span so they keep their real relative size
+  const h = +el.dataset.span || box.max.y - box.min.y;
 
   function fit() {
     const w = el.clientWidth, hh = el.clientHeight; if (!w || !hh) return;

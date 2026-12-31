@@ -15,9 +15,9 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 
 
   <section class="section content-sec">
     <!-- plain table: title · publisher · date, thin dividers, on the page background (no column headers) -->
-    <div class="container-large list" role="table" aria-label="News">
+    <div class="container-large list" role="table" aria-label="News" data-no-scramble>
       {items.map((item) => (
-        <a href={item.data.externalUrl} target="_blank" rel="noopener" class="row" role="row">
+        <a href={item.data.externalUrl} target="_blank" rel="noopener" class="row" role="row" data-fi>
           <span class="title" role="cell" title={item.data.title}>{item.data.title}</span>
           <span class="src" role="cell">{item.data.source ?? '—'}</span>
           <span class="date" role="cell">{fmt(item.data.date)}</span>
@@ -47,7 +47,8 @@ const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 
   .date { text-align: right; white-space: nowrap; }
 
   @media (max-width: 767px) {
-    .row { grid-template-columns: 1fr auto; gap: 0.5rem 1rem; }
+    .row { grid-template-columns: 1fr; gap: 0.35rem; }
+    .row .date { text-align: left; } /* mobile: date sits under the publisher */
     .row .title { grid-column: 1 / -1; white-space: normal; } /* mobile: let it wrap */
     }
 </style>

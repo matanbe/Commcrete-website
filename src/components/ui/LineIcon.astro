@@ -1,0 +1,27 @@
+---
+/**
+ * Site line icon, picked by the element's label (src/data/line-icons.ts).
+ * White lines (currentColor) + an orange part; drawn in with a trim-path when it scrolls into view
+ * (src/scripts/icon-trim.ts), one stroke after another. Falls back to the old <Icon> when the set has no icon for the label.
+ */
+import Icon from './Icon.astro';
+import { lineIcon } from '../../data/line-icons';
+import type { IconName } from '../../data/products';
+interface Props { label: string; size?: number; class?: string; fallback?: IconName }
+const { label, size = 24, class: className, fallback } = Astro.props;
+const ic = lineIcon(label);
+// one <path> per subpath, so the trim draws the icon stroke by stroke (dashes included)
+const parts = (d: string) => d.split(/(?=M)/).map((x) => x.trim()).filter(Boolean);
+---
+{ic ? (
+  <svg class:list={['ln', className]} data-trim width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin={ic.soft ? 'round' : 'miter'} aria-hidden="true">
+    {ic.behind && parts(ic.acc).map((d) => <path class="acc" d={d} />)}
+    {parts(ic.base).map((d) => <path d={d} />)}
+    {!ic.behind && parts(ic.acc).map((d) => <path class="acc" d={d} />)}
+  </svg>
+) : fallback ? <Icon name={fallback} size={size} class={className} /> : null}
+
+<style>
+  .ln { display: block; flex: none; overflow: visible; }
+  .acc { stroke: var(--orange); }
+</style>

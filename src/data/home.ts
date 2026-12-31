@@ -7,7 +7,7 @@ export const hero = {
 };
 
 // Homepage hero scenes — exported from the infographic builder (presets "Homepage – …").
-// DRAFT copy, not approved by the client.
+// Copy approved by the client (may still change).
 export const heroScenes = [
   { name: 'Defense', embed: 'homepage-defense.html', shift: 100, text: 'From the dismounted soldier to HQ, every echelon on one encrypted satellite net.' },
   { name: 'Public safety', embed: 'homepage-public-safety.html', shift: 100, text: 'When towers and power go down, every responder stays on one channel.' },
@@ -26,9 +26,9 @@ export const problem = {
   // ids = scene items that sink away when this line is struck; target = the icon the orange leader line runs to; devices = scene items shown at the end
   devices: ['bit', 'sd', 'flip'],
   lines: [
-    { key: 'sky', ids: ['cloud1', 'cloud2', 'cloud3', 'cloud4', 'ubem9y', 'cjgm9y'], text: 'Clear sky dependencies, bad weather and fragile links', pos: { left: '61%', top: '33%' }, target: { link: 'ucjrm8-ubem9y', at: 0.9 } },
-    { key: 'infra', ids: ['ucjrm8'], text: 'Never-ending installs, complex infrastructure and heavy deployments', pos: { left: '3%', top: '56%' }, target: { id: 'ucjrm8', local: [0.75, 3.6, 0] } },
-    { key: 'deps', ids: ['racks', 'gs'], text: 'Server dependencies and termination protocol dependencies', pos: { left: '80%', top: '44%' }, target: { id: 'racks', local: [0, 3.4, 0] } },
+    { key: 'sky', icon: 'nosignal', ids: ['cloud1', 'cloud2', 'cloud3', 'cloud4', 'ubem9y', 'cjgm9y'], text: 'Clear sky dependencies, bad weather and fragile links', pos: { left: '61%', top: '33%' }, target: { link: 'ucjrm8-ubem9y', at: 0.9 } },
+    { key: 'infra', icon: 'wrench', ids: ['ucjrm8'], text: 'Never-ending installs, complex infrastructure and heavy deployments', pos: { left: '3%', top: '56%' }, target: { id: 'ucjrm8', local: [0.75, 3.6, 0] } },
+    { key: 'deps', icon: 'warn', ids: ['racks', 'gs'], text: 'Server dependencies and termination protocol dependencies', pos: { left: '80%', top: '44%' }, target: { id: 'racks', local: [0, 3.4, 0] } },
   ],
   video: 'https://storage.googleapis.com/commcrete_media/Globe-main_1.mp4',
   highlight: 'Removing',
@@ -81,8 +81,8 @@ export const useCases = {
     { title: 'Special Operations', text: 'Low-signature, resilient SATCOM for high-risk missions', icon: '697b2ea6cfc7c0ffb45f8169_small-Icon%2007.svg' },
     { title: 'Search & Rescue (SAR)', text: 'Real-time coordination without search delays in obstructed terrain', icon: '697b2ea6f952b10eb3512d43_small-Icon%2005.svg' },
     { title: 'Disaster Response', text: 'Rapidly deployable communications when infrastructure is unavailable', icon: '697b2ea6574d5880309070f4_small-Icon%2003.svg' },
-    { title: 'Unmanned Platform C2', text: 'Secure SATCOM for remote C2 of unmanned platforms in all domains', icon: '697b2ea6d06c5b5b2502ef69_small-Icon%2002.svg' },
-    { title: 'Asset Management', text: 'Secure SATCOM for remote control and monitoring of critical assets', icon: '697b2ea62b66fc9386e3c42e_small-Icon%2001.svg' },
+    { title: 'Unmanned Platform C2', soon: true, text: 'Secure SATCOM for remote C2 of unmanned platforms in all domains', icon: '697b2ea6d06c5b5b2502ef69_small-Icon%2002.svg' },
+    { title: 'Asset Management', soon: true, text: 'Secure SATCOM for remote control and monitoring of critical assets', icon: '697b2ea62b66fc9386e3c42e_small-Icon%2001.svg' },
   ].map((u) => ({ ...u, icon: media(u.icon) })),
 };
 
@@ -98,7 +98,12 @@ export const whoWeServe = {
 export const appTabs = {
   title: 'Stardust & Bittel app',
   subtitle: 'For PC and Android',
-  // text: DRAFT copy, to confirm with the client
+  // text: approved by the client
+  // Video 1 / Video 2: placeholder names and text until Matan decides how to use them
+  videos: [
+    { label: 'Video 1', icon: 'drone' as const, text: 'Placeholder: C2 for unmanned platforms over satellite.', image: '/media/video/video-1.jpg', video: '/media/video/video-1.mp4' },
+    { label: 'Video 2', icon: 'radio' as const, text: 'Placeholder: Stardust C4I in action.', image: '/media/video/video-2.jpg', video: '/media/video/video-2.mp4' },
+  ],
   tabs: [
     { label: 'SOS - Emergency Signal', icon: 'sos' as const, text: 'One press sends an emergency alert with position to every team and to command.', image: '697b7460239e6c1fc3107507_21ff2f1a0fcdb7b46a3710e89c7b91e5_SOS1.jpg' },
     { label: 'Blue Force Tracking', icon: 'pin' as const, text: 'See every unit on the map, updated over satellite as they move.', image: '697b745fc4394f9c89da99d5_edbc9b2ae1ed91de54d9eeabe52c4cc6_05%20Periodic%20Tracking.jpg' },

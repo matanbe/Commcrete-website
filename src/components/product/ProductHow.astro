@@ -1,5 +1,6 @@
 ---
 import SectionHead from '../ui/SectionHead.astro';
+import SceneCaption from '../ui/SceneCaption.astro';
 import type { Product } from '../../data/products';
 interface Props { how: NonNullable<Product['how']> }
 const { how } = Astro.props;
@@ -8,7 +9,8 @@ const { how } = Astro.props;
   <div class="container-large">
     {how.kind === 'embed' && how.embed ? (
       <div class="net-wrap">
-        <iframe class="net-frame" src={`/tools/${how.embed}`} title={how.title} loading="lazy"></iframe>
+        <iframe class="net-frame" src={`/tools/${how.embed}?nocap`} title={how.title} loading="lazy" data-net></iframe>
+        <SceneCaption title={how.title} text={how.text} width="40%" />
       </div>
     ) : (
     <div class="grid">
@@ -37,7 +39,10 @@ const { how } = Astro.props;
   /* exported 3D scene: clickable (device popups), carries its own heading */
   /* text sits in the left 36% of the scene (fitArea in the scene file), diagram fills the rest */
   .net-wrap { position: relative; width: 100%; aspect-ratio: 5 / 3; border: 1px solid var(--gray3); border-radius: 4px; overflow: hidden; }
-  .net-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* the scene always renders at one fixed size and is scaled to the box, so its framing is the same on every screen;
+     it fades in once it has drawn (script below) */
+  .net-frame { position: absolute; left: 0; top: 0; width: var(--fw, 100%); height: var(--fh, 100%); border: 0; transform-origin: 0 0; transform: scale(var(--fs, 1)); opacity: 0; transition: opacity 0.8s ease; }
+  .net-frame.is-ready { opacity: 1; }
   @media (max-width: 767px) { .net-wrap { aspect-ratio: 4 / 5; } }
   .channels-img { display: block; width: 100%; height: auto; }
   .flow, .steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
@@ -51,3 +56,26 @@ const { how } = Astro.props;
   .steps .n { grid-row: span 2; color: var(--orange); font-size: 1.2rem; }
   @media (max-width: 991px) { .grid { grid-template-columns: 1fr; gap: 2rem; } }
 </style>
+
+<script>
+  // Fixed render size for the embedded scene (1200 wide on desktop, 640 on mobile), scaled to fit the box,
+  // so the scene's own fit() always sees the same size. Shown once loaded and drawn.
+  document.querySelectorAll<HTMLIFrameElement>('[data-net]').forEach((f) => {
+    const wrap = f.parentElement!;
+    const size = () => {
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (!w || !h) return;
+      const fw = w >= 768 ? 1200 : 640, fh = Math.round(fw * (h / w));
+      wrap.style.setProperty('--fw', `${fw}px`);
+      wrap.style.setProperty('--fh', `${fh}px`);
+      wrap.style.setProperty('--fs', String(w / fw));
+    };
+    size();
+    new ResizeObserver(size).observe(wrap);
+    // the load event can fire before this script runs, so also check until the scene document is there
+    const loaded = () => { try { const d = f.contentDocument; return !!d && d.readyState === 'complete' && d.URL !== 'about:blank'; } catch { return true; } };
+    const show = () => setTimeout(() => f.classList.add('is-ready'), 400);
+    f.addEventListener('load', show, { once: true });
+    const t = setInterval(() => { if (loaded()) { clearInterval(t); show(); } }, 250);
+  });
+</script>

@@ -1,6 +1,7 @@
 ---
 import { whoWeServe } from '../../data/home';
-// Three plain columns like the use-case bullets: title + standard bullets, fading dividers between. Icons to come.
+import LineIcon from '../ui/LineIcon.astro';
+// Three plain columns like the use-case bullets: title + standard bullets, fading dividers between. 
 ---
 <section class="section">
   <div class="container-large">
@@ -9,7 +10,7 @@ import { whoWeServe } from '../../data/home';
       <ul class="grid">
         {whoWeServe.items.map((item) => (
           <li class="item">
-            <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></span>
+            <span class="ic" aria-hidden="true"><LineIcon label={item.title} size={40} /></span>
             <h3 class="h4">{item.title}</h3>
             <ul class="points">{item.clients.map((c) => <li>{c}</li>)}</ul>
           </li>
@@ -21,6 +22,7 @@ import { whoWeServe } from '../../data/home';
 
 <style>
   .wrap { display: flex; flex-direction: column; gap: 2rem; margin-block: 4rem 9rem; }
+  @media (max-width: 767px) { .wrap { margin-block: 5.5rem 5rem; } }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
   .item {
     --g: var(--gray3);
@@ -29,8 +31,7 @@ import { whoWeServe } from '../../data/home';
   }
   .item:first-child { padding-left: 0; }
   .item:last-child { padding-right: 0; background: none; }
-  /* X placeholder until the icons are drawn (same circle as the benefits row) */
-  .ic { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-bottom: 0.75rem; border: 1px solid var(--gray3); border-radius: 50%; color: var(--gray3); }
+  .ic { display: flex; justify-content: flex-start; margin-bottom: 0.75rem; color: var(--tan-bg); }
   .h4 { font-size: 1.25rem; line-height: 1.5; color: var(--tan-bg); }
   .points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
   .points li { color: var(--gray-2); padding-left: 0.9rem; position: relative; }
@@ -38,7 +39,17 @@ import { whoWeServe } from '../../data/home';
   .points li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.3rem; height: 0.3rem; border-radius: 50%; background: var(--orange); }
 
   @media (max-width: 767px) {
+    /* one row per audience, stacked: icon on the left, title + clients on one line split by orange dots */
     .grid { grid-template-columns: 1fr; }
-    .item, .item:first-child { padding: 1.5rem 0; background: none; border-top: 1px solid var(--gray4); }
+    .item, .item:first-child { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1.25rem; row-gap: 0.35rem; align-items: start;
+      padding: 1.5rem 0; background: none; border-top: 1px solid var(--gray3); }
+    .item:last-child { border-bottom: 1px solid var(--gray3); }
+    .ic { grid-row: span 2; margin: 0; }
+    .ic :global(svg) { width: 2.5rem; height: 2.5rem; }
+    .item .h4 { font-size: 1.1rem; line-height: 1.3; }
+    .points { flex-direction: row; flex-wrap: wrap; gap: 0.2rem 0; }
+    .points li { font-size: 0.9rem; padding-left: 0; }
+    .points li::before { display: none; }
+    .points li:not(:last-child)::after { content: ''; display: inline-block; vertical-align: middle; width: 0.3rem; height: 0.3rem; margin: 0 0.55rem; border-radius: 50%; background: var(--orange); }
   }
 </style>

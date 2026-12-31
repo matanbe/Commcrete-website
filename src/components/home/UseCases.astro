@@ -1,5 +1,6 @@
 ---
 import { useCases } from '../../data/home';
+import LineIcon from '../ui/LineIcon.astro';
 ---
 <section class="section">
   <div class="container-large">
@@ -8,7 +9,8 @@ import { useCases } from '../../data/home';
       <ul class="grid">
         {useCases.items.map((u) => (
           <li class="item">
-            <span class="ic"><img src={u.icon} alt="" width="24" height="24" loading="lazy" /></span>
+            {'soon' in u && u.soon && <span class="soon">Coming soon</span>}
+            <span class="ic" aria-hidden="true"><LineIcon label={u.title} size={40} /></span>
             <h3 class="h4">{u.title}</h3>
             <p class="gray">{u.text}</p>
           </li>
@@ -23,9 +25,11 @@ import { useCases } from '../../data/home';
   .grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin: 0; padding: 0; list-style: none; }
   .item { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; width: 23%; }
   .h4 { font-size: 1.25rem; line-height: 1.5; }
-  /* icon in a gray circle, as on the solution pages */
-  .ic { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-bottom: 0.75rem; border: 1px solid var(--gray3); border-radius: 50%; }
-  .ic img { width: 1.5rem; height: 1.5rem; }
+  .ic { display: flex; justify-content: flex-start; margin-bottom: 0.75rem; color: var(--tan-bg); }
+  .item { position: relative; }
+  .soon { position: absolute; top: 0; right: 0; padding: 0.2rem 0.5rem; border: 1px solid var(--orange); color: var(--orange); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; white-space: nowrap; }
+  @media (min-width: 992px) { .soon { top: 2.5rem; right: 2rem; } }
+  @media (max-width: 991px) { .soon { top: 1.5rem; right: 1.25rem; } .item:nth-child(even) .soon { right: 0; } }
   /* desktop: 4 × 2 grid with fading dividers and orange crosses where they meet (same look as the solution pages' divided cards) */
   @media (min-width: 992px) {
     .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
@@ -47,6 +51,24 @@ import { useCases } from '../../data/home';
       background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
     }
   }
-  @media (max-width: 991px) { .item { width: 48%; } }
-  @media (max-width: 479px) { .item { width: 47%; } }
+  /* tablet / mobile: 2 columns with faint dividers between them */
+  @media (max-width: 991px) {
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; }
+    /* same look as desktop: lines fade out at the outer edges, orange cross where they meet */
+    .item {
+      --g: var(--gray3); --v: none; --h: none;
+      position: relative; width: auto; padding: 1.5rem 0 1.5rem 1.25rem;
+      background-image: var(--v), var(--h); background-repeat: no-repeat;
+      background-position: right top, left top; background-size: 1px 100%, 100% 1px;
+    }
+    .item:nth-child(odd) { padding: 1.5rem 1.25rem 1.5rem 0; --v: linear-gradient(var(--g), var(--g)); }
+    .item:nth-child(odd):nth-child(-n + 2) { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
+    .item:nth-child(odd):nth-last-child(-n + 2) { --v: linear-gradient(to bottom, var(--g) 30%, transparent); }
+    .item:nth-child(n + 3):nth-child(odd) { --h: linear-gradient(to right, transparent, var(--g) 70%); }
+    .item:nth-child(n + 3):nth-child(even) { --h: linear-gradient(to right, var(--g) 30%, transparent); }
+    .item:nth-child(odd):not(:nth-last-child(-n + 2))::after {
+      content: ''; position: absolute; right: 0; bottom: 0; z-index: 1; width: 15px; height: 15px; transform: translate(50%, 50%);
+      background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
+    }
+  }
 </style>

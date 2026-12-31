@@ -1,7 +1,7 @@
 ---
 import type { Product } from '../../data/products';
 import { verticals } from '../../data/verticals';
-import Icon from '../ui/Icon.astro';
+import LineIcon from '../ui/LineIcon.astro';
 import Chevron from '../ui/Chevron.astro';
 // eyebrow: label above the text · fit 'contain': image sits whole on a black panel with a gray grid (app / device shots)
 // auto: ms per item, steps through the items on its own (stops once the visitor picks one)
@@ -25,12 +25,14 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
         </div>
         <div class="list" role="tablist" aria-label="Use cases">
           {items.map((u, i) => (
-            <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`${id}-uc-${i}`} tabindex={i === 0 ? 0 : -1}>{(u as any).icon && <Icon name={(u as any).icon} size={18} />}{u.title}</button>
+            <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`${id}-uc-${i}`} tabindex={i === 0 ? 0 : -1}>{(u as any).icon && <LineIcon label={u.title} fallback={(u as any).icon} size={18} />}{u.title}</button>
           ))}
         </div>
       </div>
       <div class="media">
-        {items.map((u, i) => <img src={u.image} alt="" loading="lazy" hidden={i !== 0} data-uc-img />)}
+        {items.map((u, i) => (u as any).video
+          ? <video src={(u as any).video} poster={u.image} muted playsinline preload="metadata" hidden={i !== 0} data-uc-img></video>
+          : <img src={u.image} alt="" loading="lazy" hidden={i !== 0} data-uc-img style={(u as any).pos ? `object-position:${(u as any).pos}` : undefined} />)}
       </div>
     </div>
   </div>
@@ -44,18 +46,44 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
     const select = (i: number) => {
       tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
       bodies.forEach((b, j) => (b.hidden = i !== j));
-      imgs.forEach((b, j) => (b.hidden = i !== j));
+      imgs.forEach((b, j) => {
+        b.hidden = i !== j;
+        // video tabs: play the picked one from the start, pause the rest
+        if (b instanceof HTMLVideoElement) { if (i === j) { b.currentTime = 0; b.play().catch(() => {}); } else b.pause(); }
+      });
+      // mobile: tabs are a horizontal strip — slide the picked one into view inside the strip (never scrolls the page)
+      const list = tabs[i].parentElement!;
+      if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: tabs[i].offsetLeft - (list.clientWidth - tabs[i].offsetWidth) / 2, behavior: 'smooth' });
     };
-    let cur = 0, timer = 0;
+    // mobile tab strip: fade whichever edge still has tabs hidden behind it, so it reads as scrollable
+    const strip = root.querySelector<HTMLElement>('[role="tablist"]')!;
+    const edges = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      strip.classList.toggle('fade-l', max > 2 && strip.scrollLeft > 2);
+      strip.classList.toggle('fade-r', max > 2 && strip.scrollLeft < max - 2);
+    };
+    strip.addEventListener('scroll', edges, { passive: true });
+    addEventListener('resize', edges);
+    edges();
+    let cur = 0, timer = 0, auto = false;
     const ms = Number(root.dataset.auto) || 0;
-    const stop = () => { clearInterval(timer); timer = 0; };
-    if (ms && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      timer = window.setInterval(() => { cur = (cur + 1) % tabs.length; select(cur); }, ms);
-    }
+    const vid = (i: number) => (imgs[i] instanceof HTMLVideoElement ? (imgs[i] as HTMLVideoElement) : null);
+    // auto-advance: a picture stays `ms`, a video stays until it ends
+    const next = () => { cur = (cur + 1) % tabs.length; select(cur); schedule(); };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!auto) return;
+      const v = vid(cur);
+      if (v) v.onended = () => auto && next(); else timer = window.setTimeout(next, ms);
+    };
+    const stop = () => { auto = false; clearTimeout(timer); imgs.forEach((b) => b instanceof HTMLVideoElement && (b.onended = null, b.loop = true)); };
+    if (ms && !matchMedia('(prefers-reduced-motion: reduce)').matches) auto = true;
+    // start once the block scrolls into view, so a first-tab video doesn't play off screen
+    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); select(cur); schedule(); } }, { threshold: 0.3 }).observe(root);
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => { stop(); cur = i; select(i); });
       t.addEventListener('keydown', (e) => {
-        const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
         if (!d) return;
         e.preventDefault();
         const n = (i + d + tabs.length) % tabs.length;
@@ -69,13 +97,14 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
   /* one gray frame around the whole block (text panel + picture), the same everywhere this is used */
   .uc { display: grid; grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.2fr); min-height: 80vh; border: 1px solid var(--gray3); }
   .media { position: relative; background: var(--gray4); overflow: hidden; }
-  .media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .media img[hidden] { display: none; }
+  .media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .media img[hidden], .media video[hidden] { display: none; }
   /* faint dashed grid (same as the hero stage) behind the picture */
   .contain .media { background-color: var(--black);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M43.5 0V44M0 43.5H44' fill='none' stroke='rgba(255,255,255,0.06)' stroke-dasharray='3 4'/%3E%3C/svg%3E");
     background-size: 44px 44px; background-position: center; }
   .contain .media img { inset: 8%; width: 84%; height: 84%; object-fit: contain; }
+  .contain .media video { inset: 8%; width: 84%; height: 84%; object-fit: contain; } /* videos sit whole inside the panel, like the app shots */
   .panel { display: flex; flex-direction: column; justify-content: space-between; background: transparent; border-right: 1px solid var(--gray3); }
   .head { padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
   .eyebrow { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gray-2); }
@@ -92,8 +121,19 @@ const vName = (slug?: string) => verticals.find((v) => v.slug === slug)?.name;
   .list button[aria-selected='true'] :global(svg) { color: var(--orange); }
   .list button[aria-selected='true'] { color: var(--white); background: var(--black); }
   @media (max-width: 767px) {
-    .uc { grid-template-columns: 1fr; }
+    .uc { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .head { padding: 1.25rem; gap: 0.6rem; }
+    .body { gap: 0.4rem; }
+    .body h3 { font-size: 1.1rem; }
     .media { aspect-ratio: 16 / 10; }
     .panel { border-right: none; border-bottom: 1px solid var(--gray3); }
+    /* tabs side by side in a strip that scrolls sideways */
+    .list { position: relative; flex-direction: row; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--gray3); scroll-snap-type: x proximity; }
+    .list::-webkit-scrollbar { display: none; }
+    .list.fade-r { -webkit-mask-image: linear-gradient(to right, #000 75%, transparent); mask-image: linear-gradient(to right, #000 75%, transparent); }
+    .list.fade-l { -webkit-mask-image: linear-gradient(to left, #000 75%, transparent); mask-image: linear-gradient(to left, #000 75%, transparent); }
+    .list.fade-l.fade-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent); }
+    .list button { flex: 1 0 auto; justify-content: center; white-space: nowrap; padding: 0.9rem 1.25rem; border-top: 0; scroll-snap-align: start; } /* few tabs: share the width, text centred */
+    .list button + button { border-left: 1px solid var(--gray3); }
   }
 </style>

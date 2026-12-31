@@ -47,13 +47,17 @@ const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.dat
   .tx { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; max-width: 46rem; }
   .title { font-size: 1.25rem; font-weight: 400; line-height: 1.3; color: var(--tan-bg); transition: color 0.2s; }
   .post:hover .title { color: #fff; }
-  .arr { margin-left: auto; margin-right: 1.5rem; font-size: 1.5rem; color: var(--gray-2); transition: transform 0.25s, color 0.25s; }
+  .arr { margin-left: auto; margin-right: 1.5rem; font-size: 1rem; color: var(--gray-2); transition: transform 0.25s, color 0.25s; }
   .post:hover .arr { color: var(--tan-bg); }
 
   @media (max-width: 767px) {
-    .post { gap: 1rem; }
-    .pic { width: 6rem; }
-    .title { font-size: 1.1rem; }
+    /* image fills the whole row height, so the pictures stack edge to edge; the text gets air instead */
+    .wrap { margin-block: 3rem 2rem; }
+    .post { gap: 1rem; align-items: stretch; }
+    .pic { width: 6.5rem; aspect-ratio: auto; min-height: 5.5rem; }
+    .pic img { position: absolute; inset: 0; }
+    .tx { justify-content: center; padding-block: 1.25rem; }
+    .title { font-size: 1.1rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; padding-right: 0.75rem; }
     .arr { display: none; }
   }
 </style>

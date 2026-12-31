@@ -7,12 +7,15 @@ const jobs = (await getCollection('careers')).sort((a, b) => a.data.order - b.da
 const lead = 'We’re looking for talented individuals to join our growing team at Commcrete. Be part of creating life-saving products that revolutionize the communication industry';
 ---
 <BaseLayout title="Careers" description={lead}>
-  <section class="section careers">
-    <div class="container-large">
-      <!-- live: h1 148px / 300, then the lead as an h2 (34px / 400), both tan, on the dark page -->
-      <h1 data-scramble="load" class="careers-title">Careers</h1>
-      <p class="careers-lead">{lead}</p>
+  <section class="section">
+    <div class="container-large page-head">
+      <h1 data-scramble="load" class="page-title">Careers</h1>
+      <p class="page-subtitle">{lead}</p>
+    </div>
+  </section>
 
+  <section class="section content-sec careers">
+    <div class="container-large">
       <div class="list">
         {jobs.length ? jobs.map((job) => (
           <a href={`/careers/${job.id}`} class="row">
@@ -31,19 +34,22 @@ const lead = 'We’re looking for talented individuals to join our growing team 
   </section>
 </BaseLayout>
 <style>
-  .careers { padding: 7rem 1rem 8rem; }
-  .careers-title { color: var(--tan); font-size: 9.6rem; font-weight: 300; line-height: 1.1; margin: 0; }
-  .careers-lead { color: var(--tan); font-size: 2.2rem; font-weight: 400; line-height: 1.2; margin: 2rem 0 0; }
-  .list { display: flex; flex-direction: column; gap: 1rem; margin-top: 4rem; }
+  /* same head as News / Resources (global .page-head/.page-title/.page-subtitle), recoloured for the dark page */
+  .page-title { color: var(--tan); }
+  .page-subtitle { color: rgba(226, 220, 212, 0.6); }
+  @media (min-width: 768px) { .container-large.page-head { padding-top: calc(10rem + 80px); } .section.content-sec { margin-top: calc(5rem - 80px); } }
+  .careers { padding-bottom: 8rem; }
+  .list { display: flex; flex-direction: column; }
 
   /* no fill by default; on hover a black fill grows from the edge the pointer came in */
   .row {
     display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;
-    padding: 1.6rem 1rem;
+    padding: 1.6rem 1rem; border-bottom: 1px solid rgba(226, 220, 212, 0.16);
     color: var(--tan); text-decoration: none; position: relative; isolation: isolate;
   }
   .row::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--black); transform: scaleY(0); transform-origin: 50% var(--from, 0%); transition: transform 0.35s cubic-bezier(.4, 0, .2, 1); }
   .row:hover::before { transform: scaleY(1); }
+  .row:first-child { border-top: 1px solid rgba(226, 220, 212, 0.16); }
   .title { font-size: 1.2rem; line-height: 1.5; }
   .details { display: flex; align-items: center; gap: 1rem; }
   .meta { color: #8b8b8b; font-size: 0.9rem; font-weight: 600; text-transform: uppercase; }
@@ -51,11 +57,7 @@ const lead = 'We’re looking for talented individuals to join our growing team 
   .empty { color: var(--tan); font-size: 1.1rem; }
   .empty a { color: inherit; }
 
-  @media (max-width: 991px) { .careers-title { font-size: 6rem; } }
   @media (max-width: 767px) {
-    .careers { padding-top: 6rem; }
-    .careers-title { font-size: 4rem; }
-    .careers-lead { font-size: 1.5rem; }
     .row { gap: 0.75rem; }
   }
 </style>

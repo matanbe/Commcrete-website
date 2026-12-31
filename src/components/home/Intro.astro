@@ -1,6 +1,6 @@
 ---
 import { intro } from '../../data/home';
-// Icons: X placeholders until the benefit icons are drawn
+import LineIcon from '../ui/LineIcon.astro';
 ---
 <section class="section">
   <div class="container-large">
@@ -12,7 +12,7 @@ import { intro } from '../../data/home';
       <ul class="benefits">
         {intro.benefits.map((b) => (
           <li class="benefit">
-            <span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17" /></svg></span>
+            <span class="ic" aria-hidden="true"><LineIcon label={b.title} size={40} /></span>
             <p class="t">{b.title}</p>
             <p class="gray n">{b.note}</p>
           </li>
@@ -34,15 +34,32 @@ import { intro } from '../../data/home';
   }
   .benefit:first-child { padding-left: 0; }
   .benefit:last-child { padding-right: 0; background: none; }
-  .ic { display: flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; margin-bottom: 0.75rem; border: 1px solid var(--gray3); border-radius: 50%; }
-  .ic { color: var(--gray3); }
+  .ic { display: flex; justify-content: flex-start; margin-bottom: 0.75rem; color: var(--tan-bg); }
   .t { font-size: 1.1rem; line-height: 1.3; color: var(--tan-bg); }
   .n { font-size: 0.9rem; line-height: 1.4; }
 
   @media (max-width: 991px) {
     .head { grid-template-columns: 1fr; gap: 2rem; }
+    /* 2 per row, lines fade at the outer edges, orange cross where they meet (same as the use cases) */
     .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .benefit, .benefit:first-child { padding: 1.5rem 0; background: none; border-top: 1px solid var(--gray4); }
+    .benefit, .benefit:first-child, .benefit:last-child {
+      --v: none; --h: none;
+      position: relative; padding: 1.5rem 0 1.5rem 1.25rem;
+      background-image: var(--v), var(--h); background-repeat: no-repeat;
+      background-position: right top, left top; background-size: 1px 100%, 100% 1px;
+    }
+    .benefit:nth-child(odd) { padding: 1.5rem 1.25rem 1.5rem 0; --v: linear-gradient(var(--g), var(--g)); }
+    .benefit:nth-child(odd):nth-child(-n + 2) { --v: linear-gradient(to bottom, transparent, var(--g) 70%); }
+    /* odd last item: finish the grid as if a partner sat next to it (line down its right, line across the empty cell) */
+    .benefit:nth-child(odd):last-child { --v: linear-gradient(to bottom, var(--g) 30%, transparent); }
+    .benefit:nth-child(odd):last-child::before { content: ''; position: absolute; top: 0; left: 100%; width: 100%; height: 1px; background: linear-gradient(to right, var(--g) 30%, transparent); }
+    .benefit:nth-child(n + 3):nth-child(odd) { --h: linear-gradient(to right, transparent, var(--g) 70%); }
+    .benefit:nth-child(n + 3):nth-child(even) { --h: linear-gradient(to right, var(--g) 30%, transparent); }
+    .benefit:nth-child(odd):not(:nth-last-child(-n + 2))::after {
+      content: ''; position: absolute; right: 0; bottom: 0; z-index: 1; width: 15px; height: 15px; transform: translate(50%, 50%);
+      background: linear-gradient(var(--orange), var(--orange)) center / 100% 1px no-repeat, linear-gradient(var(--orange), var(--orange)) center / 1px 100% no-repeat;
+    }
+    .t { font-size: 1rem; }
+    .n { font-size: 0.8rem; }
   }
-  @media (max-width: 479px) { .benefits { grid-template-columns: 1fr; } }
 </style>

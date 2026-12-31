@@ -4,7 +4,7 @@ import { worldMap } from '../../data/home';
 import { about } from '../../data/about';
 // Partner logos, cycled 3 at a time (one row) with a staggered fade.
 // Partner logo files carry padding (sized for the About page boxes); use trimmed copies here.
-const logos = [...about.partners.logos.map((l) => ({ ...l, src: l.src.replace('/about/partners/', '/partners-trim/') })), { name: 'ST Engineering', src: '/media/about/partners/st-engineering.svg' }];
+const logos = [...about.partners.logos.map((l) => ({ ...l, src: l.src.replace('/about/partners/', '/partners-trim/') })), { name: 'NATO', src: '/media/partners-trim/nato.svg' }];
 const SLOTS = 3;
 // Decorative points only — not a customer list.
 const points = [
@@ -50,8 +50,8 @@ const points = [
   /* text block centred on the globe */
   .side { display: flex; flex-direction: column; gap: 2rem; }
   .logos { display: grid; grid-template-columns: repeat(3, 9.5rem); gap: 0.5rem 2.5rem; position: relative; z-index: 1; margin: 0; padding: 0; list-style: none; }
-  .logos li { display: flex; align-items: center; justify-content: flex-start; height: 3.6rem; }
-  .logos img { width: 100%; height: 2.4rem; object-fit: contain; object-position: left center; transition: opacity 0.5s ease, transform 0.5s ease; }
+  .logos li { display: flex; align-items: center; justify-content: center; height: 3.6rem; } /* centred in equal columns: even gaps whatever each logo's width */
+  .logos img { width: 100%; height: 2.4rem; object-fit: contain; object-position: center; transition: opacity 0.5s ease, transform 0.5s ease; }
   .logos img.out { opacity: 0; transform: translateY(6px); }
   .globe { position: relative; width: min(100%, 44rem); aspect-ratio: 1; justify-self: center; }
   @media (max-width: 991px) { .globe-wrap { grid-template-columns: 1fr; justify-items: center; text-align: center; } .side { align-items: center; padding-top: 0; } .logos { justify-content: center; } }
@@ -74,6 +74,15 @@ const points = [
     pointer-events: none; transition: opacity 0.3s;
   }
   @media (max-width: 479px) { .globe-wrap { padding-block: 5rem; gap: 2rem; } }
+  /* mobile: keep everything inside the screen — the 3 fixed logo columns were pushing the grid wider than the viewport */
+  @media (max-width: 767px) {
+    .globe-wrap { grid-template-columns: minmax(0, 1fr); text-align: left; justify-items: stretch; }
+    .side { align-items: flex-start; }
+    .globe-wrap > * { min-width: 0; max-width: 100%; }
+    .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.25rem; width: 100%; }
+    .logos img { height: 1.9rem; object-position: center; }
+    .globe { width: 82%; }
+  }
 </style>
 
 <script>

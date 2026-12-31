@@ -29,13 +29,13 @@ const groups = await Promise.all(
   </section>
 
   <section class="section content-sec">
-    <div class="container-large faq">
+    <div class="container-large faq" data-no-scramble>
       {groups.map(({ category, items }) => (
         <div class="group">
-          <h2 class="group-title">{category}</h2>
+          <h2 class="group-title" data-fi>{category}</h2>
           <div class="accordion">
             {items.map(({ data, Content }) => (
-              <div class="item">
+              <div class="item" data-fi>
                 <button type="button" class="question" aria-expanded="false">
                   <span>{data.question}</span>
                   <span class="icon" aria-hidden="true"></span>

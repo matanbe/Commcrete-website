@@ -11,7 +11,7 @@ const path = Astro.url.pathname;
 <header class:list={['navbar', theme]}>
   <div class="nav-container">
     <a href="/" class="nav-logo" aria-label="Commcrete home" data-lottie-hover>
-      <Lottie src={theme === 'light' ? '/media/logo-full-black.json' : '/media/logo-full.json'} trigger="hover" class="logo-lottie" />
+      <Lottie src={theme === 'light' ? '/media/logo-full-black.json' : '/media/logo-full.json'} poster={theme === 'light' ? '/media/logo-full-black-poster.svg' : '/media/logo-full-poster.svg'} trigger="hover" class="logo-lottie" />
       <span class="slogan">{site.slogan}</span>
     </a>
 
@@ -24,7 +24,16 @@ const path = Astro.url.pathname;
               <span class="chevron" aria-hidden="true"></span>
             </button>
             <div class="dropdown-list" hidden>
-              {item.children.map((c) => (
+              {item.children.map((c) => c.soon ? (
+                <div class="menu-item rich soon" aria-disabled="true">
+                  {c.image && <span class="mi-th"><img src={c.image} alt="" loading="lazy" /></span>}
+                  <span class="mi-tx">
+                    <span class="mi-label">{c.label}</span>
+                    {c.note && <span class="mi-note">{c.note}</span>}
+                  </span>
+                  <span class="mi-soon">Coming soon</span>
+                </div>
+              ) : (
                 <a href={c.href} class:list={['menu-item', { rich: c.image }]} aria-current={path === c.href ? 'page' : undefined}>
                   {c.image && <span class:list={['mi-th', { render: c.render }]}><img src={c.image} alt="" loading="lazy" /></span>}
                   <span class="mi-tx">
@@ -45,7 +54,7 @@ const path = Astro.url.pathname;
 
     <Button href="/contact" variant="nav" class="mobile-cta">Contact Us</Button>
     <button class="menu-trigger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-      <img src={media('676e668ca3814d746d7fb1f7_MENU%20ICON.svg')} alt="" width="48" height="48" />
+      <span></span><span></span>
     </button>
 
     <div class="mobile-menu" id="mobile-menu" hidden>
@@ -67,9 +76,6 @@ const path = Astro.url.pathname;
           <img src={media('676e668ca3814d746d7fb1f6_Linkding%20icon.svg')} alt="" />
         </a>
       </div>
-      <button class="close-menu" type="button" aria-label="Close menu">
-        <img src={media('676e668ca3814d746d7fb1f8_close%20icon.svg')} alt="" />
-      </button>
     </div>
   </div>
 </header>
@@ -114,14 +120,33 @@ const path = Astro.url.pathname;
   // Mobile menu (replaces IX2 a-7 / a-8)
   const trigger = document.querySelector<HTMLButtonElement>('.menu-trigger');
   const menu = document.querySelector<HTMLElement>('.mobile-menu');
-  const close = document.querySelector<HTMLButtonElement>('.close-menu');
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
   const setMenu = (open: boolean) => {
-    if (!menu || !trigger) return;
-    menu.hidden = !open;
+    if (!menu || !trigger || open === (trigger.getAttribute('aria-expanded') === 'true')) return;
     trigger.setAttribute('aria-expanded', String(open));
+    trigger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    menu.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    if (open) {
+      menu.hidden = false;
+      if (still) return;
+      // panel unfolds from the top-right corner, then logo / titles / links / contact rise in one by one
+      menu.animate(
+        [{ opacity: 0, transform: 'translateY(-0.5rem) scale(0.96)', clipPath: 'inset(0 0 100% 0)' },
+         { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0% 0)' }],
+        { duration: 650, easing: EASE },
+      );
+      menu.querySelectorAll<HTMLElement>('.mobile-logo, .mobile-group-title, .mobile-menu-link, .mobile-menu-contact').forEach((el, i) => {
+        el.animate([{ opacity: 0, transform: 'translateY(0.75rem)' }, { opacity: 1, transform: 'none' }],
+          { duration: 600, delay: 120 + i * 40, easing: EASE, fill: 'backwards' });
+      });
+    } else {
+      if (still) { menu.hidden = true; return; }
+      menu.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.5rem) scale(0.97)' }],
+        { duration: 250, easing: 'ease-in' }).finished.then(() => { menu.hidden = true; }, () => {});
+    }
   };
-  trigger?.addEventListener('click', () => setMenu(true));
-  close?.addEventListener('click', () => setMenu(false));
+  trigger?.addEventListener('click', () => setMenu(trigger.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
 </script>
 
@@ -199,18 +224,34 @@ const path = Astro.url.pathname;
   .menu-item.rich { display: flex; align-items: center; gap: 1rem; min-width: 22rem; padding: 0.6rem; }
   .mi-th { position: relative; flex: none; width: 3.75rem; height: 3.75rem; overflow: hidden; border-radius: 0.35rem; background: #22242a; }
   .mi-th img { width: 100%; height: 100%; object-fit: cover; }
-  .mi-th.render { background: radial-gradient(circle at 50% 65%, rgba(239, 121, 70, 0.22), transparent 60%), #22242a; }
+  .mi-th.render { background: #000; }
   .mi-th.render img { object-fit: contain; padding: 8%; }
   .mi-tx { flex: 1; display: flex; flex-direction: column; gap: 0.15rem; }
   .mi-label { font-weight: 500; }
   .mi-note { font-size: 0.82rem; color: var(--gray-2); }
   .mi-arr { color: var(--gray-2); transition: transform 0.2s, color 0.2s; }
   .menu-item:hover .mi-arr { color: var(--tan-bg); }
+  /* not live yet: greyed out, no hover, orange tag */
+  .menu-item.soon { cursor: default; }
+  .menu-item.soon:hover { background-color: transparent; }
+  .menu-item.soon .mi-th img { filter: grayscale(1); opacity: 0.45; }
+  .menu-item.soon .mi-label { color: var(--gray-2); }
+  .menu-item.soon .mi-note { opacity: 0.6; }
+  .mi-soon { flex: none; padding: 0.2rem 0.5rem; border: 1px solid var(--orange); color: var(--orange); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; line-height: 1.3; }
 
   /* Mobile */
   .menu-trigger { display: none; }
   .nav-container > :global(.mobile-cta) { display: none; }
-  .menu-trigger img { padding: 12px; }
+  /* one button: two white lines that slide together and cross into a dark X over the open panel */
+  .menu-trigger { position: relative; z-index: 5; width: 48px; height: 48px; padding: 0; background: none; border: 0; cursor: pointer; }
+  .menu-trigger span { position: absolute; left: 16px; top: 23.25px; width: 16px; height: 1.5px; background: #fff;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease; }
+  .menu-trigger span:nth-child(1) { transform: translateY(-4px); }
+  .menu-trigger span:nth-child(2) { transform: translateY(4px); }
+  .navbar.light .menu-trigger span { background: var(--black); }
+  .menu-trigger[aria-expanded='true'] span { background: rgb(16, 16, 21); }
+  .menu-trigger[aria-expanded='true'] span:nth-child(1) { transform: rotate(45deg); }
+  .menu-trigger[aria-expanded='true'] span:nth-child(2) { transform: rotate(-45deg); }
   .mobile-menu {
     position: absolute; inset: 0.5rem 0.5rem auto auto; z-index: 4;
     display: flex; flex-direction: column; align-items: flex-start; gap: 16px;
@@ -218,8 +259,9 @@ const path = Astro.url.pathname;
     color: rgb(16, 16, 21);
     background-color: #fff;
     background-image: var(--noise), linear-gradient(#fff, rgb(227, 228, 226));
-    border: 1px solid rgb(214, 214, 214); border-radius: 0.75rem;
+    border: 1px solid rgb(214, 214, 214); border-radius: 0;
     box-shadow: rgba(0, 0, 0, 0.14) 0 0 14px 7px;
+    transform-origin: top right;
   }
   .mobile-menu[hidden] { display: none; }
   .mobile-menu-links { display: flex; flex-direction: column; gap: 1.25rem; width: 100%; padding-block: 1.5rem; }
@@ -229,7 +271,6 @@ const path = Astro.url.pathname;
   .divider { width: 100%; height: 1px; background-color: rgb(201, 201, 201); }
   .mobile-menu-contact { display: flex; justify-content: space-between; align-items: center; width: 100%; }
   .mobile-menu-contact :global(.mobile) { margin-left: 0; }
-  .close-menu { position: absolute; inset: 0.75rem 0.75rem auto auto; width: 2rem; }
 
   @media (max-width: 767px) {
     .nav-links { display: none; }

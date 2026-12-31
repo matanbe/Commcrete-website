@@ -43,7 +43,7 @@ export const M = {
   navy: phys(0x4b5563, { roughness: 0.75, clearcoat: 0.05 }),      // marine grey-blue (MTS)
   graphite: phys(0x3a3b3e, { roughness: 0.7, clearcoat: 0.05 }),   // avionics dark grey (ATS)
   black: phys(0x1d1e20, { roughness: 0.7 }),
-  alu: phys(0xbfc3c6, { roughness: 0.38, metalness: 0.85, clearcoat: 0 }), // bead-blasted aluminium (AFE)
+  alu: phys(0xbfc3c6, { roughness: 0.62, metalness: 0.55, clearcoat: 0 }), // bead-blasted aluminium (AFE): matte, not shiny
   rack: phys(0x4a4743, { roughness: 0.55, metalness: 0.45 }),       // SD-301 front panel
   rackCover: phys(0x3a3936, { roughness: 0.6, metalness: 0.4 }),
   nickel: std(0x9fa3a7, { roughness: 0.16, metalness: 1, envMapIntensity: 1.5 }), // N-type / TNC / SMA bodies
@@ -95,10 +95,10 @@ const ats502Plate = { W: 1024, H: 900, draw: (x, W, H) => {
 const stardustTop = (model) => ({ W: 1024, H: 420, draw: (x, W) => {
   wordmark(x, W / 2, 190, 170, '#2a2824'); x.fillStyle = '#4a463e'; x.font = font(600, 120); x.textAlign = 'center'; x.fillText(model, W / 2, 360);
 } });
-const afeLogo = { W: 512, H: 512, draw: (x, W) => {
-  x.fillStyle = '#e9e9e7'; x.beginPath(); x.arc(W / 2, W / 2, W / 2 - 4, 0, Math.PI * 2); x.fill();
-  x.strokeStyle = '#1c1c1e'; x.lineWidth = 70; x.lineCap = 'butt'; x.beginPath(); x.arc(W / 2, W / 2, 140, Math.PI * 0.28, Math.PI * 1.72); x.stroke();
-  x.fillStyle = '#ef5a24'; x.beginPath(); x.arc(W / 2 + 118, W / 2 - 128, 40, 0, Math.PI * 2); x.fill();
+// AFE: black C + orange dot printed on the round boss of the heatsink (the boss itself stays metal)
+const afeLogo = { W: 512, H: 512, rough: 0.85, draw: (x, W) => {
+  x.strokeStyle = '#151517'; x.lineWidth = 78; x.lineCap = 'butt'; x.beginPath(); x.arc(W / 2, W / 2, 150, Math.PI * 0.3, Math.PI * 1.7); x.stroke();
+  x.fillStyle = '#ef5a24'; x.beginPath(); x.arc(W / 2 + 128, W / 2 - 118, 34, 0, Math.PI * 2); x.fill();
 } };
 const rackPanel = { W: 4096, H: 385, draw: (x, CW, CH) => { // SD-301 front printing, laid out on the 979×92 px reference
   const k = CW / 979, ink = '#d9d9d6', f = (w, px) => font(w, px * k), X = (v) => v * k, Y = (v) => v * CH / 92;
@@ -133,7 +133,7 @@ export const MODELS = [
   { id: 'flipper-mil', name: 'HTS-100', sub: 'Flipper · military', hand: true },
   { id: 'sd-200', top: true, name: 'SD-200', sub: 'Stardust · vehicle', family: 'Stardust', mat: (n) => common(n) ?? (/Base|Cover/i.test(n) ? 'tan' : /button/i.test(n) ? 'graphite' : 'tan'), decals: [[stardustTop('Stardust'), 0.5, 0.55, 0.5]] },
   { id: 'sd-301', name: 'SD-301', sub: 'Stardust · HQ rack', family: 'Stardust', mat: (n) => /Front.Panel/i.test(n) ? 'rack' : /Cover|Side.Panel|Rear.Panel/i.test(n) ? 'rackCover' : /Light.Guide|Sepertor/i.test(n) ? 'dark' : /RJ.45|N.type|SMA|^part/i.test(n) ? 'nickel' : common(n) ?? 'dark', decals: [[rackPanel, 0.5, 0.5, 1, /Front.Panel/i]] },
-  { id: 'afe-301', top: true, rz: -Math.PI / 2, name: 'AFE-301', sub: 'Stardust · active front end', family: 'Stardust', mat: (n) => /Body|HSK|Cover/i.test(n) ? 'alu' : /TNC|N.type|SMA/i.test(n) ? 'brass' : common(n) ?? 'alu', decals: [[afeLogo, 0.5, 0.5, 0.13]] },
+  { id: 'afe-301', top: true, rz: -Math.PI / 2, name: 'AFE-301', sub: 'Stardust · active front end', family: 'Stardust', mat: (n) => /Body|HSK|Cover/i.test(n) ? 'alu' : /TNC|N.type|SMA/i.test(n) ? 'brass' : common(n) ?? 'alu', decals: [[afeLogo, 0.5, 0.395, 0.176]] },
   { id: 'vts-300', top: true, rz: Math.PI / 2, name: 'VTS-300', sub: 'Flipper · vehicle', flip: true, ...flipperBox('tan', 'VTS-300', FULL_LEGEND) },
   { id: 'vts-301', top: true, name: 'VTS-301', sub: 'Flipper · HQ', ...flipperBox('tan', 'VTS-301', NO_SWITCH_LEGEND) },
   { id: 'mts-400', top: true, rz: Math.PI / 2, name: 'MTS-400', sub: 'Flipper · maritime', flip: true, ...flipperBox('navy', 'MTS-400', FULL_LEGEND) },
@@ -170,7 +170,7 @@ async function buildStep(D) {
     // sit the print on the surface right under its centre (recessed label areas, ribbed bodies)
     ray.set(new THREE.Vector3(px, py, b.max.z + 50), new THREE.Vector3(0, 0, -1));
     const hit = ray.intersectObjects(meshes, false)[0], z = hit ? hit.point.z : b.max.z;
-    const dec = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ map: tex, transparent: true, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 }));
+    const dec = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ map: tex, transparent: true, roughness: G.rough ?? 0.45, polygonOffset: true, polygonOffsetFactor: -2 }));
     dec.position.set(px, py, z + 0.08); dec.userData.decal = true; piv.add(dec);
   }
   fb.getCenter(c); // re-centre on the scaled box
@@ -190,8 +190,12 @@ export const buildModel = (id) => { const D = MODELS.find((d) => d.id === id); r
 export function toWire(src, lineMat, fillMat) {
   const g = src.clone(true);
   const ms = []; g.traverse((o) => { if (o.isMesh) ms.push(o); });
+  g.updateMatrixWorld(true);
+  const full = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()), big = Math.max(full.x, full.y, full.z), sz = new THREE.Vector3();
   ms.forEach((o) => {
     if (o.userData.decal || !o.visible) { o.visible = false; return; }
+    // tiny parts (screws, LEDs) would draw as stray white dots: keep them out of the line drawing
+    if (new THREE.Box3().setFromObject(o).getSize(sz) && Math.max(sz.x, sz.y, sz.z) < big * 0.02) { o.visible = false; return; }
     o.material = fillMat;
     const ls = new LineSegments2(new LineSegmentsGeometry().setPositions(new THREE.EdgesGeometry(o.geometry, 14).attributes.position.array), lineMat);
     ls.renderOrder = 1; o.add(ls); // after the fills, so hidden lines are depth-tested away
